@@ -1,7 +1,7 @@
 import json
 import logging
-from src.utils.db_connection import execute_query
-# from src.utils.db_connection import execute_query_env
+# from src.utils.database_connection import execute_query
+from src.utils.database_connection import execute_query_env
 from src.helpers.http import ok_response
 from src.helpers.errors import handle_error,bad_request_error
 
@@ -34,7 +34,7 @@ def lambda_handler(event, context):
             RETURNING *;
         """
 
-        rows = execute_query(query, vals)  
+        rows = execute_query_env(query, vals)  
         inserted = rows[0] if rows else None          
         return ok_response(idea_id=rows[0]["idea_id"],message="idea created successfully",status_code=201)
 

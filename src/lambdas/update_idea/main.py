@@ -1,7 +1,7 @@
 import json
 import logging
-from src.utils.db_connection import execute_query
-# from src.utils.db_connection import execute_query_env
+# from src.utils.db_connection import execute_query
+from src.utils.database_connection import execute_query_env
 from src.helpers.http import ok_response
 from src.helpers.errors import handle_error,bad_request_error,not_found_error
 
@@ -37,7 +37,7 @@ def lambda_handler(event, context):
             RETURNING *;
         """
 
-        rows = execute_query(query, params) or []
+        rows = execute_query_env(query, params) or []
         if not rows:
             raise not_found_error("Idea not found")
 

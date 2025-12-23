@@ -1,8 +1,8 @@
 # src/lambdas/get_all_ideas/main.py
 import json
 import logging
-from src.utils.db_connection import execute_query
-# from src.utils.db_connection import execute_query_env
+# from src.utils.db_connection import execute_query
+from src.utils.database_connection import execute_query_env
 from src.helpers.http import ok_response
 from src.helpers.errors import handle_error,bad_request_error,not_found_error
 
@@ -118,7 +118,7 @@ LEFT JOIN workflow_statuses wst ON wst.status_id   = i.status_id
 WHERE i.idea_id = %s
   AND i.flag_unlock = FALSE
 LIMIT 1;"""
-        rows = execute_query(query, [idea_id]) or []
+        rows = execute_query_env(query, [idea_id]) or []
 
 
         if not rows:
