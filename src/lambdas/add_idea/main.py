@@ -1,12 +1,15 @@
 import json
 import logging
+
+from src.helpers.errors import bad_request_error, handle_error
+from src.helpers.http import ok_response
+
 # from src.utils.database_connection import execute_query
 from src.utils.database_connection import execute_query_env
-from src.helpers.http import ok_response
-from src.helpers.errors import handle_error,bad_request_error
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+
 
 def lambda_handler(event, context):
     try:
@@ -19,7 +22,6 @@ def lambda_handler(event, context):
             payload = json.loads(body_str)
         except json.JSONDecodeError:
             raise bad_request_error("Invalid JSON body")
-
 
         data = payload
         # Build INSERT statement
@@ -34,14 +36,16 @@ def lambda_handler(event, context):
             RETURNING *;
         """
 
-        rows = execute_query_env(query, vals)  
-        inserted = rows[0] if rows else None          
-        return ok_response(idea_id=rows[0]["idea_id"],message="idea created successfully",status_code=201)
+        rows = execute_query_env(query, vals)
+        inserted = rows[0] if rows else None
+        return ok_response(
+            idea_id=rows[0]["idea_id"],
+            message="idea created successfully",
+            status_code=201,
+        )
 
     except Exception as err:
-        return handle_error(err,logger)
-
-
+        return handle_error(err, logger)
 
 
 if __name__ == "__main__":
@@ -61,10 +65,9 @@ if __name__ == "__main__":
         "target_aspirational_claim": "Best-in-class comfort for 10 hours",
         "research_proposal": "Phase-1 survey",
         "launch_claim": True,
-        "created_by":1,
-        "updated_by":1
+        "created_by": 1,
+        "updated_by": 1,
     }
-
 
     event = {
         "httpMethod": "POST",
@@ -73,8 +76,8 @@ if __name__ == "__main__":
         "queryStringParameters": None,
         "pathParameters": None,
         "requestContext": {"requestId": "local-123", "stage": "dev"},
-        "body": json.dumps(payload),   # <-- IMPORTANT: JSON string
-        "isBase64Encoded": False
+        "body": json.dumps(payload),  # <-- IMPORTANT: JSON string
+        "isBase64Encoded": False,
     }
 
     print(lambda_handler(event, context=None))

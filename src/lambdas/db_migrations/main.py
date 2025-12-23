@@ -1,6 +1,8 @@
 import os
 import re
+
 from src.utils.database_connection import get_connection_env
+
 
 def lambda_handler(event, context):
     conn = get_connection_env()
@@ -63,11 +65,7 @@ def get_sql_commands(filename: str) -> list[str]:
     )
 
     # Split into commands by semicolon
-    commands = [
-        cmd.strip()
-        for cmd in sql_clean.split(";")
-        if cmd.strip()
-    ]
+    commands = [cmd.strip() for cmd in sql_clean.split(";") if cmd.strip()]
 
     return commands
 
@@ -92,6 +90,7 @@ def run_sql_file(conn, filename: str):
     conn.commit()
     cur.close()
 
+
 if __name__ == "__main__":
-    result=lambda_handler({}, {})
+    result = lambda_handler({}, {})
     print(result)

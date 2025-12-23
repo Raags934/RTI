@@ -1,13 +1,15 @@
 import json
 import logging
-# from src.utils.database_connection import execute_query
 
-from src.utils.database_connection import execute_query_env
+from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
-from src.helpers.errors import handle_error,bad_request_error,not_found_error
+
+# from src.utils.database_connection import execute_query
+from src.utils.database_connection import execute_query_env
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+
 
 def lambda_handler(event, context):
     try:
@@ -23,11 +25,10 @@ def lambda_handler(event, context):
 
         if not idea_id:
             raise bad_request_error("Idea_id is required")
-       
-        body = event.get("body")
-        payload = json.loads(body) if body else{}
-        flag_value = payload.get("flag_unlock")
 
+        body = event.get("body")
+        payload = json.loads(body) if body else {}
+        flag_value = payload.get("flag_unlock")
 
         if flag_value not in [True, False]:
             raise bad_request_error("flag_unlock must be True or False")
@@ -39,21 +40,21 @@ def lambda_handler(event, context):
             RETURNING idea_id
 
         """
-        params = [flag_value,idea_id]
+        params = [flag_value, idea_id]
 
         logger.info("Executing query: %s | params: %s", query, params)
         rows = execute_query_env(query, params)
 
         if not rows:
             raise not_found_error("Idea not found")
- 
-        return ok_response(message = "Idea delete successfully",status_code=200)
+
+        return ok_response(message="Idea delete successfully", status_code=200)
 
     except Exception as err:
-        return handle_error(err,logger)
+        return handle_error(err, logger)
 
     except Exception as err:
-        return handle_error(err,logger)
+        return handle_error(err, logger)
 
 
 if __name__ == "__main__":
@@ -64,13 +65,11 @@ if __name__ == "__main__":
         "httpMethod": "DELETE",
         "pathParameters": {"id": 3},
         "headers": {"Content-Type": "application/json"},
-               "queryStringParameters": None,
+        "queryStringParameters": None,
         "requestContext": {"requestId": "local-abc-123", "stage": "dev"},
-        "body": json.dumps({
-            "flag_unlock": True
-        }),
-        "isBase64Encoded": False
+        "body": json.dumps({"flag_unlock": True}),
+        "isBase64Encoded": False,
     }
 
-response = lambda_handler(event, context=None)
-print(response)
+    response = lambda_handler(event, context=None)
+    print(response)

@@ -1,7 +1,9 @@
 """API authorizer lambda for REST APIs"""
+
 import json
 import logging
 import os
+
 import boto3
 
 log = logging.getLogger()
@@ -22,12 +24,8 @@ def lambda_handler(event, context):
         region_name=region,
     )
 
-    get_secret_value_response = client.get_secret_value(
-        SecretId=secret_name
-    )
-    secret_string = json.loads(
-        get_secret_value_response.get("SecretString", "{}")
-    )
+    get_secret_value_response = client.get_secret_value(SecretId=secret_name)
+    secret_string = json.loads(get_secret_value_response.get("SecretString", "{}"))
 
     expected_api_key = secret_string.get(secret_param)
     received_api_key = event["headers"].get("x-api-key")

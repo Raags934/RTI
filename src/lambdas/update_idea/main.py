@@ -1,12 +1,15 @@
 import json
 import logging
-# from src.utils.db_connection import execute_query
-from src.utils.database_connection import execute_query_env
+
+from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
-from src.helpers.errors import handle_error,bad_request_error,not_found_error
+
+# from src.utils.database_connection import execute_query
+from src.utils.database_connection import execute_query_env
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+
 
 def lambda_handler(event, context):
     try:
@@ -16,20 +19,19 @@ def lambda_handler(event, context):
         if not idea_id:
             qs = event.get("queryStringParameters") or {}
             idea_id = qs.get("id") or qs.get("idea_id")
-       
-       
+
         if not idea_id:
             raise bad_request_error("Idea_id is required")
-       
+
         body_str = event.get("body")
         if not body_str:
             raise bad_request_error("Request body is requireed")
-       
+
         body = json.loads(body_str)
         set_parts = [f"{col} = %s" for col in body.keys()]
         set_sql = ", ".join(set_parts) + ", updated_at = NOW()"
         params = list(body.values()) + [idea_id]
-       
+
         query = f"""
             UPDATE ideas
             SET {set_sql}
@@ -41,11 +43,15 @@ def lambda_handler(event, context):
         if not rows:
             raise not_found_error("Idea not found")
 
-        return ok_response(idea_id=rows[0]["idea_id"],message="idea updated successfully",status_code=200)
+        return ok_response(
+            idea_id=rows[0]["idea_id"],
+            message="idea updated successfully",
+            status_code=200,
+        )
 
     except Exception as err:
-        return handle_error(err,logger)
-       
+        return handle_error(err, logger)
+
 
 if __name__ == "__main__":
     # Simulate API Gateway proxy GET /ideas?status=approved&franchise=Vision&therapeutic_area=Glaucoma
@@ -57,12 +63,11 @@ if __name__ == "__main__":
         "headers": {"Content-Type": "application/json"},
         "queryStringParameters": None,
         "requestContext": {"requestId": "local-abc-123", "stage": "dev"},
-        "body": json.dumps({
-            "target_aspirational_claim": "Comfort for 20 hours",
-            "updated_by": 1
-        }),
-        "isBase64Encoded": False
+        "body": json.dumps(
+            {"target_aspirational_claim": "Comfort for 20 hours", "updated_by": 1}
+        ),
+        "isBase64Encoded": False,
     }
 
-response = lambda_handler(event, context=None)
-print(response) 
+    response = lambda_handler(event, context=None)
+    print(response)

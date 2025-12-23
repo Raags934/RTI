@@ -1,14 +1,15 @@
 import json
 import logging
+
+from src.helpers.errors import handle_error
+from src.helpers.http import ok_response
+
 # from src.utils.database_connection import execute_query
 from src.utils.database_connection import execute_query_env
-from src.helpers.http import ok_response
-from src.helpers.errors import handle_error
-
-
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+
 
 def lambda_handler(event, context):
     try:
@@ -119,10 +120,10 @@ ORDER BY i.idea_id DESC;
             """
         rows = execute_query_env(query)
         ideas = rows
-        return ok_response(data=ideas,status_code=200)
+        return ok_response(data=ideas, status_code=200)
     except Exception as err:
-        return handle_error(err,logger)
-    
+        return handle_error(err, logger)
+
 
 if __name__ == "__main__":
     # Simulate API Gateway proxy GET /ideas?status=approved&franchise=Vision&therapeutic_area=Glaucoma
@@ -132,10 +133,9 @@ if __name__ == "__main__":
         "httpMethod": "GET",
         "queryStringParameters": {},
         "headers": {"Content-Type": "application/json"},
-        "requestContext": {"requestId": "local-abc-123","requestContext": {"requestId": "local-abc-123", "stage": "dev"},
+        "requestContext": {"requestId": "local-abc-123", "stage": "dev"},
         "body": None,
-        "isBase64Encoded": False
+        "isBase64Encoded": False,
     }
-    }
-response = lambda_handler(event, context=None)
-print(response)
+    response = lambda_handler(event, context=None)
+    print(response)
