@@ -1,0 +1,547 @@
+openapi: 3.0.1
+info:
+  title: Ideas Management API
+  version: '1.0'
+paths:
+  /ideas:
+    post:
+      summary: Create a new Idea
+      operationId: createIdea
+      tags: [Ideas (CRUD Operations)]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIdeaRequest'
+      responses:
+        '201':
+          description: Idea created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateIdeaResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${createIdea}"
+        responses:
+          default:
+            statusCode: "201"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+    get:
+      summary: Get all Ideas
+      operationId: listIdeas
+      tags: [Ideas (CRUD Operations)]
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: franchise
+          schema:
+            type: string
+        - in: query
+          name: therapeutic_area
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of ideas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdeasResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${getIdeas}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /ideas/{idea_id}:
+    get:
+      summary: Get Idea details by ID
+      operationId: getIdeaById
+      tags: [Ideas (CRUD Operations)]
+      parameters:
+        - in: path
+          name: idea_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Idea details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdeaResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${getIdeaById}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+    put:
+      summary: Update an Idea
+      operationId: updateIdea
+      tags: [Ideas (CRUD Operations)]
+      parameters:
+        - in: path
+          name: idea_id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateIdeaRequest'
+      responses:
+        '200':
+          description: Idea updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateIdeaResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${updateIdea}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+    delete:
+      summary: Delete an Idea
+      operationId: deleteIdea
+      tags: [Ideas (CRUD Operations)]
+      parameters:
+        - in: path
+          name: idea_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Idea deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteIdeaResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${deleteIdea}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+       
+components:
+  schemas:
+    CreateIdeaRequest:
+      type: object
+      required:
+        - research_pathway
+        - rti_year
+        - product_type
+        - product_id
+        - brand_id
+        - ta_id
+        - franchise_id
+        - origin_request
+        - strategic_rationale
+        - monadic_or_comparative
+        - target_aspirational_claim
+        - research_proposal
+        - launch_claim
+      properties:
+        research_pathway:
+          type: string
+        rti_year:
+          type: integer
+        product_type:
+          type: string
+          enum: [ATP, Key Product]
+        product_id:
+          type: integer
+        brand_id:
+          type: integer
+        ta_id:
+          type: integer
+        franchise_id:
+          type: integer
+        origin_request:
+          type: string
+        strategic_rationale:
+          type: string
+        monadic_or_comparative:
+          type: string
+        target_aspirational_claim:
+          type: string
+        research_proposal:
+          type: string
+        launch_claim:
+          type: boolean
+
+    CreateIdeaResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 201
+        message:
+          type: string
+          example: "Idea created successfully"
+        idea_id:
+          type: string
+          example: "UUID"
+
+    # Nested models used in response
+    FranchiseModel:
+      type: object
+      properties:
+        franchise_id:
+          type: integer
+        franchise_name:
+          type: string
+        franchise_code:
+          type: string
+        description:
+          type: string
+
+    BrandModel:
+      type: object
+      properties:
+        brand_id:
+          type: integer
+        brand_name:
+          type: string
+        description:
+          type: string
+        ta_id:
+          type: integer
+
+    ProductModel:
+      type: object
+      properties:
+        product_id:
+          type: integer
+        product_name:
+          type: string
+        product_type:
+          type: string
+        description:
+          type: string
+
+    TherapeuticAreaModel:
+      type: object
+      properties:
+        ta_id:
+          type: integer
+        ta_name:
+          type: string
+        description:
+          type: string
+        franchise_id:
+          type: integer
+
+    UserSummaryModel:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+
+    IdeaResponseModel:
+      type: object
+      properties:
+        idea_id:
+          type: string
+          format: uuid
+        stage_id:
+          type: integer
+        status_id:
+          type: integer
+        research_pathway:
+          type: string
+        rti_year:
+          type: integer
+        product_type:
+          type: string
+
+        # Nested objects (from SQL json_build_object)
+        franchise:
+          $ref: '#/components/schemas/FranchiseModel'
+        brand:
+          $ref: '#/components/schemas/BrandModel'
+        product:
+          $ref: '#/components/schemas/ProductModel'
+        therapeutic_area:
+          $ref: '#/components/schemas/TherapeuticAreaModel'
+
+        origin_request:
+          type: string
+        strategic_rationale:
+          type: string
+        monadic_or_comparative:
+          type: string
+        target_aspirational_claim:
+          type: string
+        research_proposal:
+          type: string
+        launch_claim:
+          type: boolean
+        rti_unique_id:
+          type: string
+        pos:
+          type: number
+          format: decimal
+        pos_reasons:
+          type: string
+        ranking_brand:
+          type: integer
+        ranking_franchise:
+          type: integer
+        flag_soft_lock:
+          type: boolean
+        funding_status:
+          type: string
+        funding_source:
+          type: string
+        flag_unlock:
+          type: boolean
+        created_by:
+          $ref: '#/components/schemas/UserSummaryModel'
+        updated_by:
+          $ref: '#/components/schemas/UserSummaryModel'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        idea_custom_id:
+          type: string
+
+    IdeaResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        data:
+          $ref: '#/components/schemas/IdeaResponseModel'
+
+    IdeasResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdeaResponseModel'
+
+
+    UpdateIdeaRequest:
+      type: object
+      description: All fields from idea creation can be updated. None are required, so partial updates are possible.
+      properties:
+        research_pathway:
+          type: string
+        rti_year:
+          type: integer
+        product_type:
+          type: string
+          enum: [ATP, Key Product]
+        product_id:
+          type: integer
+        brand_id:
+          type: integer
+        ta_id:
+          type: integer
+        franchise_id:
+          type: integer
+        origin_request:
+          type: string
+        strategic_rationale:
+          type: string
+        monadic_or_comparative:
+          type: string
+        target_aspirational_claim:
+          type: string
+        research_proposal:
+          type: string
+        launch_claim:
+          type: boolean
+        idea_custom_id:
+          type: integer
+
+    UpdateIdeaResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Idea updated successfully"
+        idea_id:
+          type: string
+          example: "UUID"
+
+    DeleteIdeaResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Idea deleted successfully"
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 400
+        message:
+          type: string
+
+    NotFoundErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 404
+        message:
+          type: string
+
+    InternalErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 500
+        message:
+          type: string
+  securitySchemes:
+    lambda_auth:
+      type: "apiKey"
+      name: "x-api-key"
+      in: "header"
+      x-amazon-apigateway-authtype: "custom"
+      x-amazon-apigateway-authorizer:
+        authorizerUri: "${authorizerLambda}"
+        identitySource: "method.request.header.x-api-key"
+        authorizerResultTtlInSeconds: 3600
+        type: "request"
+        enableSimpleResponses: true  
+
+x-amazon-apigateway-cors:
+  allowOrigins:
+  - "*"
+  allowMethods:
+  - "*"
+  allowHeaders:
+  - x-api-key
+  - content-type
+
+x-amazon-apigateway-gateway-responses:
+  MISSING_AUTHENTICATION_TOKEN:
+    statusCode: 403
+    responseTemplates:
+      application/json: "{ \"message\": \"Unsupported API method or resource\" }"

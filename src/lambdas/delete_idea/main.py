@@ -1,0 +1,76 @@
+import json
+import logging
+from src.utils.database_connection import execute_query
+
+# from src.utils.db_connection import execute_query_env
+from src.helpers.http import ok_response
+from src.helpers.errors import handle_error,bad_request_error,not_found_error
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+def lambda_handler(event, context):
+    try:
+        logger.info("Incoming event: %s", json.dumps(event))
+
+        # 🔹 Get idea_id from path or query
+        path_params = event.get("pathParameters") or {}
+        idea_id = path_params.get("id") or path_params.get("idea_id")
+
+        if not idea_id:
+            qs = event.get("queryStringParameters") or {}
+            idea_id = qs.get("id") or qs.get("idea_id")
+
+        if not idea_id:
+            raise bad_request_error("Idea_id is required")
+       
+        body = event.get("body")
+        payload = json.loads(body) if body else{}
+        flag_value = payload.get("flag_unlock")
+
+
+        if flag_value not in [True, False]:
+            raise bad_request_error("flag_unlock must be True or False")
+
+        # 🔹 Build DELETE query
+        query = """
+            UPDATE ideas SET flag_unlock=%s
+            WHERE idea_id = %s
+            RETURNING idea_id
+
+        """
+        params = [flag_value,idea_id]
+
+        logger.info("Executing query: %s | params: %s", query, params)
+        rows = execute_query(query, params)
+
+        if not rows:
+            raise not_found_error("Idea not found")
+ 
+        return ok_response(message = "Idea delete successfully",status_code=200)
+
+    except Exception as err:
+        return handle_error(err,logger)
+
+    except Exception as err:
+        return handle_error(err,logger)
+
+
+if __name__ == "__main__":
+    # Simulate API Gateway proxy DELETE /ideas/{id}
+    event = {
+        "resource": "/ideas/{id}",
+        "path": "/ideas/",
+        "httpMethod": "DELETE",
+        "pathParameters": {"id": 3},
+        "headers": {"Content-Type": "application/json"},
+               "queryStringParameters": None,
+        "requestContext": {"requestId": "local-abc-123", "stage": "dev"},
+        "body": json.dumps({
+            "flag_unlock": True
+        }),
+        "isBase64Encoded": False
+    }
+
+response = lambda_handler(event, context=None)
+print(response)

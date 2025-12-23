@@ -1,0 +1,80 @@
+import json
+import logging
+from src.utils.db_connection import execute_query
+# from src.utils.db_connection import execute_query_env
+from src.helpers.http import ok_response
+from src.helpers.errors import handle_error,bad_request_error
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+def lambda_handler(event, context):
+    try:
+        logger.info("Incoming event: %s", json.dumps(event))
+        body_str = event.get("body")
+        if body_str is None:
+            raise bad_request_error("Request body is required")
+
+        try:
+            payload = json.loads(body_str)
+        except json.JSONDecodeError:
+            raise bad_request_error("Invalid JSON body")
+
+
+        data = payload
+        # Build INSERT statement
+        cols = list(data.keys())
+        vals = list(data.values())
+        placeholders = ", ".join(["%s"] * len(cols))
+        col_list = ", ".join(cols)
+
+        query = f"""
+            INSERT INTO ideas ({col_list}, created_at, updated_at)
+            VALUES ({placeholders}, NOW(), NOW())
+            RETURNING *;
+        """
+
+        rows = execute_query(query, vals)  
+        inserted = rows[0] if rows else None          
+        return ok_response(idea_id=rows[0]["idea_id"],message="idea created successfully",status_code=201)
+
+    except Exception as err:
+        return handle_error(err,logger)
+
+
+
+
+if __name__ == "__main__":
+    import json
+
+    payload = {
+        "research_pathway": " Test Insights abc development",
+        "rti_year": 2029,
+        "product_type": "ATP test",
+        "product_id": 1,
+        "brand_id": 1,
+        "ta_id": 1,
+        "franchise_id": 1,
+        "origin_request": "Test Request_Raags_development",
+        "strategic_rationale": "Only Idea support  growth",
+        "monadic_or_comparative": "Comparative",
+        "target_aspirational_claim": "Best-in-class comfort for 10 hours",
+        "research_proposal": "Phase-1 survey",
+        "launch_claim": True,
+        "created_by":1,
+        "updated_by":1
+    }
+
+
+    event = {
+        "httpMethod": "POST",
+        "path": "/ideas",
+        "headers": {"Content-Type": "application/json"},
+        "queryStringParameters": None,
+        "pathParameters": None,
+        "requestContext": {"requestId": "local-123", "stage": "dev"},
+        "body": json.dumps(payload),   # <-- IMPORTANT: JSON string
+        "isBase64Encoded": False
+    }
+
+    print(lambda_handler(event, context=None))
