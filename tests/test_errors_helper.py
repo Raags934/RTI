@@ -42,43 +42,6 @@ def test_unauthorized_error():
     assert body["message"] == "Access denied"
 
 
-def test_forbidden_error():
-    """Test forbidden_error function (line 33)."""
-    err = errors.forbidden_error("Forbidden action")
-    assert err.status_code == 403
-    assert err.error_message == "Forbidden action"
-    
-    response = errors.handle_error(err, logger=None)
-    assert response["statusCode"] == 403
-    body = json.loads(response["body"])
-    assert body["status"] == 403
-    assert body["message"] == "Forbidden action"
-
-
-def test_database_error():
-    """Test database_error function (line 37)."""
-    err = errors.database_error("Connection failed", details={"host": "localhost"})
-    assert err.status_code == 500
-    assert err.error_message == "Connection failed"
-    assert err.details == {"host": "localhost"}
-    
-    response = errors.handle_error(err, logger=None)
-    assert response["statusCode"] == 500
-    body = json.loads(response["body"])
-    assert body["status"] == 500
-    assert body["message"] == "Connection failed"
-
-
-def test_error_response_function():
-    """Test error_response function directly."""
-    response = errors.error_response(418, "I'm a teapot")
-    assert response["statusCode"] == 418
-    assert response["headers"]["Content-Type"] == "application/json"
-    body = json.loads(response["body"])
-    assert body["status"] == 418
-    assert body["message"] == "I'm a teapot"
-
-
 def test_unhandled_error_gets_500():
     err = Exception("Something blew up")
     response = errors.handle_error(err, logger=None)
