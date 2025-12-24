@@ -5,7 +5,7 @@ from src.helpers.errors import handle_error
 from src.helpers.http import ok_response
 
 # from src.utils.database_connection import execute_query
-from src.utils.database_connection import execute_query_env
+from src.utils.db_connection_env import execute_query
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -118,7 +118,7 @@ LEFT JOIN workflow_statuses wst ON wst.status_id   = i.status_id
 WHERE i.flag_unlock = FALSE
 ORDER BY i.idea_id DESC;
             """
-        rows = execute_query_env(query)
+        rows = execute_query(query)
         ideas = rows
         return ok_response(data=ideas, status_code=200)
     except Exception as err:

@@ -5,7 +5,7 @@ from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
 
 # from src.utils.database_connection import execute_query
-from src.utils.database_connection import execute_query_env
+from src.utils.db_connection_env import execute_query
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -39,7 +39,7 @@ def lambda_handler(event, context):
             RETURNING *;
         """
 
-        rows = execute_query_env(query, params) or []
+        rows = execute_query(query, params) or []
         if not rows:
             raise not_found_error("Idea not found")
 

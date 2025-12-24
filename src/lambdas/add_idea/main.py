@@ -5,7 +5,7 @@ from src.helpers.errors import bad_request_error, handle_error
 from src.helpers.http import ok_response
 
 # from src.utils.database_connection import execute_query
-from src.utils.database_connection import execute_query_env
+from src.utils.db_connection_env import execute_query
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -36,7 +36,7 @@ def lambda_handler(event, context):
             RETURNING *;
         """
 
-        rows = execute_query_env(query, vals)
+        rows = execute_query(query, vals)
         inserted = rows[0] if rows else None
         return ok_response(
             idea_id=rows[0]["idea_id"],
