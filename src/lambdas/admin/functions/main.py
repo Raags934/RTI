@@ -26,10 +26,7 @@ def lambda_handler(event, context):
         if method == "POST":
             return create_function(event)
         elif method == "GET":
-            if function_id:
-                return get_function_by_id(function_id)
-            else:
-                return get_all_functions()
+            return get_all_functions()
         elif method == "PUT":
             if not function_id:
                 raise bad_request_error("Function ID is required")
@@ -82,7 +79,8 @@ def create_function(event):
     return ok_response(
         data=function,
         message="Function created successfully",
-        status_code=201
+        status_code=201,
+        method="POST"
     )
 
 
@@ -104,33 +102,10 @@ def get_all_functions():
     
     return ok_response(
         data=functions,
-        status_code=200
+        status_code=200,
+        method="GET"
     )
 
-
-def get_function_by_id(function_id):
-    """GET /admin/functions/{id} - Get single function"""
-    query = """
-        SELECT 
-            function_id,
-            function_type,
-            function_name,
-            description,
-            flag_soft_lock
-        FROM functions
-        WHERE function_id = %s
-          AND flag_soft_lock = FALSE;
-    """
-    
-    rows = execute_query(query, [function_id])
-    
-    if not rows:
-        raise not_found_error("Function not found")
-    
-    return ok_response(
-        data=rows[0],
-        status_code=200
-    )
 
 
 def update_function(function_id, event):
@@ -167,7 +142,8 @@ def update_function(function_id, event):
     return ok_response(
         data=rows[0],
         message="Function updated successfully",
-        status_code=200
+        status_code=200,
+        method="PUT"
     )
 
 
@@ -187,5 +163,6 @@ def delete_function(function_id):
     
     return ok_response(
         message="Function deleted successfully",
-        status_code=200
+        status_code=200,
+        method="DELETE"
     )

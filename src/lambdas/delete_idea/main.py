@@ -48,7 +48,7 @@ def lambda_handler(event, context):
         if not rows:
             raise not_found_error("Idea not found")
 
-        return ok_response(message="Idea delete successfully", status_code=200)
+        return ok_response(message="Idea delete successfully", status_code=200, method="DELETE")
 
     except Exception as err:
         return handle_error(err, logger)

@@ -25,10 +25,7 @@ def lambda_handler(event, context):
         if method == "POST":
             return create_product(event)
         elif method == "GET":
-            if product_id:
-                return get_product_by_id(product_id)
-            else:
-                return get_all_products()
+            return get_all_products()
         elif method == "PUT":
             if not product_id:
                 raise bad_request_error("Product ID is required")
@@ -79,7 +76,8 @@ def create_product(event):
     return ok_response(
         data=product,
         message="Product created successfully",
-        status_code=201
+        status_code=201,
+        method="POST"
     )
 
 
@@ -87,47 +85,33 @@ def get_all_products():
     """GET /admin/products - Get all products"""
     query = """
         SELECT 
-            product_id,
-            product_name,
-            product_type,
-            flag_soft_lock,
-            brand_id
-        FROM products
-        WHERE flag_soft_lock = FALSE
-        ORDER BY product_id DESC;
+            p.product_id,
+            p.product_name,
+            p.product_type,
+            p.flag_soft_lock,
+            
+            -- Nested brand object
+            json_build_object(
+                'brand_id', b.brand_id,
+                'brand_name', b.brand_name,
+                'ta_id', b.ta_id,
+                'flag_soft_lock', b.flag_soft_lock
+            ) AS brand
+            
+        FROM products p
+        LEFT JOIN brands b ON b.brand_id = p.brand_id
+        WHERE p.flag_soft_lock = FALSE
+        ORDER BY p.product_id DESC;
     """
     
     products = execute_query(query) or []
     
     return ok_response(
         data=products,
-        status_code=200
+        status_code=200,
+        method="GET"
     )
 
-
-def get_product_by_id(product_id):
-    """GET /admin/products/{id} - Get single product"""
-    query = """
-        SELECT 
-            product_id,
-            product_name,
-            product_type,
-            flag_soft_lock,
-            brand_id
-        FROM products
-        WHERE product_id = %s
-          AND flag_soft_lock = FALSE;
-    """
-    
-    rows = execute_query(query, [product_id])
-    
-    if not rows:
-        raise not_found_error("Product not found")
-    
-    return ok_response(
-        data=rows[0],
-        status_code=200
-    )
 
 
 def update_product(product_id, event):
@@ -164,7 +148,8 @@ def update_product(product_id, event):
     return ok_response(
         data=rows[0],
         message="Product updated successfully",
-        status_code=200
+        status_code=200,
+        method="PUT"
     )
 
 
@@ -184,7 +169,8 @@ def delete_product(product_id):
     
     return ok_response(
         message="Product deleted successfully",
-        status_code=200
+        status_code=200,
+        method="DELETE"
     )
 
 

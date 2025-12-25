@@ -61,14 +61,6 @@ def run_test(table, operation, resource_id=None, data=None):
     if operation == "get-all":
         event["httpMethod"] = "GET"
         
-    elif operation == "get":
-        if not resource_id:
-            print(" Error: ID required for get operation")
-            print("Usage: python test_admin.py <table> get <id>")
-            return
-        event["httpMethod"] = "GET"
-        event["pathParameters"] = {"id": resource_id}
-        
     elif operation == "create":
         if not data:
             print(" Error: JSON data required for create operation")
@@ -113,16 +105,16 @@ if __name__ == "__main__":
     resource_id = None
     data = None
     
-    if operation in ["get", "delete"]:
-        # For GET BY ID and DELETE: 3rd arg is the ID
+    if operation in ["get", "delete", "update"]: # 'get' added here to handle get by ID
+        # For GET BY ID, DELETE and UPDATE: 3rd arg is the ID
         resource_id = sys.argv[3] if len(sys.argv) > 3 else None
+    
+    if operation == "update":
+        # For UPDATE: 4th arg is JSON data
+        data = sys.argv[4] if len(sys.argv) > 4 else None
         
     elif operation == "create":
         # For CREATE: 3rd arg is the JSON data (no ID needed)
         data = sys.argv[3] if len(sys.argv) > 3 else None
-        
-    elif operation == "update":
-        # For UPDATE: 3rd arg is ID, 4th arg is JSON data
-        resource_id = sys.argv[3] if len(sys.argv) > 3 else None
-        data = sys.argv[4] if len(sys.argv) > 4 else None
+    
     run_test(table, operation, resource_id, data)

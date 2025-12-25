@@ -47,6 +47,7 @@ def lambda_handler(event, context):
             idea_id=rows[0]["idea_id"],
             message="idea updated successfully",
             status_code=200,
+            method="PUT"
         )
 
     except Exception as err:

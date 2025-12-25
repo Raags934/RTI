@@ -130,7 +130,7 @@ ORDER BY i.idea_id DESC;
             """
         rows = execute_query(query, [email])
         ideas = rows
-        return ok_response(data=ideas, status_code=200)
+        return ok_response(data=ideas, status_code=200, method="GET")
     except Exception as err:
         return handle_error(err, logger)
 

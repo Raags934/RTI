@@ -25,10 +25,7 @@ def lambda_handler(event, context):
         if method == "POST":
             return create_therapeutic_area(event)
         elif method == "GET":
-            if ta_id:
-                return get_therapeutic_area_by_id(ta_id)
-            else:
-                return get_all_therapeutic_areas()
+            return get_all_therapeutic_areas()
         elif method == "PUT":
             if not ta_id:
                 raise bad_request_error("Therapeutic area ID is required")
@@ -79,7 +76,8 @@ def create_therapeutic_area(event):
     return ok_response(
         data=ta,
         message="Therapeutic area created successfully",
-        status_code=201
+        status_code=201,
+        method="POST"
     )
 
 
@@ -87,45 +85,32 @@ def get_all_therapeutic_areas():
     """GET /admin/therapeutic-areas - Get all therapeutic areas"""
     query = """
         SELECT 
-            ta_id,
-            ta_name,
-            flag_soft_lock,
-            franchise_id
-        FROM therapeutic_areas
-        WHERE flag_soft_lock = FALSE
-        ORDER BY ta_id DESC;
+            ta.ta_id,
+            ta.ta_name,
+            ta.flag_soft_lock,
+            
+            -- Nested franchise object
+            json_build_object(
+                'franchise_id', f.franchise_id,
+                'franchise_name', f.franchise_name,
+                'franchise_code', f.franchise_code,
+                'flag_soft_lock', f.flag_soft_lock
+            ) AS franchise
+            
+        FROM therapeutic_areas ta
+        LEFT JOIN franchises f ON f.franchise_id = ta.franchise_id
+        WHERE ta.flag_soft_lock = FALSE
+        ORDER BY ta.ta_id DESC;
     """
     
     tas = execute_query(query) or []
     
     return ok_response(
         data=tas,
-        status_code=200
+        status_code=200,
+        method="GET"
     )
 
-
-def get_therapeutic_area_by_id(ta_id):
-    """GET /admin/therapeutic-areas/{id} - Get single therapeutic area"""
-    query = """
-        SELECT 
-            ta_id,
-            ta_name,
-            flag_soft_lock,
-            franchise_id
-        FROM therapeutic_areas
-        WHERE ta_id = %s
-          AND flag_soft_lock = FALSE;
-    """
-    
-    rows = execute_query(query, [ta_id])
-    
-    if not rows:
-        raise not_found_error("Therapeutic area not found")
-    
-    return ok_response(
-        data=rows[0],
-        status_code=200
-    )
 
 
 def update_therapeutic_area(ta_id, event):
@@ -162,7 +147,8 @@ def update_therapeutic_area(ta_id, event):
     return ok_response(
         data=rows[0],
         message="Therapeutic area updated successfully",
-        status_code=200
+        status_code=200,
+        method="PUT"
     )
 
 
@@ -182,7 +168,8 @@ def delete_therapeutic_area(ta_id):
     
     return ok_response(
         message="Therapeutic area deleted successfully",
-        status_code=200
+        status_code=200,
+        method="DELETE"
     )
 
 

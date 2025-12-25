@@ -58,30 +58,6 @@ paths:
         type: "aws_proxy"
 
   /admin/franchises/{id}:
-    get:
-      summary: Get franchise by ID
-      operationId: getFranchiseById
-      tags: [Franchises]
-      parameters:
-        - $ref: '#/components/parameters/IdPathParam'
-      responses:
-        '200':
-          description: Franchise details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FranchiseResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalError'
-      security:
-        - lambda_auth: []
-      x-amazon-apigateway-integration:
-        httpMethod: "POST"
-        uri: "${franchisesLambda}"
-        type: "aws_proxy"
-
     put:
       summary: Update franchise
       operationId: updateFranchise
@@ -187,30 +163,6 @@ paths:
         type: "aws_proxy"
 
   /admin/products/{id}:
-    get:
-      summary: Get product by ID
-      operationId: getProductById
-      tags: [Products]
-      parameters:
-        - $ref: '#/components/parameters/IdPathParam'
-      responses:
-        '200':
-          description: Product details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ProductResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalError'
-      security:
-        - lambda_auth: []
-      x-amazon-apigateway-integration:
-        httpMethod: "POST"
-        uri: "${productsLambda}"
-        type: "aws_proxy"
-
     put:
       summary: Update product
       operationId: updateProduct
@@ -316,30 +268,6 @@ paths:
         type: "aws_proxy"
 
   /admin/brands/{id}:
-    get:
-      summary: Get brand by ID
-      operationId: getBrandById
-      tags: [Brands]
-      parameters:
-        - $ref: '#/components/parameters/IdPathParam'
-      responses:
-        '200':
-          description: Brand details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BrandResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalError'
-      security:
-        - lambda_auth: []
-      x-amazon-apigateway-integration:
-        httpMethod: "POST"
-        uri: "${brandsLambda}"
-        type: "aws_proxy"
-
     put:
       summary: Update brand
       operationId: updateBrand
@@ -445,30 +373,6 @@ paths:
         type: "aws_proxy"
 
   /admin/therapeutic-areas/{id}:
-    get:
-      summary: Get therapeutic area by ID
-      operationId: getTherapeuticAreaById
-      tags: [Therapeutic Areas]
-      parameters:
-        - $ref: '#/components/parameters/IdPathParam'
-      responses:
-        '200':
-          description: Therapeutic area details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TherapeuticAreaResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalError'
-      security:
-        - lambda_auth: []
-      x-amazon-apigateway-integration:
-        httpMethod: "POST"
-        uri: "${therapeuticAreasLambda}"
-        type: "aws_proxy"
-
     put:
       summary: Update therapeutic area
       operationId: updateTherapeuticArea
@@ -574,30 +478,6 @@ paths:
         type: "aws_proxy"
 
   /admin/functions/{id}:
-    get:
-      summary: Get function by ID
-      operationId: getFunctionById
-      tags: [Functions]
-      parameters:
-        - $ref: '#/components/parameters/IdPathParam'
-      responses:
-        '200':
-          description: Function details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FunctionResponse'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalError'
-      security:
-        - lambda_auth: []
-      x-amazon-apigateway-integration:
-        httpMethod: "POST"
-        uri: "${functionsLambda}"
-        type: "aws_proxy"
-
     put:
       summary: Update function
       operationId: updateFunction
@@ -751,8 +631,18 @@ components:
           type: string
         flag_soft_lock:
           type: boolean
-        brand_id:
-          type: integer
+        brand:
+          type: object
+          description: Nested brand object
+          properties:
+            brand_id:
+              type: integer
+            brand_name:
+              type: string
+            ta_id:
+              type: integer
+            flag_soft_lock:
+              type: boolean
 
     ProductResponse:
       type: object
@@ -801,8 +691,18 @@ components:
           type: string
         flag_soft_lock:
           type: boolean
-        ta_id:
-          type: integer
+        therapeutic_area:
+          type: object
+          description: Nested therapeutic area object
+          properties:
+            ta_id:
+              type: integer
+            ta_name:
+              type: string
+            franchise_id:
+              type: integer
+            flag_soft_lock:
+              type: boolean
 
     BrandResponse:
       type: object
@@ -851,8 +751,18 @@ components:
           type: string
         flag_soft_lock:
           type: boolean
-        franchise_id:
-          type: integer
+        franchise:
+          type: object
+          description: Nested franchise object
+          properties:
+            franchise_id:
+              type: integer
+            franchise_name:
+              type: string
+            franchise_code:
+              type: string
+            flag_soft_lock:
+              type: boolean
 
     TherapeuticAreaResponse:
       type: object

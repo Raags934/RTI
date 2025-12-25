@@ -25,10 +25,7 @@ def lambda_handler(event, context):
         if method == "POST":
             return create_brand(event)
         elif method == "GET":
-            if brand_id:
-                return get_brand_by_id(brand_id)
-            else:
-                return get_all_brands()
+            return get_all_brands()
         elif method == "PUT":
             if not brand_id:
                 raise bad_request_error("Brand ID is required")
@@ -79,7 +76,8 @@ def create_brand(event):
     return ok_response(
         data=brand,
         message="Brand created successfully",
-        status_code=201
+        status_code=201,
+        method="POST"
     )
 
 
@@ -87,45 +85,32 @@ def get_all_brands():
     """GET /admin/brands - Get all brands"""
     query = """
         SELECT 
-            brand_id,
-            brand_name,
-            flag_soft_lock,
-            ta_id
-        FROM brands
-        WHERE flag_soft_lock = FALSE
-        ORDER BY brand_id DESC;
+            b.brand_id,
+            b.brand_name,
+            b.flag_soft_lock,
+            
+            -- Nested therapeutic area object
+            json_build_object(
+                'ta_id', ta.ta_id,
+                'ta_name', ta.ta_name,
+                'franchise_id', ta.franchise_id,
+                'flag_soft_lock', ta.flag_soft_lock
+            ) AS therapeutic_area
+            
+        FROM brands b
+        LEFT JOIN therapeutic_areas ta ON ta.ta_id = b.ta_id
+        WHERE b.flag_soft_lock = FALSE
+        ORDER BY b.brand_id DESC;
     """
     
     brands = execute_query(query) or []
     
     return ok_response(
         data=brands,
-        status_code=200
+        status_code=200,
+        method="GET"
     )
 
-
-def get_brand_by_id(brand_id):
-    """GET /admin/brands/{id} - Get single brand"""
-    query = """
-        SELECT 
-            brand_id,
-            brand_name,
-            flag_soft_lock,
-            ta_id
-        FROM brands
-        WHERE brand_id = %s
-          AND flag_soft_lock = FALSE;
-    """
-    
-    rows = execute_query(query, [brand_id])
-    
-    if not rows:
-        raise not_found_error("Brand not found")
-    
-    return ok_response(
-        data=rows[0],
-        status_code=200
-    )
 
 
 def update_brand(brand_id, event):
@@ -162,7 +147,8 @@ def update_brand(brand_id, event):
     return ok_response(
         data=rows[0],
         message="Brand updated successfully",
-        status_code=200
+        status_code=200,
+        method="PUT"
     )
 
 
@@ -182,7 +168,8 @@ def delete_brand(brand_id):
     
     return ok_response(
         message="Brand deleted successfully",
-        status_code=200
+        status_code=200,
+        method="DELETE"
     )
 
 

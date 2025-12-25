@@ -25,10 +25,7 @@ def lambda_handler(event, context):
         if method == "POST":
             return create_franchise(event)
         elif method == "GET":
-            if franchise_id:
-                return get_franchise_by_id(franchise_id)
-            else:
-                return get_all_franchises()
+            return get_all_franchises()
         elif method == "PUT":
             if not franchise_id:
                 raise bad_request_error("Franchise ID is required")
@@ -79,7 +76,8 @@ def create_franchise(event):
     return ok_response(
         data=franchise,
         message="Franchise created successfully",
-        status_code=201
+        status_code=201,
+        method="POST"
     )
 
 
@@ -100,32 +98,10 @@ def get_all_franchises():
     
     return ok_response(
         data=franchises,
-        status_code=200
+        status_code=200,
+        method="GET"
     )
 
-
-def get_franchise_by_id(franchise_id):
-    """GET /admin/franchises/{id} - Get single franchise"""
-    query = """
-        SELECT 
-            franchise_id,
-            franchise_name,
-            franchise_code,
-            flag_soft_lock
-        FROM franchises
-        WHERE franchise_id = %s
-          AND flag_soft_lock = FALSE;
-    """
-    
-    rows = execute_query(query, [franchise_id])
-    
-    if not rows:
-        raise not_found_error("Franchise not found")
-    
-    return ok_response(
-        data=rows[0],
-        status_code=200
-    )
 
 
 def update_franchise(franchise_id, event):
@@ -162,7 +138,8 @@ def update_franchise(franchise_id, event):
     return ok_response(
         data=rows[0],
         message="Franchise updated successfully",
-        status_code=200
+        status_code=200,
+        method="PUT"
     )
 
 
@@ -182,7 +159,8 @@ def delete_franchise(franchise_id):
     
     return ok_response(
         message="Franchise deleted successfully",
-        status_code=200
+        status_code=200,
+        method="DELETE"
     )
 
 
