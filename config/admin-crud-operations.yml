@@ -1,0 +1,1008 @@
+openapi: 3.0.1
+info:
+  title: Admin CRUD Operations API
+  description: Admin endpoints for managing franchises, products, brands, therapeutic areas, and functions
+  version: '1.0'
+
+paths:
+  # ============================================
+  # FRANCHISES ENDPOINTS
+  # ============================================
+  /admin/franchises:
+    post:
+      summary: Create a new franchise
+      operationId: createFranchise
+      tags: [Franchises]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFranchiseRequest'
+      responses:
+        '201':
+          description: Franchise created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FranchiseResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${franchisesLambda}"
+        type: "aws_proxy"
+
+    get:
+      summary: Get all franchises
+      operationId: listFranchises
+      tags: [Franchises]
+      responses:
+        '200':
+          description: List of franchises
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FranchisesListResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${franchisesLambda}"
+        type: "aws_proxy"
+
+  /admin/franchises/{id}:
+    get:
+      summary: Get franchise by ID
+      operationId: getFranchiseById
+      tags: [Franchises]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Franchise details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FranchiseResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${franchisesLambda}"
+        type: "aws_proxy"
+
+    put:
+      summary: Update franchise
+      operationId: updateFranchise
+      tags: [Franchises]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateFranchiseRequest'
+      responses:
+        '200':
+          description: Franchise updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FranchiseResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${franchisesLambda}"
+        type: "aws_proxy"
+
+    delete:
+      summary: Delete franchise (soft delete)
+      operationId: deleteFranchise
+      tags: [Franchises]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/DeleteSuccess'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${franchisesLambda}"
+        type: "aws_proxy"
+
+  # ============================================
+  # PRODUCTS ENDPOINTS
+  # ============================================
+  /admin/products:
+    post:
+      summary: Create a new product
+      operationId: createProduct
+      tags: [Products]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+      responses:
+        '201':
+          description: Product created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${productsLambda}"
+        type: "aws_proxy"
+
+    get:
+      summary: Get all products
+      operationId: listProducts
+      tags: [Products]
+      responses:
+        '200':
+          description: List of products
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductsListResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${productsLambda}"
+        type: "aws_proxy"
+
+  /admin/products/{id}:
+    get:
+      summary: Get product by ID
+      operationId: getProductById
+      tags: [Products]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Product details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${productsLambda}"
+        type: "aws_proxy"
+
+    put:
+      summary: Update product
+      operationId: updateProduct
+      tags: [Products]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductRequest'
+      responses:
+        '200':
+          description: Product updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${productsLambda}"
+        type: "aws_proxy"
+
+    delete:
+      summary: Delete product (soft delete)
+      operationId: deleteProduct
+      tags: [Products]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/DeleteSuccess'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${productsLambda}"
+        type: "aws_proxy"
+
+  # ============================================
+  # BRANDS ENDPOINTS
+  # ============================================
+  /admin/brands:
+    post:
+      summary: Create a new brand
+      operationId: createBrand
+      tags: [Brands]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBrandRequest'
+      responses:
+        '201':
+          description: Brand created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${brandsLambda}"
+        type: "aws_proxy"
+
+    get:
+      summary: Get all brands
+      operationId: listBrands
+      tags: [Brands]
+      responses:
+        '200':
+          description: List of brands
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandsListResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${brandsLambda}"
+        type: "aws_proxy"
+
+  /admin/brands/{id}:
+    get:
+      summary: Get brand by ID
+      operationId: getBrandById
+      tags: [Brands]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Brand details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${brandsLambda}"
+        type: "aws_proxy"
+
+    put:
+      summary: Update brand
+      operationId: updateBrand
+      tags: [Brands]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBrandRequest'
+      responses:
+        '200':
+          description: Brand updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${brandsLambda}"
+        type: "aws_proxy"
+
+    delete:
+      summary: Delete brand (soft delete)
+      operationId: deleteBrand
+      tags: [Brands]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/DeleteSuccess'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${brandsLambda}"
+        type: "aws_proxy"
+
+  # ============================================
+  # THERAPEUTIC AREAS ENDPOINTS
+  # ============================================
+  /admin/therapeutic-areas:
+    post:
+      summary: Create a new therapeutic area
+      operationId: createTherapeuticArea
+      tags: [Therapeutic Areas]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTherapeuticAreaRequest'
+      responses:
+        '201':
+          description: Therapeutic area created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TherapeuticAreaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${therapeuticAreasLambda}"
+        type: "aws_proxy"
+
+    get:
+      summary: Get all therapeutic areas
+      operationId: listTherapeuticAreas
+      tags: [Therapeutic Areas]
+      responses:
+        '200':
+          description: List of therapeutic areas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TherapeuticAreasListResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${therapeuticAreasLambda}"
+        type: "aws_proxy"
+
+  /admin/therapeutic-areas/{id}:
+    get:
+      summary: Get therapeutic area by ID
+      operationId: getTherapeuticAreaById
+      tags: [Therapeutic Areas]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Therapeutic area details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TherapeuticAreaResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${therapeuticAreasLambda}"
+        type: "aws_proxy"
+
+    put:
+      summary: Update therapeutic area
+      operationId: updateTherapeuticArea
+      tags: [Therapeutic Areas]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTherapeuticAreaRequest'
+      responses:
+        '200':
+          description: Therapeutic area updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TherapeuticAreaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${therapeuticAreasLambda}"
+        type: "aws_proxy"
+
+    delete:
+      summary: Delete therapeutic area (soft delete)
+      operationId: deleteTherapeuticArea
+      tags: [Therapeutic Areas]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/DeleteSuccess'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${therapeuticAreasLambda}"
+        type: "aws_proxy"
+
+  # ============================================
+  # FUNCTIONS ENDPOINTS
+  # ============================================
+  /admin/functions:
+    post:
+      summary: Create a new function
+      operationId: createFunction
+      tags: [Functions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFunctionRequest'
+      responses:
+        '201':
+          description: Function created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunctionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${functionsLambda}"
+        type: "aws_proxy"
+
+    get:
+      summary: Get all functions
+      operationId: listFunctions
+      tags: [Functions]
+      responses:
+        '200':
+          description: List of functions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunctionsListResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${functionsLambda}"
+        type: "aws_proxy"
+
+  /admin/functions/{id}:
+    get:
+      summary: Get function by ID
+      operationId: getFunctionById
+      tags: [Functions]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          description: Function details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunctionResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${functionsLambda}"
+        type: "aws_proxy"
+
+    put:
+      summary: Update function
+      operationId: updateFunction
+      tags: [Functions]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateFunctionRequest'
+      responses:
+        '200':
+          description: Function updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunctionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${functionsLambda}"
+        type: "aws_proxy"
+
+    delete:
+      summary: Delete function (soft delete)
+      operationId: deleteFunction
+      tags: [Functions]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/DeleteSuccess'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${functionsLambda}"
+        type: "aws_proxy"
+
+# ============================================
+# COMPONENTS
+# ============================================
+components:
+  parameters:
+    IdPathParam:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Resource ID
+
+  # FRANCHISE SCHEMAS
+  schemas:
+    CreateFranchiseRequest:
+      type: object
+      required: [franchise_name, franchise_code]
+      properties:
+        franchise_name:
+          type: string
+          example: "Vision Care"
+        franchise_code:
+          type: string
+          maxLength: 2
+          example: "VC"
+
+    UpdateFranchiseRequest:
+      type: object
+      properties:
+        franchise_name:
+          type: string
+        franchise_code:
+          type: string
+          maxLength: 2
+
+    FranchiseData:
+      type: object
+      properties:
+        franchise_id:
+          type: integer
+        franchise_name:
+          type: string
+        franchise_code:
+          type: string
+        flag_soft_lock:
+          type: boolean
+
+    FranchiseResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/FranchiseData'
+
+    FranchisesListResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FranchiseData'
+
+    # PRODUCT SCHEMAS
+    CreateProductRequest:
+      type: object
+      required: [product_name, brand_id]
+      properties:
+        product_name:
+          type: string
+        product_type:
+          type: string
+        brand_id:
+          type: integer
+
+    UpdateProductRequest:
+      type: object
+      properties:
+        product_name:
+          type: string
+        product_type:
+          type: string
+        brand_id:
+          type: integer
+
+    ProductData:
+      type: object
+      properties:
+        product_id:
+          type: integer
+        product_name:
+          type: string
+        product_type:
+          type: string
+        flag_soft_lock:
+          type: boolean
+        brand_id:
+          type: integer
+
+    ProductResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ProductData'
+
+    ProductsListResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductData'
+
+    # BRAND SCHEMAS
+    CreateBrandRequest:
+      type: object
+      required: [brand_name, ta_id]
+      properties:
+        brand_name:
+          type: string
+        ta_id:
+          type: integer
+
+    UpdateBrandRequest:
+      type: object
+      properties:
+        brand_name:
+          type: string
+        ta_id:
+          type: integer
+
+    BrandData:
+      type: object
+      properties:
+        brand_id:
+          type: integer
+        brand_name:
+          type: string
+        flag_soft_lock:
+          type: boolean
+        ta_id:
+          type: integer
+
+    BrandResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/BrandData'
+
+    BrandsListResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrandData'
+
+    # THERAPEUTIC AREA SCHEMAS
+    CreateTherapeuticAreaRequest:
+      type: object
+      required: [ta_name, franchise_id]
+      properties:
+        ta_name:
+          type: string
+        franchise_id:
+          type: integer
+
+    UpdateTherapeuticAreaRequest:
+      type: object
+      properties:
+        ta_name:
+          type: string
+        franchise_id:
+          type: integer
+
+    TherapeuticAreaData:
+      type: object
+      properties:
+        ta_id:
+          type: integer
+        ta_name:
+          type: string
+        flag_soft_lock:
+          type: boolean
+        franchise_id:
+          type: integer
+
+    TherapeuticAreaResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/TherapeuticAreaData'
+
+    TherapeuticAreasListResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TherapeuticAreaData'
+
+    # FUNCTION SCHEMAS
+    CreateFunctionRequest:
+      type: object
+      required: [function_type, function_name]
+      properties:
+        function_type:
+          type: string
+        function_name:
+          type: string
+        description:
+          type: string
+
+    UpdateFunctionRequest:
+      type: object
+      properties:
+        function_type:
+          type: string
+        function_name:
+          type: string
+        description:
+          type: string
+
+    FunctionData:
+      type: object
+      properties:
+        function_id:
+          type: integer
+        function_type:
+          type: string
+        function_name:
+          type: string
+        description:
+          type: string
+        flag_soft_lock:
+          type: boolean
+
+    FunctionResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/FunctionData'
+
+    FunctionsListResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunctionData'
+
+  # COMMON RESPONSES
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: integer
+                example: 400
+              message:
+                type: string
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: integer
+                example: 404
+              message:
+                type: string
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: integer
+                example: 500
+              message:
+                type: string
+
+    DeleteSuccess:
+      description: Resource deleted successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: integer
+                example: 200
+              message:
+                type: string
+                example: "Resource deleted successfully"
+
+  securitySchemes:
+    lambda_auth:
+      type: "apiKey"
+      name: "x-api-key"
+      in: "header"
+      x-amazon-apigateway-authtype: "custom"
+      x-amazon-apigateway-authorizer:
+        authorizerUri: "${authorizerLambda}"
+        identitySource: "method.request.header.x-api-key"
+        authorizerResultTtlInSeconds: 3600
+        type: "request"
+        enableSimpleResponses: true
+
+x-amazon-apigateway-cors:
+  allowOrigins:
+    - "*"
+  allowMethods:
+    - "*"
+  allowHeaders:
+    - x-api-key
+    - content-type

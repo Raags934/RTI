@@ -12,8 +12,8 @@ class DummyContext:
 
 @pytest.fixture
 def base_event():
-    """Minimal event - get_all_ideas doesn't use any event fields (just logs it)."""
-    return {}
+    """Event with email path parameter."""
+    return {"pathParameters": {"email": "test@example.com"}}
 
 
 def test_get_all_ideas_success(monkeypatch, base_event):
@@ -26,8 +26,10 @@ def test_get_all_ideas_success(monkeypatch, base_event):
 
     def fake_execute(query, params=None):
         assert "SELECT" in query
-        # In this lambda, execute_query is called with just query
-        assert params is None
+        # Verify email is passed as parameter
+        assert params is not None
+        assert len(params) == 1
+        assert params[0] == "test@example.com"
         return rows
 
     patch_both_execute_functions(
@@ -57,3 +59,14 @@ def test_get_all_ideas_db_error(monkeypatch, base_event):
     body = json.loads(response["body"])
     assert body["status"] == 500
     assert "Internal server error" in body["message"]
+
+
+def test_get_all_ideas_missing_email():
+    """Should return 400 if email parameter is missing."""
+    event = {}  # No pathParameters or queryStringParameters
+
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert body["status"] == 400
+    assert "email is required" in body["message"]
