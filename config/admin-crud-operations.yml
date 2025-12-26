@@ -76,7 +76,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FranchiseResponse'
+                $ref: '#/components/schemas/UpdateFranchiseResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -181,7 +181,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProductResponse'
+                $ref: '#/components/schemas/UpdateProductResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -286,7 +286,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BrandResponse'
+                $ref: '#/components/schemas/UpdateBrandResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -391,7 +391,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TherapeuticAreaResponse'
+                $ref: '#/components/schemas/UpdateTherapeuticAreaResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -496,7 +496,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FunctionResponse'
+                $ref: '#/components/schemas/UpdateFunctionResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -583,8 +583,22 @@ components:
       properties:
         status:
           type: integer
+          example: 201
         message:
           type: string
+          example: "Franchise created successfully"
+        data:
+          $ref: '#/components/schemas/FranchiseData'
+
+    UpdateFranchiseResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Franchise updated successfully"
         data:
           $ref: '#/components/schemas/FranchiseData'
 
@@ -593,6 +607,7 @@ components:
       properties:
         status:
           type: integer
+          example: 200
         data:
           type: array
           items:
@@ -649,8 +664,22 @@ components:
       properties:
         status:
           type: integer
+          example: 201
         message:
           type: string
+          example: "Product created successfully"
+        data:
+          $ref: '#/components/schemas/ProductData'
+
+    UpdateProductResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Product updated successfully"
         data:
           $ref: '#/components/schemas/ProductData'
 
@@ -659,6 +688,7 @@ components:
       properties:
         status:
           type: integer
+          example: 200
         data:
           type: array
           items:
@@ -709,8 +739,22 @@ components:
       properties:
         status:
           type: integer
+          example: 201
         message:
           type: string
+          example: "Brand created successfully"
+        data:
+          $ref: '#/components/schemas/BrandData'
+
+    UpdateBrandResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Brand updated successfully"
         data:
           $ref: '#/components/schemas/BrandData'
 
@@ -719,6 +763,7 @@ components:
       properties:
         status:
           type: integer
+          example: 200
         data:
           type: array
           items:
@@ -769,8 +814,22 @@ components:
       properties:
         status:
           type: integer
+          example: 201
         message:
           type: string
+          example: "Therapeutic area created successfully"
+        data:
+          $ref: '#/components/schemas/TherapeuticAreaData'
+
+    UpdateTherapeuticAreaResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Therapeutic area updated successfully"
         data:
           $ref: '#/components/schemas/TherapeuticAreaData'
 
@@ -779,6 +838,7 @@ components:
       properties:
         status:
           type: integer
+          example: 200
         data:
           type: array
           items:
@@ -825,8 +885,22 @@ components:
       properties:
         status:
           type: integer
+          example: 201
         message:
           type: string
+          example: "Function created successfully"
+        data:
+          $ref: '#/components/schemas/FunctionData'
+
+    UpdateFunctionResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Function updated successfully"
         data:
           $ref: '#/components/schemas/FunctionData'
 
@@ -835,6 +909,7 @@ components:
       properties:
         status:
           type: integer
+          example: 200
         data:
           type: array
           items:
