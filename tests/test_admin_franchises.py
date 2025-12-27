@@ -1,7 +1,7 @@
 import json
 import pytest
 
-from src.lambdas.admin.franchises.main import lambda_handler
+from src.lambdas.franchises.main import lambda_handler
 from tests.conftest import patch_both_execute_functions
 
 
@@ -16,7 +16,7 @@ def test_create_franchise_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"franchise_id": 1, "franchise_name": "Vision Care", "franchise_code": "VC", "flag_soft_lock": False}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.franchises.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.franchises.main", fake_execute)
     
     event = {
         "httpMethod": "POST",

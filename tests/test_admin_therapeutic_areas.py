@@ -1,7 +1,7 @@
 import json
 import pytest
 
-from src.lambdas.admin.therapeutic_areas.main import lambda_handler
+from src.lambdas.therapeutic_areas.main import lambda_handler
 from tests.conftest import patch_both_execute_functions
 
 
@@ -15,7 +15,7 @@ def test_create_therapeutic_area_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"ta_id": 1, "ta_name": "Glaucoma", "flag_soft_lock": False, "franchise_id": 1}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.therapeutic_areas.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.therapeutic_areas.main", fake_execute)
     
     event = {
         "httpMethod": "POST",

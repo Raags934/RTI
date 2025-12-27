@@ -1,7 +1,7 @@
 import json
 import pytest
 
-from src.lambdas.admin.products.main import lambda_handler
+from src.lambdas.products.main import lambda_handler
 from tests.conftest import patch_both_execute_functions
 
 
@@ -15,7 +15,7 @@ def test_create_product_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"product_id": 1, "product_name": "Eye Drops", "product_type": "Medical", "flag_soft_lock": False}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.products.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.products.main", fake_execute)
     
     event = {
         "httpMethod": "POST",

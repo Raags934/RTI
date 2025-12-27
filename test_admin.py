@@ -33,13 +33,13 @@ sys.path.insert(0, os.path.abspath('.'))
 
 # Lambda imports
 LAMBDA_MAP = {
-    "franchises": "src.lambdas.admin.franchises.main",
-    "products": "src.lambdas.admin.products.main",
-    "brands": "src.lambdas.admin.brands.main",
-    "therapeutic-areas": "src.lambdas.admin.therapeutic_areas.main",
-    "functions": "src.lambdas.admin.functions.main",
-    "research_pathways": "src.lambdas.admin.research_pathways.main",
-    "dropdown_values": "src.lambdas.admin.dropdown_values.main",
+    "franchises": "src.lambdas.franchises.main",
+    "products": "src.lambdas.products.main",
+    "brands": "src.lambdas.brands.main",
+    "therapeutic-areas": "src.lambdas.therapeutic_areas.main",
+    "functions": "src.lambdas.functions.main",
+    "research_pathways": "src.lambdas.research_pathways.main",
+    "dropdown_values": "src.lambdas.dropdown_values.main",
 }
 
 
