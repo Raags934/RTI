@@ -33,7 +33,7 @@ def lambda_handler(event, context):
         elif method == "DELETE":
             if not ta_id:
                 raise bad_request_error("Therapeutic area ID is required")
-            return delete_therapeutic_area(ta_id)
+            return delete_therapeutic_area(ta_id, event)
         else:
             raise bad_request_error(f"Method {method} not allowed")
             
@@ -152,16 +152,30 @@ def update_therapeutic_area(ta_id, event):
     )
 
 
-def delete_therapeutic_area(ta_id):
+def delete_therapeutic_area(ta_id, event):
     """DELETE /admin/therapeutic-areas/{id} - Soft delete therapeutic area"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error("Request body is required")
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error("Invalid JSON body")
+    
+    flag_value = data.get("flag_soft_lock")
+    
+    if flag_value not in [True, False]:
+        raise bad_request_error("flag_soft_lock must be True or False")
+    
     query = """
         UPDATE therapeutic_areas
-        SET flag_soft_lock = TRUE
+        SET flag_soft_lock = %s
         WHERE ta_id = %s
         RETURNING ta_id;
     """
     
-    rows = execute_query(query, [ta_id])
+    rows = execute_query(query, [flag_value, ta_id])
     
     if not rows:
         raise not_found_error("Therapeutic area not found")
@@ -171,19 +185,3 @@ def delete_therapeutic_area(ta_id):
         status_code=200,
         method="DELETE"
     )
-
-
-if __name__ == "__main__":
-    # Test CREATE
-    print("\n=== CREATE ===")
-    event = {
-        "httpMethod": "POST",
-        "pathParameters": None,
-        "body": json.dumps({"ta_name": "Glaucoma", "franchise_id": 1})
-    }
-    print(lambda_handler(event, None))
-    
-    # Test GET ALL
-    print("\n=== GET ALL ===")
-    event = {"httpMethod": "GET", "pathParameters": None}
-    print(lambda_handler(event, None))

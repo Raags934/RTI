@@ -38,6 +38,8 @@ LAMBDA_MAP = {
     "brands": "src.lambdas.admin.brands.main",
     "therapeutic-areas": "src.lambdas.admin.therapeutic_areas.main",
     "functions": "src.lambdas.admin.functions.main",
+    "research_pathways": "src.lambdas.admin.research_pathways.main",
+    "dropdown_values": "src.lambdas.admin.dropdown_values.main",
 }
 
 
@@ -83,10 +85,10 @@ def run_test(table, operation, resource_id=None, data=None):
     elif operation == "delete":
         if not resource_id:
             print("Error: ID required for delete operation")
-            print("Usage: python test_admin.py <table> delete <id>")
             return
         event["httpMethod"] = "DELETE"
         event["pathParameters"] = {"id": resource_id}
+        event["body"] = data  # Pass the body for soft delete flag
     
     # Execute lambda
     print("-" * 60)
@@ -111,6 +113,10 @@ if __name__ == "__main__":
     
     if operation == "update":
         # For UPDATE: 4th arg is JSON data
+        data = sys.argv[4] if len(sys.argv) > 4 else None
+    
+    elif operation == "delete":
+        # For DELETE: 4th arg is JSON data (for flag_soft_lock or is_active)
         data = sys.argv[4] if len(sys.argv) > 4 else None
         
     elif operation == "create":

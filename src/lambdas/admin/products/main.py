@@ -33,7 +33,7 @@ def lambda_handler(event, context):
         elif method == "DELETE":
             if not product_id:
                 raise bad_request_error("Product ID is required")
-            return delete_product(product_id)
+            return delete_product(product_id, event)
         else:
             raise bad_request_error(f"Method {method} not allowed")
             
@@ -153,16 +153,30 @@ def update_product(product_id, event):
     )
 
 
-def delete_product(product_id):
+def delete_product(product_id, event):
     """DELETE /admin/products/{id} - Soft delete product"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error("Request body is required")
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error("Invalid JSON body")
+    
+    flag_value = data.get("flag_soft_lock")
+    
+    if flag_value not in [True, False]:
+        raise bad_request_error("flag_soft_lock must be True or False")
+    
     query = """
         UPDATE products
-        SET flag_soft_lock = TRUE
+        SET flag_soft_lock = %s
         WHERE product_id = %s
         RETURNING product_id;
     """
     
-    rows = execute_query(query, [product_id])
+    rows = execute_query(query, [flag_value, product_id])
     
     if not rows:
         raise not_found_error("Product not found")
@@ -172,23 +186,3 @@ def delete_product(product_id):
         status_code=200,
         method="DELETE"
     )
-
-
-if __name__ == "__main__":
-    # Test CREATE
-    print("\n=== CREATE ===")
-    event = {
-        "httpMethod": "POST",
-        "pathParameters": None,
-        "body": json.dumps({
-            "product_name": "Systane Balance",
-            "product_type": "Eye Drops",
-            "brand_id": 1
-        })
-    }
-    print(lambda_handler(event, None))
-    
-    # Test GET ALL
-    print("\n=== GET ALL ===")
-    event = {"httpMethod": "GET", "pathParameters": None}
-    print(lambda_handler(event, None))

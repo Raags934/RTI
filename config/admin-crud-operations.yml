@@ -94,11 +94,33 @@ paths:
       summary: Delete franchise (soft delete)
       operationId: deleteFranchise
       tags: [Franchises]
+      description: |
+        Soft delete/restore franchise. 
+        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
+        - name: flag_soft_lock
+          in: query
+          required: false
+          description: "Set to true to soft delete, false to restore (send in request body instead)"
+          schema:
+            type: boolean
       responses:
         '200':
-          $ref: '#/components/responses/DeleteSuccess'
+          description: Franchise deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Franchise deleted successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -199,11 +221,33 @@ paths:
       summary: Delete product (soft delete)
       operationId: deleteProduct
       tags: [Products]
+      description: |
+        Soft delete/restore product. 
+        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
+        - name: flag_soft_lock
+          in: query
+          required: false
+          description: "Set to true to soft delete, false to restore (send in request body instead)"
+          schema:
+            type: boolean
       responses:
         '200':
-          $ref: '#/components/responses/DeleteSuccess'
+          description: Product deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Product deleted successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -304,11 +348,33 @@ paths:
       summary: Delete brand (soft delete)
       operationId: deleteBrand
       tags: [Brands]
+      description: |
+        Soft delete/restore brand. 
+        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
+        - name: flag_soft_lock
+          in: query
+          required: false
+          description: "Set to true to soft delete, false to restore (send in request body instead)"
+          schema:
+            type: boolean
       responses:
         '200':
-          $ref: '#/components/responses/DeleteSuccess'
+          description: Brand deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Brand deleted successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -409,11 +475,33 @@ paths:
       summary: Delete therapeutic area (soft delete)
       operationId: deleteTherapeuticArea
       tags: [Therapeutic Areas]
+      description: |
+        Soft delete/restore therapeutic area. 
+        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
+        - name: flag_soft_lock
+          in: query
+          required: false
+          description: "Set to true to soft delete, false to restore (send in request body instead)"
+          schema:
+            type: boolean
       responses:
         '200':
-          $ref: '#/components/responses/DeleteSuccess'
+          description: Therapeutic area deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Therapeutic area deleted successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -514,11 +602,33 @@ paths:
       summary: Delete function (soft delete)
       operationId: deleteFunction
       tags: [Functions]
+      description: |
+        Soft delete/restore function. 
+        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
+        - name: flag_soft_lock
+          in: query
+          required: false
+          description: "Set to true to soft delete, false to restore (send in request body instead)"
+          schema:
+            type: boolean
       responses:
         '200':
-          $ref: '#/components/responses/DeleteSuccess'
+          description: Function deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Function deleted successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -528,6 +638,261 @@ paths:
       x-amazon-apigateway-integration:
         httpMethod: "POST"
         uri: "${functionsLambda}"
+        type: "aws_proxy"
+
+  # ============================================
+  # RESEARCH PATHWAYS ENDPOINTS
+  # ============================================
+  /admin/research-pathways:
+    post:
+      summary: Create a new research pathway
+      operationId: createResearchPathway
+      tags: [Research Pathways]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateResearchPathwayRequest'
+      responses:
+        '201':
+          description: Research pathway created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResearchPathwayResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${researchPathwaysLambda}"
+        type: "aws_proxy"
+
+    get:
+      summary: Get all research pathways
+      operationId: listResearchPathways
+      tags: [Research Pathways]
+      responses:
+        '200':
+          description: List of research pathways
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResearchPathwaysListResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${researchPathwaysLambda}"
+        type: "aws_proxy"
+
+  /admin/research-pathways/{id}:
+    put:
+      summary: Update research pathway
+      operationId: updateResearchPathway
+      tags: [Research Pathways]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateResearchPathwayRequest'
+      responses:
+        '200':
+          description: Research pathway updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateResearchPathwayResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${researchPathwaysLambda}"
+        type: "aws_proxy"
+
+    delete:
+      summary: Delete research pathway (soft delete)
+      operationId: deleteResearchPathway
+      tags: [Research Pathways]
+      description: |
+        Soft delete/restore research pathway. 
+        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+        - name: flag_soft_lock
+          in: query
+          required: false
+          description: "Set to true to soft delete, false to restore (send in request body instead)"
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Research pathway deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Research pathway deleted successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${researchPathwaysLambda}"
+        type: "aws_proxy"
+
+
+  # ============================================
+  # DROPDOWN VALUES ENDPOINTS
+  # ============================================
+  /admin/dropdown-values:
+    post:
+      summary: Create a new dropdown value
+      operationId: createDropdownValue
+      tags: [Dropdown Values]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDropdownValueRequest'
+      responses:
+        '201':
+          description: Dropdown value created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DropdownValueResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${dropdownValuesLambda}"
+        type: "aws_proxy"
+
+    get:
+      summary: Get all dropdown values
+      operationId: listDropdownValues
+      tags: [Dropdown Values]
+      responses:
+        '200':
+          description: List of dropdown values
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DropdownValuesListResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${dropdownValuesLambda}"
+        type: "aws_proxy"
+
+  /admin/dropdown-values/{id}:
+    put:
+      summary: Update dropdown value
+      operationId: updateDropdownValue
+      tags: [Dropdown Values]
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDropdownValueRequest'
+      responses:
+        '200':
+          description: Dropdown value updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateDropdownValueResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${dropdownValuesLambda}"
+        type: "aws_proxy"
+
+    delete:
+      summary: Delete dropdown value (soft delete)
+      operationId: deleteDropdownValue
+      tags: [Dropdown Values]
+      description: |
+        Soft delete/restore dropdown value. 
+        Note: AWS API Gateway accepts request body for DELETE. Send {"is_active": true/false} in body.
+      parameters:
+        - $ref: '#/components/parameters/IdPathParam'
+        - name: is_active
+          in: query
+          required: false
+          description: "Set to false to soft delete, true to restore (send in request body instead)"
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Dropdown value deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Dropdown value deleted successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${dropdownValuesLambda}"
         type: "aws_proxy"
 
 # ============================================
@@ -543,8 +908,28 @@ components:
         type: integer
       description: Resource ID
 
-  # FRANCHISE SCHEMAS
+  # COMMON SCHEMAS
   schemas:
+    SoftDeleteRequest:
+      type: object
+      required: [flag_soft_lock]
+      properties:
+        flag_soft_lock:
+          type: boolean
+          example: true
+          description: Set to true to soft delete (lock), false to unlock
+
+    IsActiveRequest:
+      type: object
+      required: [is_active]
+      properties:
+        is_active:
+          type: boolean
+          example: false
+          description: Set to false to soft delete (deactivate), true to activate
+
+
+    # FRANCHISE SCHEMAS
     CreateFranchiseRequest:
       type: object
       required: [franchise_name, franchise_code]
@@ -847,7 +1232,7 @@ components:
     # FUNCTION SCHEMAS
     CreateFunctionRequest:
       type: object
-      required: [function_type, function_name]
+      required: [function_type, function_name, description]
       properties:
         function_type:
           type: string
@@ -914,6 +1299,162 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FunctionData'
+
+    # RESEARCH PATHWAY SCHEMAS
+    CreateResearchPathwayRequest:
+      type: object
+      required: [pathway_name]
+      properties:
+        pathway_name:
+          type: string
+          example: "Claim Development"
+        description:
+          type: string
+          example: "Research pathway for claim development studies"
+
+    UpdateResearchPathwayRequest:
+      type: object
+      properties:
+        pathway_name:
+          type: string
+        description:
+          type: string
+
+    ResearchPathwayData:
+      type: object
+      properties:
+        pathway_id:
+          type: integer
+        pathway_name:
+          type: string
+        description:
+          type: string
+        flag_soft_lock:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+    ResearchPathwayResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 201
+        message:
+          type: string
+          example: "Research pathway created successfully"
+        data:
+          $ref: '#/components/schemas/ResearchPathwayData'
+
+    UpdateResearchPathwayResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Research pathway updated successfully"
+        data:
+          $ref: '#/components/schemas/ResearchPathwayData'
+
+    ResearchPathwaysListResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResearchPathwayData'
+
+    # DROPDOWN VALUE SCHEMAS
+    CreateDropdownValueRequest:
+      type: object
+      required: [type_id, value_label]
+      properties:
+        type_id:
+          type: integer
+          example: 1
+        value_code:
+          type: string
+          example: "OPEN"
+        value_label:
+          type: string
+          example: "Open"
+        is_active:
+          type: boolean
+          example: true
+        sort_order:
+          type: integer
+          example: 1
+
+    UpdateDropdownValueRequest:
+      type: object
+      properties:
+        type_id:
+          type: integer
+        value_code:
+          type: string
+        value_label:
+          type: string
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+
+    DropdownValueData:
+      type: object
+      properties:
+        value_id:
+          type: integer
+        type_id:
+          type: integer
+        value_code:
+          type: string
+        value_label:
+          type: string
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+
+    DropdownValueResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 201
+        message:
+          type: string
+          example: "Dropdown value created successfully"
+        data:
+          $ref: '#/components/schemas/DropdownValueData'
+
+    UpdateDropdownValueResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Dropdown value updated successfully"
+        data:
+          $ref: '#/components/schemas/DropdownValueData'
+
+    DropdownValuesListResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/DropdownValueData'
 
   # COMMON RESPONSES
   responses:

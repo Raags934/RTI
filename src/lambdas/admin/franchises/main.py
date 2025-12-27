@@ -33,7 +33,7 @@ def lambda_handler(event, context):
         elif method == "DELETE":
             if not franchise_id:
                 raise bad_request_error("Franchise ID is required")
-            return delete_franchise(franchise_id)
+            return delete_franchise(franchise_id, event)
         else:
             raise bad_request_error(f"Method {method} not allowed")
             
@@ -143,16 +143,30 @@ def update_franchise(franchise_id, event):
     )
 
 
-def delete_franchise(franchise_id):
+def delete_franchise(franchise_id, event):
     """DELETE /admin/franchises/{id} - Soft delete franchise"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error("Request body is required")
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error("Invalid JSON body")
+    
+    flag_value = data.get("flag_soft_lock")
+    
+    if flag_value not in [True, False]:
+        raise bad_request_error("flag_soft_lock must be True or False")
+    
     query = """
         UPDATE franchises
-        SET flag_soft_lock = TRUE
+        SET flag_soft_lock = %s
         WHERE franchise_id = %s
         RETURNING franchise_id;
     """
     
-    rows = execute_query(query, [franchise_id])
+    rows = execute_query(query, [flag_value, franchise_id])
     
     if not rows:
         raise not_found_error("Franchise not found")
@@ -162,38 +176,3 @@ def delete_franchise(franchise_id):
         status_code=200,
         method="DELETE"
     )
-
-
-if __name__ == "__main__":
-    # Test CREATE
-    print("\n=== CREATE ===")
-    event = {
-        "httpMethod": "POST",
-        "pathParameters": None,
-        "body": json.dumps({"franchise_name": "Vision Care", "franchise_code": "VC"})
-    }
-    print(lambda_handler(event, None))
-    
-    # Test GET ALL
-    print("\n=== GET ALL ===")
-    event = {"httpMethod": "GET", "pathParameters": None}
-    print(lambda_handler(event, None))
-    
-    # Test GET BY ID
-    print("\n=== GET BY ID ===")
-    event = {"httpMethod": "GET", "pathParameters": {"id": "1"}}
-    print(lambda_handler(event, None))
-    
-    # Test UPDATE
-    print("\n=== UPDATE ===")
-    event = {
-        "httpMethod": "PUT",
-        "pathParameters": {"id": "1"},
-        "body": json.dumps({"franchise_name": "Updated Name"})
-    }
-    print(lambda_handler(event, None))
-    
-    # Test DELETE
-    print("\n=== DELETE ===")
-    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}}
-    print(lambda_handler(event, None))

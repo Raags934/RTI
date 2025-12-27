@@ -33,7 +33,7 @@ def lambda_handler(event, context):
         elif method == "DELETE":
             if not brand_id:
                 raise bad_request_error("Brand ID is required")
-            return delete_brand(brand_id)
+            return delete_brand(brand_id, event)
         else:
             raise bad_request_error(f"Method {method} not allowed")
             
@@ -152,16 +152,30 @@ def update_brand(brand_id, event):
     )
 
 
-def delete_brand(brand_id):
+def delete_brand(brand_id, event):
     """DELETE /admin/brands/{id} - Soft delete brand"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error("Request body is required")
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error("Invalid JSON body")
+    
+    flag_value = data.get("flag_soft_lock")
+    
+    if flag_value not in [True, False]:
+        raise bad_request_error("flag_soft_lock must be True or False")
+    
     query = """
         UPDATE brands
-        SET flag_soft_lock = TRUE
+        SET flag_soft_lock = %s
         WHERE brand_id = %s
         RETURNING brand_id;
     """
     
-    rows = execute_query(query, [brand_id])
+    rows = execute_query(query, [flag_value, brand_id])
     
     if not rows:
         raise not_found_error("Brand not found")
@@ -171,19 +185,3 @@ def delete_brand(brand_id):
         status_code=200,
         method="DELETE"
     )
-
-
-if __name__ == "__main__":
-    # Test CREATE
-    print("\n=== CREATE ===")
-    event = {
-        "httpMethod": "POST",
-        "pathParameters": None,
-        "body": json.dumps({"brand_name": "Systane", "ta_id": 1})
-    }
-    print(lambda_handler(event, None))
-    
-    # Test GET ALL
-    print("\n=== GET ALL ===")
-    event = {"httpMethod": "GET", "pathParameters": None}
-    print(lambda_handler(event, None))

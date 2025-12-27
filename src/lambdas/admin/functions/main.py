@@ -34,7 +34,7 @@ def lambda_handler(event, context):
         elif method == "DELETE":
             if not function_id:
                 raise bad_request_error("Function ID is required")
-            return delete_function(function_id)
+            return delete_function(function_id, event)
         else:
             raise bad_request_error(f"Method {method} not allowed")
             
@@ -147,16 +147,30 @@ def update_function(function_id, event):
     )
 
 
-def delete_function(function_id):
+def delete_function(function_id, event):
     """DELETE /admin/functions/{id} - Soft delete function"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error("Request body is required")
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error("Invalid JSON body")
+    
+    flag_value = data.get("flag_soft_lock")
+    
+    if flag_value not in [True, False]:
+        raise bad_request_error("flag_soft_lock must be True or False")
+    
     query = """
         UPDATE functions
-        SET flag_soft_lock = TRUE
+        SET flag_soft_lock = %s
         WHERE function_id = %s
         RETURNING function_id;
     """
     
-    rows = execute_query(query, [function_id])
+    rows = execute_query(query, [flag_value, function_id])
     
     if not rows:
         raise not_found_error("Function not found")
