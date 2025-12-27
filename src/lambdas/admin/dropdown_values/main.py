@@ -65,9 +65,27 @@ def create_dropdown_value(event):
     col_list = ", ".join(cols)
     
     query = f"""
-        INSERT INTO dropdown_values ({col_list})
-        VALUES ({placeholders})
-        RETURNING *;
+        WITH inserted AS (
+            INSERT INTO dropdown_values ({col_list})
+            VALUES ({placeholders})
+            RETURNING *
+        )
+        SELECT
+            i.value_id,
+            i.value_code,
+            i.value_label,
+            i.is_active,
+            i.sort_order,
+            
+            -- Nested dropdown type object
+            json_build_object(
+                'type_id', dt.type_id,
+                'type_name', dt.type_name,
+                'description', dt.description
+            ) AS type
+            
+        FROM inserted i
+        LEFT JOIN dropdown_types dt ON dt.type_id = i.type_id;
     """
     
     rows = execute_query(query, vals)
@@ -137,10 +155,28 @@ def update_dropdown_value(value_id, event):
     params = list(data.values()) + [value_id]
     
     query = f"""
-        UPDATE dropdown_values
-        SET {set_sql}
-        WHERE value_id = %s
-        RETURNING *;
+        WITH updated AS (
+            UPDATE dropdown_values
+            SET {set_sql}
+            WHERE value_id = %s
+            RETURNING *
+        )
+        SELECT
+            u.value_id,
+            u.value_code,
+            u.value_label,
+            u.is_active,
+            u.sort_order,
+            
+            -- Nested dropdown type object
+            json_build_object(
+                'type_id', dt.type_id,
+                'type_name', dt.type_name,
+                'description', dt.description
+            ) AS type
+            
+        FROM updated u
+        LEFT JOIN dropdown_types dt ON dt.type_id = u.type_id;
     """
     
     rows = execute_query(query, params)

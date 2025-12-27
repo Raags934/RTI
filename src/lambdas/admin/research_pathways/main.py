@@ -56,16 +56,36 @@ def create_research_pathway(event):
     if not data.get("pathway_name"):
         raise bad_request_error("pathway_name is required")
     
-    # Build INSERT query
+    # Build INSERT query with nested function object
     cols = list(data.keys())
     vals = list(data.values())
     placeholders = ", ".join(["%s"] * len(cols))
     col_list = ", ".join(cols)
     
     query = f"""
-        INSERT INTO research_pathways ({col_list})
-        VALUES ({placeholders})
-        RETURNING *;
+        WITH inserted AS (
+            INSERT INTO research_pathways ({col_list})
+            VALUES ({placeholders})
+            RETURNING *
+        )
+        SELECT
+            i.pathway_id,
+            i.pathway_name,
+            i.description,
+            i.flag_soft_lock,
+            i.created_at,
+            
+            -- Nested function object
+            json_build_object(
+                'function_id', f.function_id,
+                'function_name', f.function_name,
+                'function_type', f.function_type,
+                'description', f.description,
+                'flag_soft_lock', f.flag_soft_lock
+            ) AS function
+            
+        FROM inserted i
+        LEFT JOIN functions f ON f.function_id = i.function_id;
     """
     
     rows = execute_query(query, vals)
@@ -83,14 +103,25 @@ def get_all_research_pathways():
     """GET /admin/research-pathways - Get all research pathways"""
     query = """
         SELECT 
-            pathway_id,
-            pathway_name,
-            description,
-            flag_soft_lock,
-            created_at
-        FROM research_pathways
-        WHERE flag_soft_lock = FALSE
-        ORDER BY pathway_id DESC;
+            rp.pathway_id,
+            rp.pathway_name,
+            rp.description,
+            rp.flag_soft_lock,
+            rp.created_at,
+            
+            -- Nested function object
+            json_build_object(
+                'function_id', f.function_id,
+                'function_name', f.function_name,
+                'function_type', f.function_type,
+                'description', f.description,
+                'flag_soft_lock', f.flag_soft_lock
+            ) AS function
+            
+        FROM research_pathways rp
+        LEFT JOIN functions f ON f.function_id = rp.function_id
+        WHERE rp.flag_soft_lock = TRUE
+        ORDER BY rp.pathway_id DESC;
     """
     
     pathways = execute_query(query) or []
@@ -116,16 +147,36 @@ def update_research_pathway(pathway_id, event):
     if not data:
         raise bad_request_error("No fields provided for update")
     
-    # Build UPDATE query
+    # Build UPDATE query with nested function object
     set_parts = [f"{col} = %s" for col in data.keys()]
     set_sql = ", ".join(set_parts)
     params = list(data.values()) + [pathway_id]
     
     query = f"""
-        UPDATE research_pathways
-        SET {set_sql}
-        WHERE pathway_id = %s
-        RETURNING *;
+        WITH updated AS (
+            UPDATE research_pathways
+            SET {set_sql}
+            WHERE pathway_id = %s
+            RETURNING *
+        )
+        SELECT
+            u.pathway_id,
+            u.pathway_name,
+            u.description,
+            u.flag_soft_lock,
+            u.created_at,
+            
+            -- Nested function object
+            json_build_object(
+                'function_id', f.function_id,
+                'function_name', f.function_name,
+                'function_type', f.function_type,
+                'description', f.description,
+                'flag_soft_lock', f.flag_soft_lock
+            ) AS function
+            
+        FROM updated u
+        LEFT JOIN functions f ON f.function_id = u.function_id;
     """
     
     rows = execute_query(query, params)

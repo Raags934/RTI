@@ -4,7 +4,7 @@ DEFAULT_CORS_ORIGIN = "http://localhost:4200"
 DEFAULT_CORS_HEADERS = "Content-Type,X-Api-Key"
 
 
-def ok_response(idea_id=None, data=None, message="Success", status_code=None, method=None):
+def ok_response(idea_id=None, data=None, message=None, status_code=None, method=None):
     """
     Build a standardized HTTP response.
     

@@ -1311,6 +1311,10 @@ components:
         description:
           type: string
           example: "Research pathway for claim development studies"
+        function_id:
+          type: integer
+          example: 1
+          description: "Optional function ID to associate with this research pathway"
 
     UpdateResearchPathwayRequest:
       type: object
@@ -1319,6 +1323,8 @@ components:
           type: string
         description:
           type: string
+        function_id:
+          type: integer
 
     ResearchPathwayData:
       type: object
@@ -1334,6 +1340,9 @@ components:
         created_at:
           type: string
           format: date-time
+        function:
+          $ref: '#/components/schemas/FunctionData'
+          description: Nested function object
 
     ResearchPathwayResponse:
       type: object
@@ -1371,6 +1380,17 @@ components:
             $ref: '#/components/schemas/ResearchPathwayData'
 
     # DROPDOWN VALUE SCHEMAS
+    DropdownTypeData:
+      type: object
+      description: Dropdown type information
+      properties:
+        type_id:
+          type: integer
+        type_name:
+          type: string
+        description:
+          type: string
+
     CreateDropdownValueRequest:
       type: object
       required: [type_id, value_label]
@@ -1410,8 +1430,6 @@ components:
       properties:
         value_id:
           type: integer
-        type_id:
-          type: integer
         value_code:
           type: string
         value_label:
@@ -1420,6 +1438,9 @@ components:
           type: boolean
         sort_order:
           type: integer
+        type:
+          $ref: '#/components/schemas/DropdownTypeData'
+          description: Nested dropdown type object
 
     DropdownValueResponse:
       type: object
