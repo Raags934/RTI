@@ -74,11 +74,11 @@ def create_function(event):
     
     # Validate required fields
     if not data.get("function_type"):
-        raise bad_request_error("function_type is required")
+        raise bad_request_error(ERR_FUNCTION_TYPE_REQUIRED)
     if not data.get("function_name"):
         raise bad_request_error(ERR_FUNCTION_NAME_REQUIRED)
     if not data.get("description"):
-        raise bad_request_error("description is required")
+        raise bad_request_error(ERR_FUNCTION_DESCRIPTION_REQUIRED)
     
     # Build INSERT query
     cols = list(data.keys())
@@ -170,12 +170,12 @@ def delete_function(function_id, event):
     """DELETE /admin/functions/{id} - Soft delete function"""
     body_str = event.get("body")
     if not body_str:
-        raise bad_request_error("Request body is required")
+        raise bad_request_error(ERR_BODY_REQUIRED)
     
     try:
         data = json.loads(body_str)
     except json.JSONDecodeError:
-        raise bad_request_error("Invalid JSON body")
+        raise bad_request_error(ERR_INVALID_JSON)
     
     flag_value = data.get("flag_soft_lock")
     

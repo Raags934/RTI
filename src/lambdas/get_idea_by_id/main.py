@@ -1,7 +1,7 @@
 import json
 import logging
 
-from src.constants import ERR_IDEA_NOT_FOUND, HTTP_200_OK, METHOD_GET
+from src.constants import ERR_IDEA_ID_REQUIRED, ERR_IDEA_NOT_FOUND, HTTP_200_OK, METHOD_GET
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
 
@@ -21,7 +21,7 @@ def lambda_handler(event, context):
             idea_id = qs.get("id") or qs.get("idea_id")
 
         if not idea_id:
-            raise bad_request_error("idea_id is required")
+            raise bad_request_error(ERR_IDEA_ID_REQUIRED)
 
         # 🔹 Fetch single idea by id
         query = """ SELECT

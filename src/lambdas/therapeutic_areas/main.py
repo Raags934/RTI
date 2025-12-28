@@ -176,12 +176,12 @@ def delete_therapeutic_area(ta_id, event):
     """DELETE /admin/therapeutic-areas/{id} - Soft delete therapeutic area"""
     body_str = event.get("body")
     if not body_str:
-        raise bad_request_error("Request body is required")
+        raise bad_request_error(ERR_BODY_REQUIRED)
     
     try:
         data = json.loads(body_str)
     except json.JSONDecodeError:
-        raise bad_request_error("Invalid JSON body")
+        raise bad_request_error(ERR_INVALID_JSON)
     
     flag_value = data.get("flag_soft_lock")
     

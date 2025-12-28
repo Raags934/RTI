@@ -1,7 +1,7 @@
 import json
 import logging
 
-from src.constants import HTTP_200_OK, METHOD_GET
+from src.constants import ERR_EMAIL_REQUIRED, HTTP_200_OK, METHOD_GET
 from src.helpers.errors import bad_request_error, handle_error
 from src.helpers.http import ok_response
 
@@ -22,7 +22,7 @@ def lambda_handler(event, context):
             email = qs.get("email")
 
         if not email:
-            raise bad_request_error("email is required")
+            raise bad_request_error(ERR_EMAIL_REQUIRED)
         query = """
             SELECT
   i.idea_id,
