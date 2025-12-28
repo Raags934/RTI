@@ -8,7 +8,7 @@ paths:
   # ============================================
   # FRANCHISES ENDPOINTS
   # ============================================
-  /admin/franchises:
+  /franchises:
     post:
       summary: Create a new franchise
       operationId: createFranchise
@@ -57,7 +57,7 @@ paths:
         uri: "${franchisesLambda}"
         type: "aws_proxy"
 
-  /admin/franchises/{id}:
+  /franchises/{id}:
     put:
       summary: Update franchise
       operationId: updateFranchise
@@ -135,7 +135,7 @@ paths:
   # ============================================
   # PRODUCTS ENDPOINTS
   # ============================================
-  /admin/products:
+  /products:
     post:
       summary: Create a new product
       operationId: createProduct
@@ -184,7 +184,7 @@ paths:
         uri: "${productsLambda}"
         type: "aws_proxy"
 
-  /admin/products/{id}:
+  /products/{id}:
     put:
       summary: Update product
       operationId: updateProduct
@@ -262,7 +262,7 @@ paths:
   # ============================================
   # BRANDS ENDPOINTS
   # ============================================
-  /admin/brands:
+  /brands:
     post:
       summary: Create a new brand
       operationId: createBrand
@@ -311,7 +311,7 @@ paths:
         uri: "${brandsLambda}"
         type: "aws_proxy"
 
-  /admin/brands/{id}:
+  /brands/{id}:
     put:
       summary: Update brand
       operationId: updateBrand
@@ -389,7 +389,7 @@ paths:
   # ============================================
   # THERAPEUTIC AREAS ENDPOINTS
   # ============================================
-  /admin/therapeutic-areas:
+  /therapeutic-areas:
     post:
       summary: Create a new therapeutic area
       operationId: createTherapeuticArea
@@ -438,7 +438,7 @@ paths:
         uri: "${therapeuticAreasLambda}"
         type: "aws_proxy"
 
-  /admin/therapeutic-areas/{id}:
+  /therapeutic-areas/{id}:
     put:
       summary: Update therapeutic area
       operationId: updateTherapeuticArea
@@ -516,7 +516,7 @@ paths:
   # ============================================
   # FUNCTIONS ENDPOINTS
   # ============================================
-  /admin/functions:
+  /functions:
     post:
       summary: Create a new function
       operationId: createFunction
@@ -565,7 +565,7 @@ paths:
         uri: "${functionsLambda}"
         type: "aws_proxy"
 
-  /admin/functions/{id}:
+  /functions/{id}:
     put:
       summary: Update function
       operationId: updateFunction
@@ -643,7 +643,7 @@ paths:
   # ============================================
   # RESEARCH PATHWAYS ENDPOINTS
   # ============================================
-  /admin/research-pathways:
+  /research-pathways:
     post:
       summary: Create a new research pathway
       operationId: createResearchPathway
@@ -692,7 +692,7 @@ paths:
         uri: "${researchPathwaysLambda}"
         type: "aws_proxy"
 
-  /admin/research-pathways/{id}:
+  /research-pathways/{id}:
     put:
       summary: Update research pathway
       operationId: updateResearchPathway
@@ -771,7 +771,7 @@ paths:
   # ============================================
   # DROPDOWN VALUES ENDPOINTS
   # ============================================
-  /admin/dropdown-values:
+  /dropdown-values:
     post:
       summary: Create a new dropdown value
       operationId: createDropdownValue
@@ -820,7 +820,7 @@ paths:
         uri: "${dropdownValuesLambda}"
         type: "aws_proxy"
 
-  /admin/dropdown-values/{id}:
+  /dropdown-values/{id}:
     put:
       summary: Update dropdown value
       operationId: updateDropdownValue

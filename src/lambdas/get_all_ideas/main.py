@@ -1,6 +1,7 @@
 import json
 import logging
 
+from src.constants import HTTP_200_OK, METHOD_GET
 from src.helpers.errors import bad_request_error, handle_error
 from src.helpers.http import ok_response
 
@@ -129,7 +130,7 @@ ORDER BY i.idea_id DESC;
             """
         rows = execute_query(query, [email])
         ideas = rows
-        return ok_response(data=ideas, status_code=200, method="GET")
+        return ok_response(data=ideas, status_code=HTTP_200_OK, method=METHOD_GET)
     except Exception as err:
         return handle_error(err, logger)
 

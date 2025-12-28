@@ -1,0 +1,108 @@
+"""
+Centralized constants for Lambda functions.
+
+This module contains all hard-coded values used across Lambda functions including:
+- HTTP status codes
+- HTTP methods
+- Success messages
+- Error messages
+- Validation messages
+"""
+
+HTTP_200_OK = 200
+HTTP_201_CREATED = 201
+HTTP_400_BAD_REQUEST = 400
+HTTP_404_NOT_FOUND = 404
+HTTP_500_INTERNAL_SERVER_ERROR = 500
+
+
+METHOD_GET = "GET"
+METHOD_POST = "POST"
+METHOD_PUT = "PUT"
+METHOD_DELETE = "DELETE"
+METHOD_PATCH = "PATCH"
+
+ERR_BODY_REQUIRED = "Request body is required"
+ERR_INVALID_JSON = "Invalid JSON body"
+ERR_NO_UPDATE_FIELDS = "No fields provided for update"
+
+def get_method_not_allowed_error(method):
+    """Generate method not allowed error message."""
+    return f"Method {method} not allowed"
+
+MSG_IDEA_CREATED = "Idea created successfully"
+MSG_IDEA_UPDATED = "Idea updated successfully"
+MSG_IDEA_DELETED = "Idea delete successfully"
+
+ERR_IDEA_ID_REQUIRED = "Idea_id is required"
+ERR_IDEA_NOT_FOUND = "Idea not found"
+
+
+MSG_FRANCHISE_CREATED = "Franchise created successfully"
+MSG_FRANCHISE_UPDATED = "Franchise updated successfully"
+MSG_FRANCHISE_DELETED = "Franchise deleted successfully"
+
+ERR_FRANCHISE_ID_REQUIRED = "Franchise ID is required"
+ERR_FRANCHISE_NAME_REQUIRED = "franchise_name is required"
+ERR_FRANCHISE_CODE_REQUIRED = "franchise_code is required"
+ERR_FRANCHISE_NOT_FOUND = "Franchise not found"
+ 
+MSG_BRAND_CREATED = "Brand created successfully"
+MSG_BRAND_UPDATED = "Brand updated successfully"
+MSG_BRAND_DELETED = "Brand deleted successfully"
+
+ERR_BRAND_ID_REQUIRED = "Brand ID is required"
+ERR_BRAND_NAME_REQUIRED = "brand_name is required"
+ERR_BRAND_TA_ID_REQUIRED = "ta_id is required"
+ERR_BRAND_NOT_FOUND = "Brand not found"
+
+MSG_PRODUCT_CREATED = "Product created successfully"
+MSG_PRODUCT_UPDATED = "Product updated successfully"
+MSG_PRODUCT_DELETED = "Product deleted successfully"
+
+ERR_PRODUCT_ID_REQUIRED = "Product ID is required"
+ERR_PRODUCT_NAME_REQUIRED = "product_name is required"
+ERR_PRODUCT_BRAND_ID_REQUIRED = "brand_id is required"
+ERR_PRODUCT_NOT_FOUND = "Product not found"
+
+
+MSG_THERAPEUTIC_AREA_CREATED = "Therapeutic area created successfully"
+MSG_THERAPEUTIC_AREA_UPDATED = "Therapeutic area updated successfully"
+MSG_THERAPEUTIC_AREA_DELETED = "Therapeutic area deleted successfully"
+
+ERR_THERAPEUTIC_AREA_ID_REQUIRED = "Therapeutic area ID is required"
+ERR_THERAPEUTIC_AREA_NAME_REQUIRED = "ta_name is required"
+ERR_THERAPEUTIC_AREA_FRANCHISE_ID_REQUIRED = "franchise_id is required"
+ERR_THERAPEUTIC_AREA_NOT_FOUND = "Therapeutic area not found"
+
+
+MSG_FUNCTION_CREATED = "Function created successfully"
+MSG_FUNCTION_UPDATED = "Function updated successfully"
+MSG_FUNCTION_DELETED = "Function deleted successfully"
+
+ERR_FUNCTION_ID_REQUIRED = "Function ID is required"
+ERR_FUNCTION_NAME_REQUIRED = "function_name is required"
+ERR_FUNCTION_NOT_FOUND = "Function not found"
+
+
+MSG_RESEARCH_PATHWAY_CREATED = "Research pathway created successfully"
+MSG_RESEARCH_PATHWAY_UPDATED = "Research pathway updated successfully"
+MSG_RESEARCH_PATHWAY_DELETED = "Research pathway deleted successfully"
+
+ERR_RESEARCH_PATHWAY_ID_REQUIRED = "Research pathway ID is required"
+ERR_RESEARCH_PATHWAY_NAME_REQUIRED = "pathway_name is required"
+ERR_RESEARCH_PATHWAY_NOT_FOUND = "Research pathway not found"
+
+MSG_DROPDOWN_VALUE_CREATED = "Dropdown value created successfully"
+MSG_DROPDOWN_VALUE_UPDATED = "Dropdown value updated successfully"
+MSG_DROPDOWN_VALUE_DELETED = "Dropdown value deleted successfully"
+
+ERR_DROPDOWN_VALUE_ID_REQUIRED = "Dropdown value ID is required"
+ERR_DROPDOWN_VALUE_TYPE_ID_REQUIRED = "type_id is required"
+ERR_DROPDOWN_VALUE_LABEL_REQUIRED = "value_label is required"
+ERR_DROPDOWN_VALUE_NOT_FOUND = "Dropdown value not found"
+
+
+ERR_FLAG_SOFT_LOCK_INVALID = "flag_soft_lock must be True or False"
+ERR_IS_ACTIVE_INVALID = "is_active must be True or False"
+ERR_FLAG_UNLOCK_INVALID = "flag_unlock must be True or False"

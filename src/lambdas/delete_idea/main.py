@@ -1,6 +1,14 @@
 import json
 import logging
 
+from src.constants import (
+    ERR_FLAG_UNLOCK_INVALID,
+    ERR_IDEA_ID_REQUIRED,
+    ERR_IDEA_NOT_FOUND,
+    HTTP_200_OK,
+    METHOD_DELETE,
+    MSG_IDEA_DELETED
+)
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
 
@@ -23,14 +31,14 @@ def lambda_handler(event, context):
             idea_id = qs.get("id") or qs.get("idea_id")
 
         if not idea_id:
-            raise bad_request_error("Idea_id is required")
+            raise bad_request_error(ERR_IDEA_ID_REQUIRED)
 
         body = event.get("body")
         payload = json.loads(body) if body else {}
         flag_value = payload.get("flag_unlock")
 
         if flag_value not in [True, False]:
-            raise bad_request_error("flag_unlock must be True or False")
+            raise bad_request_error(ERR_FLAG_UNLOCK_INVALID)
 
         # 🔹 Build DELETE query
         query = """
@@ -45,9 +53,9 @@ def lambda_handler(event, context):
         rows = execute_query(query, params)
 
         if not rows:
-            raise not_found_error("Idea not found")
+            raise not_found_error(ERR_IDEA_NOT_FOUND)
 
-        return ok_response(message="Idea delete successfully", status_code=200, method="DELETE")
+        return ok_response(message=MSG_IDEA_DELETED, status_code=HTTP_200_OK, method=METHOD_DELETE)
 
     except Exception as err:
         return handle_error(err, logger)

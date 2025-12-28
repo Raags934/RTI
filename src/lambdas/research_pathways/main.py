@@ -1,6 +1,25 @@
 import json
 import logging
 
+from src.constants import (
+    ERR_BODY_REQUIRED,
+    ERR_FLAG_SOFT_LOCK_INVALID,
+    ERR_INVALID_JSON,
+    ERR_NO_UPDATE_FIELDS,
+    ERR_RESEARCH_PATHWAY_ID_REQUIRED,
+    ERR_RESEARCH_PATHWAY_NAME_REQUIRED,
+    ERR_RESEARCH_PATHWAY_NOT_FOUND,
+    HTTP_200_OK,
+    HTTP_201_CREATED,
+    METHOD_DELETE,
+    METHOD_GET,
+    METHOD_POST,
+    METHOD_PUT,
+    MSG_RESEARCH_PATHWAY_CREATED,
+    MSG_RESEARCH_PATHWAY_DELETED,
+    MSG_RESEARCH_PATHWAY_UPDATED,
+    get_method_not_allowed_error
+)
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
 from src.utils.db_connection_env import execute_query
@@ -28,14 +47,14 @@ def lambda_handler(event, context):
             return get_all_research_pathways()
         elif method == "PUT":
             if not pathway_id:
-                raise bad_request_error("Research pathway ID is required")
+                raise bad_request_error(ERR_RESEARCH_PATHWAY_ID_REQUIRED)
             return update_research_pathway(pathway_id, event)
         elif method == "DELETE":
             if not pathway_id:
                 raise bad_request_error("Research pathway ID is required")
             return delete_research_pathway(pathway_id, event)
         else:
-            raise bad_request_error(f"Method {method} not allowed")
+            raise bad_request_error(get_method_not_allowed_error(method))
             
     except Exception as err:
         return handle_error(err, logger)
@@ -45,16 +64,16 @@ def create_research_pathway(event):
     """POST /admin/research-pathways - Create new research pathway"""
     body_str = event.get("body")
     if not body_str:
-        raise bad_request_error("Request body is required")
+        raise bad_request_error(ERR_BODY_REQUIRED)
     
     try:
         data = json.loads(body_str)
     except json.JSONDecodeError:
-        raise bad_request_error("Invalid JSON body")
+        raise bad_request_error(ERR_INVALID_JSON)
     
     # Validate required fields
     if not data.get("pathway_name"):
-        raise bad_request_error("pathway_name is required")
+        raise bad_request_error(ERR_RESEARCH_PATHWAY_NAME_REQUIRED)
     
     # Build INSERT query with nested function object
     cols = list(data.keys())
@@ -93,9 +112,9 @@ def create_research_pathway(event):
     
     return ok_response(
         data=pathway,
-        message="Research pathway created successfully",
-        status_code=201,
-        method="POST"
+        message=MSG_RESEARCH_PATHWAY_CREATED,
+        status_code=HTTP_201_CREATED,
+        method=METHOD_POST
     )
 
 
@@ -128,8 +147,8 @@ def get_all_research_pathways():
     
     return ok_response(
         data=pathways,
-        status_code=200,
-        method="GET"
+        status_code=HTTP_200_OK,
+        method=METHOD_GET
     )
 
 
@@ -145,7 +164,7 @@ def update_research_pathway(pathway_id, event):
         raise bad_request_error("Invalid JSON body")
     
     if not data:
-        raise bad_request_error("No fields provided for update")
+        raise bad_request_error(ERR_NO_UPDATE_FIELDS)
     
     # Build UPDATE query with nested function object
     set_parts = [f"{col} = %s" for col in data.keys()]
@@ -182,13 +201,13 @@ def update_research_pathway(pathway_id, event):
     rows = execute_query(query, params)
     
     if not rows:
-        raise not_found_error("Research pathway not found")
+        raise not_found_error(ERR_RESEARCH_PATHWAY_NOT_FOUND)
     
     return ok_response(
         data=rows[0],
-        message="Research pathway updated successfully",
-        status_code=200,
-        method="PUT"
+        message=MSG_RESEARCH_PATHWAY_UPDATED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
     )
 
 
@@ -206,7 +225,7 @@ def delete_research_pathway(pathway_id, event):
     flag_value = data.get("flag_soft_lock")
     
     if flag_value not in [True, False]:
-        raise bad_request_error("flag_soft_lock must be True or False")
+        raise bad_request_error(ERR_FLAG_SOFT_LOCK_INVALID)
     
     query = """
         UPDATE research_pathways
@@ -221,7 +240,7 @@ def delete_research_pathway(pathway_id, event):
         raise not_found_error("Research pathway not found")
     
     return ok_response(
-        message="Research pathway deleted successfully",
-        status_code=200,
-        method="DELETE"
+        message=MSG_RESEARCH_PATHWAY_DELETED,
+        status_code=HTTP_200_OK,
+        method=METHOD_DELETE
     )

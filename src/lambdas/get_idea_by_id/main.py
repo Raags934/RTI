@@ -1,6 +1,7 @@
 import json
 import logging
 
+from src.constants import ERR_IDEA_NOT_FOUND, HTTP_200_OK, METHOD_GET
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
 
@@ -111,13 +112,13 @@ LIMIT 1;"""
         rows = execute_query(query, [idea_id]) or []
 
         if not rows:
-            raise not_found_error("Idea not found")
+            raise not_found_error(ERR_IDEA_NOT_FOUND)
 
         r = rows[0]  # dict row
 
         idea = r
 
-        return ok_response(data=idea, status_code=200, method="GET")
+        return ok_response(data=idea, status_code=HTTP_200_OK, method=METHOD_GET)
     except Exception as err:
         return handle_error(err, logger)
 

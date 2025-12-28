@@ -1,6 +1,14 @@
 import json
 import logging
 
+from src.constants import (
+    ERR_BODY_REQUIRED,
+    ERR_IDEA_ID_REQUIRED,
+    ERR_IDEA_NOT_FOUND,
+    HTTP_200_OK,
+    METHOD_PUT,
+    MSG_IDEA_UPDATED
+)
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
 
@@ -20,11 +28,11 @@ def lambda_handler(event, context):
             idea_id = qs.get("id") or qs.get("idea_id")
 
         if not idea_id:
-            raise bad_request_error("Idea_id is required")
+            raise bad_request_error(ERR_IDEA_ID_REQUIRED)
 
         body_str = event.get("body")
         if not body_str:
-            raise bad_request_error("Request body is requireed")
+            raise bad_request_error(ERR_BODY_REQUIRED)
 
         body = json.loads(body_str)
         set_parts = [f"{col} = %s" for col in body.keys()]
@@ -40,13 +48,13 @@ def lambda_handler(event, context):
 
         rows = execute_query(query, params) or []
         if not rows:
-            raise not_found_error("Idea not found")
+            raise not_found_error(ERR_IDEA_NOT_FOUND)
 
         return ok_response(
             idea_id=rows[0]["idea_id"],
-            message="idea updated successfully",
-            status_code=200,
-            method="PUT"
+            message=MSG_IDEA_UPDATED,
+            status_code=HTTP_200_OK,
+            method=METHOD_PUT
         )
 
     except Exception as err:

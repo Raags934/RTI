@@ -1,6 +1,13 @@
 import json
 import logging
 
+from src.constants import (
+    ERR_BODY_REQUIRED,
+    ERR_INVALID_JSON,
+    HTTP_201_CREATED,
+    METHOD_POST,
+    MSG_IDEA_CREATED
+)
 from src.helpers.errors import bad_request_error, handle_error
 from src.helpers.http import ok_response
 
@@ -15,12 +22,12 @@ def lambda_handler(event, context):
         logger.info("Incoming event: %s", json.dumps(event))
         body_str = event.get("body")
         if body_str is None:
-            raise bad_request_error("Request body is required")
+            raise bad_request_error(ERR_BODY_REQUIRED)
 
         try:
             payload = json.loads(body_str)
         except json.JSONDecodeError:
-            raise bad_request_error("Invalid JSON body")
+            raise bad_request_error(ERR_INVALID_JSON)
 
         data = payload
         # Build INSERT statement
@@ -39,9 +46,9 @@ def lambda_handler(event, context):
         inserted = rows[0] if rows else None
         return ok_response(
             idea_id=rows[0]["idea_id"],
-            message="idea created successfully",
-            status_code=201,
-            method="POST"
+            message=MSG_IDEA_CREATED,
+            status_code=HTTP_201_CREATED,
+            method=METHOD_POST
         )
 
     except Exception as err:

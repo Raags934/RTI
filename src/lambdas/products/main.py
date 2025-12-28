@@ -1,6 +1,26 @@
 import json
 import logging
 
+from src.constants import (
+    ERR_BODY_REQUIRED,
+    ERR_FLAG_SOFT_LOCK_INVALID,
+    ERR_INVALID_JSON,
+    ERR_NO_UPDATE_FIELDS,
+    ERR_PRODUCT_BRAND_ID_REQUIRED,
+    ERR_PRODUCT_ID_REQUIRED,
+    ERR_PRODUCT_NAME_REQUIRED,
+    ERR_PRODUCT_NOT_FOUND,
+    HTTP_200_OK,
+    HTTP_201_CREATED,
+    METHOD_DELETE,
+    METHOD_GET,
+    METHOD_POST,
+    METHOD_PUT,
+    MSG_PRODUCT_CREATED,
+    MSG_PRODUCT_DELETED,
+    MSG_PRODUCT_UPDATED,
+    get_method_not_allowed_error
+)
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
 from src.utils.db_connection_env import execute_query
@@ -28,14 +48,14 @@ def lambda_handler(event, context):
             return get_all_products()
         elif method == "PUT":
             if not product_id:
-                raise bad_request_error("Product ID is required")
+                raise bad_request_error(ERR_PRODUCT_ID_REQUIRED)
             return update_product(product_id, event)
         elif method == "DELETE":
             if not product_id:
                 raise bad_request_error("Product ID is required")
             return delete_product(product_id, event)
         else:
-            raise bad_request_error(f"Method {method} not allowed")
+            raise bad_request_error(get_method_not_allowed_error(method))
             
     except Exception as err:
         return handle_error(err, logger)
@@ -45,18 +65,18 @@ def create_product(event):
     """POST /admin/products - Create new product"""
     body_str = event.get("body")
     if not body_str:
-        raise bad_request_error("Request body is required")
+        raise bad_request_error(ERR_BODY_REQUIRED)
     
     try:
         data = json.loads(body_str)
     except json.JSONDecodeError:
-        raise bad_request_error("Invalid JSON body")
+        raise bad_request_error(ERR_INVALID_JSON)
     
     # Validate required fields
     if not data.get("product_name"):
-        raise bad_request_error("product_name is required")
+        raise bad_request_error(ERR_PRODUCT_NAME_REQUIRED)
     if not data.get("brand_id"):
-        raise bad_request_error("brand_id is required")
+        raise bad_request_error(ERR_PRODUCT_BRAND_ID_REQUIRED)
     
     # Build INSERT query
     cols = list(data.keys())
@@ -75,9 +95,9 @@ def create_product(event):
     
     return ok_response(
         data=product,
-        message="Product created successfully",
-        status_code=201,
-        method="POST"
+        message=MSG_PRODUCT_CREATED,
+        status_code=HTTP_201_CREATED,
+        method=METHOD_POST
     )
 
 
@@ -108,8 +128,8 @@ def get_all_products():
     
     return ok_response(
         data=products,
-        status_code=200,
-        method="GET"
+        status_code=HTTP_200_OK,
+        method=METHOD_GET
     )
 
 
@@ -126,7 +146,7 @@ def update_product(product_id, event):
         raise bad_request_error("Invalid JSON body")
     
     if not data:
-        raise bad_request_error("No fields provided for update")
+        raise bad_request_error(ERR_NO_UPDATE_FIELDS)
     
     # Build UPDATE query
     set_parts = [f"{col} = %s" for col in data.keys()]
@@ -143,13 +163,13 @@ def update_product(product_id, event):
     rows = execute_query(query, params)
     
     if not rows:
-        raise not_found_error("Product not found")
+        raise not_found_error(ERR_PRODUCT_NOT_FOUND)
     
     return ok_response(
         data=rows[0],
-        message="Product updated successfully",
-        status_code=200,
-        method="PUT"
+        message=MSG_PRODUCT_UPDATED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
     )
 
 
@@ -167,7 +187,7 @@ def delete_product(product_id, event):
     flag_value = data.get("flag_soft_lock")
     
     if flag_value not in [True, False]:
-        raise bad_request_error("flag_soft_lock must be True or False")
+        raise bad_request_error(ERR_FLAG_SOFT_LOCK_INVALID)
     
     query = """
         UPDATE products
@@ -182,7 +202,7 @@ def delete_product(product_id, event):
         raise not_found_error("Product not found")
     
     return ok_response(
-        message="Product deleted successfully",
-        status_code=200,
-        method="DELETE"
+        message=MSG_PRODUCT_DELETED,
+        status_code=HTTP_200_OK,
+        method=METHOD_DELETE
     )

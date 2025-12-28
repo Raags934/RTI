@@ -1,6 +1,26 @@
 import json
 import logging
 
+from src.constants import (
+    ERR_BODY_REQUIRED,
+    ERR_DROPDOWN_VALUE_ID_REQUIRED,
+    ERR_DROPDOWN_VALUE_LABEL_REQUIRED,
+    ERR_DROPDOWN_VALUE_NOT_FOUND,
+    ERR_DROPDOWN_VALUE_TYPE_ID_REQUIRED,
+    ERR_INVALID_JSON,
+    ERR_IS_ACTIVE_INVALID,
+    ERR_NO_UPDATE_FIELDS,
+    HTTP_200_OK,
+    HTTP_201_CREATED,
+    METHOD_DELETE,
+    METHOD_GET,
+    METHOD_POST,
+    METHOD_PUT,
+    MSG_DROPDOWN_VALUE_CREATED,
+    MSG_DROPDOWN_VALUE_DELETED,
+    MSG_DROPDOWN_VALUE_UPDATED,
+    get_method_not_allowed_error
+)
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
 from src.utils.db_connection_env import execute_query
@@ -28,14 +48,14 @@ def lambda_handler(event, context):
             return get_all_dropdown_values()
         elif method == "PUT":
             if not value_id:
-                raise bad_request_error("Dropdown value ID is required")
+                raise bad_request_error(ERR_DROPDOWN_VALUE_ID_REQUIRED)
             return update_dropdown_value(value_id, event)
         elif method == "DELETE":
             if not value_id:
                 raise bad_request_error("Dropdown value ID is required")
             return delete_dropdown_value(value_id, event)
         else:
-            raise bad_request_error(f"Method {method} not allowed")
+            raise bad_request_error(get_method_not_allowed_error(method))
             
     except Exception as err:
         return handle_error(err, logger)
@@ -45,18 +65,18 @@ def create_dropdown_value(event):
     """POST /admin/dropdown-values - Create new dropdown value"""
     body_str = event.get("body")
     if not body_str:
-        raise bad_request_error("Request body is required")
+        raise bad_request_error(ERR_BODY_REQUIRED)
     
     try:
         data = json.loads(body_str)
     except json.JSONDecodeError:
-        raise bad_request_error("Invalid JSON body")
+        raise bad_request_error(ERR_INVALID_JSON)
     
     # Validate required fields
     if not data.get("type_id"):
-        raise bad_request_error("type_id is required")
+        raise bad_request_error(ERR_DROPDOWN_VALUE_TYPE_ID_REQUIRED)
     if not data.get("value_label"):
-        raise bad_request_error("value_label is required")
+        raise bad_request_error(ERR_DROPDOWN_VALUE_LABEL_REQUIRED)
     
     # Build INSERT query
     cols = list(data.keys())
@@ -93,9 +113,9 @@ def create_dropdown_value(event):
     
     return ok_response(
         data=dropdown_value,
-        message="Dropdown value created successfully",
-        status_code=201,
-        method="POST"
+        message=MSG_DROPDOWN_VALUE_CREATED,
+        status_code=HTTP_201_CREATED,
+        method=METHOD_POST
     )
 
 
@@ -129,8 +149,8 @@ ORDER BY dt.type_id, dv.sort_order, dv.value_id;
     
     return ok_response(
         data=dropdown_values,
-        status_code=200,
-        method="GET"
+        status_code=HTTP_200_OK,
+        method=METHOD_GET
     )
 
 
@@ -147,7 +167,7 @@ def update_dropdown_value(value_id, event):
         raise bad_request_error("Invalid JSON body")
     
     if not data:
-        raise bad_request_error("No fields provided for update")
+        raise bad_request_error(ERR_NO_UPDATE_FIELDS)
     
     # Build UPDATE query
     set_parts = [f"{col} = %s" for col in data.keys()]
@@ -182,13 +202,13 @@ def update_dropdown_value(value_id, event):
     rows = execute_query(query, params)
     
     if not rows:
-        raise not_found_error("Dropdown value not found")
+        raise not_found_error(ERR_DROPDOWN_VALUE_NOT_FOUND)
     
     return ok_response(
         data=rows[0],
-        message="Dropdown value updated successfully",
-        status_code=200,
-        method="PUT"
+        message=MSG_DROPDOWN_VALUE_UPDATED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
     )
 
 
@@ -208,7 +228,7 @@ def delete_dropdown_value(value_id, event):
     flag_value = data.get("is_active")
     
     if flag_value not in [True, False]:
-        raise bad_request_error("is_active must be True or False")
+        raise bad_request_error(ERR_IS_ACTIVE_INVALID)
     
     query = """
         UPDATE dropdown_values
@@ -223,7 +243,7 @@ def delete_dropdown_value(value_id, event):
         raise not_found_error("Dropdown value not found")
     
     return ok_response(
-        message="Dropdown value deleted successfully",
-        status_code=200,
-        method="DELETE"
+        message=MSG_DROPDOWN_VALUE_DELETED,
+        status_code=HTTP_200_OK,
+        method=METHOD_DELETE
     )
