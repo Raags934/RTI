@@ -1,7 +1,7 @@
 import json
 import logging
 
-from src.constants import (
+from src.utils.constants import (
     ERR_FLAG_UNLOCK_INVALID,
     ERR_IDEA_ID_REQUIRED,
     ERR_IDEA_NOT_FOUND,

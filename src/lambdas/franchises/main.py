@@ -1,7 +1,7 @@
 import json
 import logging
 
-from src.constants import (
+from src.utils.constants import (
     ERR_BODY_REQUIRED,
     ERR_FLAG_SOFT_LOCK_INVALID,
     ERR_FRANCHISE_CODE_REQUIRED,

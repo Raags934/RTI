@@ -1,7 +1,7 @@
 import json
 import logging
 
-from src.constants import ERR_IDEA_ID_REQUIRED, ERR_IDEA_NOT_FOUND, HTTP_200_OK, METHOD_GET
+from src.utils.constants import ERR_IDEA_ID_REQUIRED, ERR_IDEA_NOT_FOUND, HTTP_200_OK, METHOD_GET
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
 

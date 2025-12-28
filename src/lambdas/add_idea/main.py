@@ -1,7 +1,7 @@
 import json
 import logging
 
-from src.constants import (
+from src.utils.constants import (
     ERR_BODY_REQUIRED,
     ERR_INVALID_JSON,
     HTTP_201_CREATED,
