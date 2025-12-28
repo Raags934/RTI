@@ -64,7 +64,7 @@ def test_get_all_functions_success(monkeypatch):
     def fake_execute(query, params=None):
         return rows
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.functions.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.functions.main", fake_execute)
     
     event = {"httpMethod": "GET", "pathParameters": None}
     
@@ -80,7 +80,7 @@ def test_update_function_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"function_id": 1, "function_name": "Updated Function"}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.functions.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.functions.main", fake_execute)
     
     event = {
         "httpMethod": "PUT",
@@ -98,7 +98,7 @@ def test_update_function_not_found(monkeypatch):
     def fake_execute(query, params=None):
         return []
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.functions.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.functions.main", fake_execute)
     
     event = {
         "httpMethod": "PUT",
@@ -116,9 +116,9 @@ def test_delete_function_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"function_id": 1}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.functions.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.functions.main", fake_execute)
     
-    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}}
+    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}, "body": json.dumps({"flag_soft_lock": True})}
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 200
@@ -130,9 +130,9 @@ def test_delete_function_not_found(monkeypatch):
     def fake_execute(query, params=None):
         return []
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.functions.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.functions.main", fake_execute)
     
-    event = {"httpMethod": "DELETE", "pathParameters": {"id": "999"}}
+    event = {"httpMethod": "DELETE", "pathParameters": {"id": "999"}, "body": json.dumps({"flag_soft_lock": True})}
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 404
@@ -144,9 +144,10 @@ def test_db_error(monkeypatch):
     def fake_execute(query, params=None):
         raise Exception("DB error")
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.functions.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.functions.main", fake_execute)
     
     event = {"httpMethod": "GET", "pathParameters": None}
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 500
+

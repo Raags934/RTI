@@ -54,7 +54,7 @@ def test_get_all_therapeutic_areas_success(monkeypatch):
     def fake_execute(query, params=None):
         return rows
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.therapeutic_areas.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.therapeutic_areas.main", fake_execute)
     
     event = {"httpMethod": "GET", "pathParameters": None}
     
@@ -70,7 +70,7 @@ def test_update_therapeutic_area_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"ta_id": 1, "ta_name": "Updated TA"}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.therapeutic_areas.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.therapeutic_areas.main", fake_execute)
     
     event = {
         "httpMethod": "PUT",
@@ -88,7 +88,7 @@ def test_update_therapeutic_area_not_found(monkeypatch):
     def fake_execute(query, params=None):
         return []
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.therapeutic_areas.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.therapeutic_areas.main", fake_execute)
     
     event = {
         "httpMethod": "PUT",
@@ -106,9 +106,9 @@ def test_delete_therapeutic_area_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"ta_id": 1}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.therapeutic_areas.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.therapeutic_areas.main", fake_execute)
     
-    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}}
+    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}, "body": json.dumps({"flag_soft_lock": True})}
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 200
@@ -120,9 +120,10 @@ def test_db_error(monkeypatch):
     def fake_execute(query, params=None):
         raise Exception("DB error")
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.therapeutic_areas.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.therapeutic_areas.main", fake_execute)
     
     event = {"httpMethod": "GET", "pathParameters": None}
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 500
+

@@ -55,7 +55,7 @@ def test_get_all_products_success(monkeypatch):
     def fake_execute(query, params=None):
         return rows
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.products.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.products.main", fake_execute)
     
     event = {"httpMethod": "GET", "pathParameters": None}
     
@@ -72,7 +72,7 @@ def test_update_product_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"product_id": 1, "product_name": "Updated Product"}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.products.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.products.main", fake_execute)
     
     event = {
         "httpMethod": "PUT",
@@ -90,7 +90,7 @@ def test_update_product_not_found(monkeypatch):
     def fake_execute(query, params=None):
         return []
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.products.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.products.main", fake_execute)
     
     event = {
         "httpMethod": "PUT",
@@ -108,9 +108,9 @@ def test_delete_product_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"product_id": 1}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.products.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.products.main", fake_execute)
     
-    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}}
+    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}, "body": json.dumps({"flag_soft_lock": True})}
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 200
@@ -122,9 +122,10 @@ def test_db_error(monkeypatch):
     def fake_execute(query, params=None):
         raise Exception("DB error")
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.products.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.products.main", fake_execute)
     
     event = {"httpMethod": "GET", "pathParameters": None}
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 500
+

@@ -72,7 +72,7 @@ def test_get_all_franchises_success(monkeypatch):
     def fake_execute(query, params=None):
         return rows
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.franchises.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.franchises.main", fake_execute)
     
     event = {"httpMethod": "GET", "pathParameters": None}
     
@@ -89,7 +89,7 @@ def test_get_all_franchises_empty(monkeypatch):
     def fake_execute(query, params=None):
         return []
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.franchises.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.franchises.main", fake_execute)
     
     event = {"httpMethod": "GET", "pathParameters": None}
     
@@ -106,7 +106,7 @@ def test_update_franchise_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"franchise_id": 1, "franchise_name": "Updated Name", "franchise_code": "UN", "flag_soft_lock": False}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.franchises.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.franchises.main", fake_execute)
     
     event = {
         "httpMethod": "PUT",
@@ -126,7 +126,7 @@ def test_update_franchise_not_found(monkeypatch):
     def fake_execute(query, params=None):
         return []
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.franchises.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.franchises.main", fake_execute)
     
     event = {
         "httpMethod": "PUT",
@@ -147,11 +147,12 @@ def test_delete_franchise_success(monkeypatch):
     def fake_execute(query, params=None):
         return [{"franchise_id": 1}]
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.franchises.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.franchises.main", fake_execute)
     
     event = {
         "httpMethod": "DELETE",
-        "pathParameters": {"id": "1"}
+        "pathParameters": {"id": "1"},
+        "body": json.dumps({"flag_soft_lock": True})
     }
     
     response = lambda_handler(event, DummyContext())
@@ -166,11 +167,12 @@ def test_delete_franchise_not_found(monkeypatch):
     def fake_execute(query, params=None):
         return []
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.franchises.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.franchises.main", fake_execute)
     
     event = {
         "httpMethod": "DELETE",
-        "pathParameters": {"id": "999"}
+        "pathParameters": {"id": "999"},
+        "body": json.dumps({"flag_soft_lock": True})
     }
     
     response = lambda_handler(event, DummyContext())
@@ -184,7 +186,7 @@ def test_db_error(monkeypatch):
     def fake_execute(query, params=None):
         raise Exception("Database connection failed")
     
-    patch_both_execute_functions(monkeypatch, "src.lambdas.admin.franchises.main", fake_execute)
+    patch_both_execute_functions(monkeypatch, "src.lambdas.franchises.main", fake_execute)
     
     event = {"httpMethod": "GET", "pathParameters": None}
     

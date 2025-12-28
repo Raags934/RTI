@@ -910,23 +910,6 @@ components:
 
   # COMMON SCHEMAS
   schemas:
-    SoftDeleteRequest:
-      type: object
-      required: [flag_soft_lock]
-      properties:
-        flag_soft_lock:
-          type: boolean
-          example: true
-          description: Set to true to soft delete (lock), false to unlock
-
-    IsActiveRequest:
-      type: object
-      required: [is_active]
-      properties:
-        is_active:
-          type: boolean
-          example: false
-          description: Set to false to soft delete (deactivate), true to activate
 
 
     # FRANCHISE SCHEMAS
@@ -1342,7 +1325,6 @@ components:
           format: date-time
         function:
           $ref: '#/components/schemas/FunctionData'
-          description: Nested function object
 
     ResearchPathwayResponse:
       type: object
@@ -1440,7 +1422,6 @@ components:
           type: integer
         type:
           $ref: '#/components/schemas/DropdownTypeData'
-          description: Nested dropdown type object
 
     DropdownValueResponse:
       type: object
