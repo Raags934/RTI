@@ -1,170 +1,483 @@
--- =====================================================
+BEGIN;
+
+-- ============================================
 -- USERS
--- =====================================================
+-- ============================================
 INSERT INTO users (name, email) VALUES
 ('Karthik Perisetti', 'karthik@example.com'),
 ('Sahil Kumar', 'sahil@example.com'),
 ('Sachin Sharma', 'sachin@example.com'),
-('Swathi Sannidhi', 'swathi@example.com');
+('Swathi Sannidhi', 'swathi@example.com')
+ON CONFLICT (email) DO UPDATE
+SET name = EXCLUDED.name;
 
--- =====================================================
+-- ============================================
 -- ROLES
--- =====================================================
+-- ============================================
 INSERT INTO roles (role_name, description) VALUES
 ('ADMIN', 'System administrator with full access'),
 ('CREATOR', 'Creates and edits ideas'),
-('REVIEWER', 'Reviews submitted ideas'),
-('ASSESSOR', 'Assesses ideas'),
-('HARMONIZER', 'Harmonizes ideas'),
-('DATA_CHECKER', 'Validates data'),
-('BRAND_PRIORITIZER', 'Brand ranking'),
-('TA_PRIORITIZER', 'TA ranking'),
-('FUNDER', 'Funding decision');
+('REVIEWER', 'Reviews submitted ideas and evaluates aspirational claims'),
+('ASSESSOR', 'Assesses ideas and determines readiness for harmonization'),
+('HARMONIZER', 'Manages merge/split decisions and adds study or pilot details'),
+('DATA_CHECKER', 'Performs data validation checks'),
+('PRODUCT_PRIORITIZER', 'Provides ranking at the product level'),
+('TA_PRIORITIZER', 'Provides ranking at the therapeutic area level'),
+('FUNDER', 'Makes funding decisions')
+ON CONFLICT (role_name) DO UPDATE
+SET description = EXCLUDED.description;
 
--- =====================================================
--- USER ROLES
--- =====================================================
-INSERT INTO user_roles (user_id, role_id, assigned_by) VALUES
-(1, 1, 1),
-(1, 2, 1),
-(2, 2, 1),
-(3, 2, 1),
-(4, 2, 1);
+-- ============================================
+-- USER ROLES (SELECT-based lookups)
+-- ============================================
+INSERT INTO user_roles (user_id, role_id, assigned_by)
+SELECT u.user_id, r.role_id, a.user_id
+FROM (VALUES
+  ('karthik@example.com','ADMIN','karthik@example.com'),
+  ('karthik@example.com','CREATOR','karthik@example.com'),
+  ('sahil@example.com','CREATOR','karthik@example.com'),
+  ('sachin@example.com','CREATOR','karthik@example.com'),
+  ('swathi@example.com','CREATOR','karthik@example.com')
+) v(user_email, role_name, assigned_by_email)
+JOIN users u ON u.email = v.user_email
+JOIN roles r ON r.role_name = v.role_name
+JOIN users a ON a.email = v.assigned_by_email
+ON CONFLICT DO NOTHING;
 
--- =====================================================
--- FUNCTIONS
--- =====================================================
+-- ============================================
+-- FUNCTIONS (plain text, no HTML entities)
+-- ============================================
 INSERT INTO functions (function_type, function_name, description) VALUES
-('BUSINESS_FUNCTION', 'MARKETING', 'Marketing'),
-('BUSINESS_FUNCTION', 'FRANCHISE', 'Franchise'),
-('EVIDENCE_FUNCTION', 'CR&D', 'Clinical R&D'),
-('EVIDENCE_FUNCTION', 'GMA', 'Global Medical Affairs'),
-('EVIDENCE_FUNCTION', 'HEOR', 'Health Economics');
+('BUSINESS_FUNCTION', 'MARKETING', 'Marketing business function'),
+('BUSINESS_FUNCTION', 'FRANCHISE', 'Franchise business function'),
+('EVIDENCE_FUNCTION', 'CR&D', 'Clinical research and development'),
+('EVIDENCE_FUNCTION', 'GMA', 'Global medical affairs'),
+('EVIDENCE_FUNCTION', 'HEOR', 'Health economics and outcomes research')
+ON CONFLICT (function_name) DO UPDATE
+SET function_type = EXCLUDED.function_type,
+    description   = EXCLUDED.description;
 
--- =====================================================
--- FUNCTION MEMBERSHIP
--- =====================================================
-INSERT INTO function_membership (function_id, user_id, assigned_by) VALUES
-(1, 1, 1),
-(2, 2, 1),
-(3, 3, 1),
-(4, 4, 1),
-(5, 1, 1);
+-- ============================================
+-- FUNCTION MEMBERSHIP (SELECT-based lookups)
+-- ============================================
+INSERT INTO function_membership (function_id, user_id, assigned_by)
+SELECT f.function_id, u.user_id, a.user_id
+FROM (VALUES
+  ('MARKETING','karthik@example.com','karthik@example.com'),
+  ('FRANCHISE','sahil@example.com','karthik@example.com'),
+  ('CR&D','sachin@example.com','karthik@example.com'),
+  ('GMA','swathi@example.com','karthik@example.com'),
+  ('HEOR','karthik@example.com','karthik@example.com')
+) v(function_name, user_email, assigned_by_email)
+JOIN functions f ON f.function_name = v.function_name
+JOIN users u ON u.email = v.user_email
+JOIN users a ON a.email = v.assigned_by_email
+ON CONFLICT DO NOTHING;
 
--- =====================================================
--- FRANCHISES
--- =====================================================
-INSERT INTO franchises (franchise_name, franchise_code) VALUES
-('Cardiology', 'CD'),
-('Oncology', 'ON'),
-('Neurology', 'NE');
+-- ============================================
+-- Add missing functions used by pathways mapping
+-- ============================================
+INSERT INTO functions (function_type, function_name, description)
+VALUES
+('BUSINESS_FUNCTION', 'R&D Tech Platform', 'R&D technology platform management'),
+('BUSINESS_FUNCTION', 'Global Markets Insights', 'Global markets insights function')
+ON CONFLICT (function_name) DO UPDATE
+SET function_type = EXCLUDED.function_type,
+    description   = EXCLUDED.description;
 
--- =====================================================
--- THERAPEUTIC AREAS
--- =====================================================
-INSERT INTO therapeutic_areas (ta_name, franchise_id) VALUES
-('Heart Failure', 1),
-('Breast Cancer', 2),
-('Epilepsy', 3);
+-- ============================================
+-- RESEARCH PATHWAYS (SELECT-based lookups by function_name)
+-- ============================================
+-- IIT → GMA
+INSERT INTO research_pathways (pathway_name, description, function_id)
+SELECT 'IIT', 'Investigator Initiated Trials', f.function_id
+FROM functions f
+WHERE f.function_name = 'GMA'
+ON CONFLICT (pathway_name) DO UPDATE
+SET description = EXCLUDED.description,
+    function_id = EXCLUDED.function_id;
 
--- =====================================================
--- BRANDS
--- =====================================================
-INSERT INTO brands (brand_name, ta_id) VALUES
-('Brand A', 1),
-('Brand B', 2),
-('Brand C', 3);
+-- AIT → CR&D
+INSERT INTO research_pathways (pathway_name, description, function_id)
+SELECT 'AIT', 'Advanced Innovative Trials', f.function_id
+FROM functions f
+WHERE f.function_name = 'CR&D'
+ON CONFLICT (pathway_name) DO UPDATE
+SET description = EXCLUDED.description,
+    function_id = EXCLUDED.function_id;
 
--- =====================================================
--- PRODUCTS
--- =====================================================
-INSERT INTO products (product_name, product_type, brand_id) VALUES
-('Product A', 'Drug', 1),
-('Product B', 'Device', 2),
-('Product C', 'Drug', 3);
+-- HEOR → HEOR
+INSERT INTO research_pathways (pathway_name, description, function_id)
+SELECT 'HEOR', 'Health Economics and Outcomes Research pathway', f.function_id
+FROM functions f
+WHERE f.function_name = 'HEOR'
+ON CONFLICT (pathway_name) DO UPDATE
+SET description = EXCLUDED.description,
+    function_id = EXCLUDED.function_id;
 
--- =====================================================
--- USER ↔ THERAPEUTIC AREAS
--- =====================================================
-INSERT INTO user_therapeutic_areas (user_id, ta_id, assigned_by) VALUES
-(1, 1, 1),
-(2, 2, 1),
-(3, 3, 1),
-(4, 1, 1),
-(1, 2, 1),
-(2, 3, 1);
+-- Simulated clinical → CR&D
+INSERT INTO research_pathways (pathway_name, description, function_id)
+SELECT 'Simulated clinical', 'Simulation-based clinical studies', f.function_id
+FROM functions f
+WHERE f.function_name = 'CR&D'
+ON CONFLICT (pathway_name) DO UPDATE
+SET description = EXCLUDED.description,
+    function_id = EXCLUDED.function_id;
 
--- =====================================================
--- WORKFLOW STAGES
--- =====================================================
+-- Bench → R&D Tech Platform
+INSERT INTO research_pathways (pathway_name, description, function_id)
+SELECT 'Bench', 'Bench-level experimental research', f.function_id
+FROM functions f
+WHERE f.function_name = 'R&D Tech Platform'
+ON CONFLICT (pathway_name) DO UPDATE
+SET description = EXCLUDED.description,
+    function_id = EXCLUDED.function_id;
+
+-- Market Research/Survey → Global Markets Insights
+INSERT INTO research_pathways (pathway_name, description, function_id)
+SELECT 'Market Research/Survey', 'Market research and survey-based insights', f.function_id
+FROM functions f
+WHERE f.function_name = 'Global Markets Insights'
+ON CONFLICT (pathway_name) DO UPDATE
+SET description = EXCLUDED.description,
+    function_id = EXCLUDED.function_id;
+
+-- ============================================
+-- USER ↔ THERAPEUTIC AREAS (SELECT-based lookups)
+-- ============================================
+INSERT INTO user_therapeutic_areas (user_id, ta_id, assigned_by)
+SELECT u.user_id, ta.ta_id, a.user_id
+FROM (VALUES
+  ('karthik@example.com', 1, 'karthik@example.com'),
+  ('sahil@example.com',   2, 'karthik@example.com'),
+  ('sachin@example.com',  3, 'karthik@example.com'),
+  ('swathi@example.com',  1, 'karthik@example.com'),
+  ('karthik@example.com', 2, 'karthik@example.com'),
+  ('sahil@example.com',   3, 'karthik@example.com')
+) v(user_email, ta_id_value, assigned_by_email)
+JOIN users u ON u.email = v.user_email
+JOIN users a ON a.email = v.assigned_by_email
+JOIN therapeutic_areas ta ON ta.ta_id = v.ta_id_value
+ON CONFLICT DO NOTHING;
+
+-- ============================================
+-- WORKFLOW STAGES (use PRODUCT_PRIORITIZATION)
+-- ============================================
 INSERT INTO workflow_stages (stage_name, order_index, description) VALUES
-('DRAFT', 1, 'Draft'),
-('IDEATION', 2, 'Ideation'),
-('REVIEW', 3, 'Review'),
-('ASSESSMENT', 4, 'Assessment'),
-('HARMONIZATION', 5, 'Harmonization'),
-('BRAND_PRIORITIZATION', 6, 'Brand ranking'),
-('TA_PRIORITIZATION', 7, 'TA ranking'),
-('FUNDING', 8, 'Funding');
+('DRAFT', 1, 'Draft phase for early idea development'),
+('IDEATION', 2, 'Ideas created and submitted'),
+('REVIEW', 3, 'Ideas reviewed for completeness and quality'),
+('ASSESSMENT', 4, 'Ideas assessed for feasibility and impact'),
+('HARMONIZATION', 5, 'Ideas harmonized and aligned across functions'),
+('PRODUCT_PRIORITIZATION', 6, 'Product-level ranking and prioritization'),
+('TA_PRIORITIZATION', 7, 'Therapeutic area-level ranking'),
+('FUNDING', 8, 'Funding decision stage')
+ON CONFLICT (stage_name) DO UPDATE
+SET order_index = EXCLUDED.order_index,
+    description = EXCLUDED.description;
 
--- =====================================================
--- WORKFLOW STATUSES
--- =====================================================
+-- ============================================
+-- WORKFLOW STATUSES (use PRODUCT_RANKED + product ranking wording)
+-- ============================================
 INSERT INTO workflow_statuses (status_name, pending_with, description) VALUES
-('DRAFT', 'Submission', 'Draft'),
-('NEED_INFO', 'Editing', 'Need info'),
-('ABANDONED', '', 'Abandoned'),
-('CREATED', 'Review', 'Created'),
-('REVIEWED', 'Assessment', 'Reviewed'),
-('ASSESSED', 'Harmonization', 'Assessed'),
-('STUDY_ADDED', 'Harmonization', 'Study added'),
-('PILOT_ADDED', 'Harmonization', 'Pilot added'),
-('HARMONIZED', 'Data check', 'Harmonized'),
-('DATA_CHECKED', 'Brand ranking', 'Data checked'),
-('BRAND_RANKED', 'TA ranking', 'Brand ranked'),
-('TA_RANKED', 'Funding', 'TA ranked'),
-('FUNDED', '', 'Funded'),
-('NOT_FUNDED', '', 'Not funded');
+('DRAFT', 'Submission', 'Idea is in draft state'),
+('NEED_INFO', 'Editing', 'Additional information required'),
+('ABANDONED', '', 'Idea has been abandoned'),
+('CREATED', 'Review', 'Idea created and pending review'),
+('REVIEWED', 'Assessment', 'Idea reviewed and ready for assessment'),
+('ASSESSED', 'Harmonization', 'Idea assessed and ready for harmonization'),
+('STUDY_ADDED', 'Harmonization', 'Study details added'),
+('PILOT_ADDED', 'Harmonization', 'Pilot details added'),
+('HARMONIZED', 'Data check', 'Idea harmonized and ready for data check'),
+('DATA_CHECKED', 'Product ranking', 'Data validated'),
+('PRODUCT_RANKED', 'Therapeutic area ranking', 'Product ranking completed'),
+('TA_RANKED', 'Funding', 'TA ranking completed'),
+('FUNDED', '', 'Idea approved for funding'),
+('NOT_FUNDED', '', 'Idea not approved for funding')
+ON CONFLICT (status_name) DO UPDATE
+SET pending_with = EXCLUDED.pending_with,
+    description  = EXCLUDED.description;
 
--- =====================================================
--- IDEAS (30 RECORDS)
--- =====================================================
+-- ============================================
+-- 30 IDEAS — FIXED: use pathway_id (lookup by name)
+-- ============================================
+
 INSERT INTO ideas (
-    stage_id, status_id, research_pathway, rti_year, product_type,
-    franchise_id, ta_id, brand_id, product_id,
-    origin_request, strategic_rationale, monadic_or_comparative,
-    target_aspirational_claim, research_proposal, launch_claim,
-    rti_unique_id, pos, pos_reasons,
-    ranking_brand, ranking_franchise,
-    funding_status, funding_source, created_by
-) VALUES
-(1,1,'Pathway A',2025,'Drug',1,1,1,1,'Req 1','Rat 1','Monadic','Claim 1',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1),
-(2,2,'Pathway B',2025,'Device',2,2,2,2,'Req 2','Rat 2','Comparative',NULL,'Prop 2',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,2),
-(3,3,'Pathway C',2025,'Drug',3,3,3,3,'Req 3','Rat 3','Monadic','Claim 3',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,3),
-(4,4,'Pathway D',2025,'Device',1,1,1,1,'Req 4','Rat 4','Comparative',NULL,'Prop 4',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,4),
-(5,5,'Pathway E',2025,'Drug',2,2,2,2,'Req 5','Rat 5','Monadic','Claim 5',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1),
-(6,6,'Pathway F',2025,'Device',3,3,3,3,'Req 6','Rat 6','Comparative',NULL,'Prop 6',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,2),
-(7,7,'Pathway G',2025,'Drug',1,1,1,1,'Req 7','Rat 7','Monadic','Claim 7',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,3),
-(8,8,'Pathway H',2025,'Device',2,2,2,2,'Req 8','Rat 8','Comparative',NULL,'Prop 8',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,4),
-(1,9,'Pathway I',2025,'Drug',3,3,3,3,'Req 9','Rat 9','Monadic','Claim 9',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1),
-(2,10,'Pathway J',2025,'Device',1,1,1,1,'Req 10','Rat 10','Comparative',NULL,'Prop 10',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,2),
-(3,11,'Pathway K',2025,'Drug',2,2,2,2,'Req 11','Rat 11','Monadic','Claim 11',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,3),
-(4,12,'Pathway L',2025,'Device',3,3,3,3,'Req 12','Rat 12','Comparative',NULL,'Prop 12',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,4),
-(5,13,'Pathway M',2025,'Drug',1,1,1,1,'Req 13','Rat 13','Monadic','Claim 13',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1),
-(6,14,'Pathway N',2025,'Device',2,2,2,2,'Req 14','Rat 14','Comparative',NULL,'Prop 14',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,2),
-(7,1,'Pathway O',2025,'Drug',3,3,3,3,'Req 15','Rat 15','Monadic','Claim 15',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,3),
-(8,2,'Pathway P',2025,'Device',1,1,1,1,'Req 16','Rat 16','Comparative',NULL,'Prop 16',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,4),
-(1,3,'Pathway Q',2025,'Drug',2,2,2,2,'Req 17','Rat 17','Monadic','Claim 17',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1),
-(2,4,'Pathway R',2025,'Device',3,3,3,3,'Req 18','Rat 18','Comparative',NULL,'Prop 18',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,2),
-(3,5,'Pathway S',2025,'Drug',1,1,1,1,'Req 19','Rat 19','Monadic','Claim 19',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,3),
-(4,6,'Pathway T',2025,'Device',2,2,2,2,'Req 20','Rat 20','Comparative',NULL,'Prop 20',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,4),
-(5,7,'Pathway U',2025,'Drug',3,3,3,3,'Req 21','Rat 21','Monadic','Claim 21',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1),
-(6,8,'Pathway V',2025,'Device',1,1,1,1,'Req 22','Rat 22','Comparative',NULL,'Prop 22',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,2),
-(7,9,'Pathway W',2025,'Drug',2,2,2,2,'Req 23','Rat 23','Monadic','Claim 23',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,3),
-(8,10,'Pathway X',2025,'Device',3,3,3,3,'Req 24','Rat 24','Comparative',NULL,'Prop 24',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,4),
-(1,11,'Pathway Y',2025,'Drug',1,1,1,1,'Req 25','Rat 25','Monadic','Claim 25',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1),
-(2,12,'Pathway Z',2025,'Device',2,2,2,2,'Req 26','Rat 26','Comparative',NULL,'Prop 26',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,2),
-(3,13,'Pathway AA',2025,'Drug',3,3,3,3,'Req 27','Rat 27','Monadic','Claim 27',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,3),
-(4,14,'Pathway AB',2025,'Device',1,1,1,1,'Req 28','Rat 28','Comparative',NULL,'Prop 28',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,4),
-(5,1,'Pathway AC',2025,'Drug',2,2,2,2,'Req 29','Rat 29','Monadic','Claim 29',NULL,TRUE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1),
-(6,2,'Pathway AD',2025,'Device',3,3,3,3,'Req 30','Rat 30','Comparative',NULL,'Prop 30',FALSE,NULL,NULL,NULL,NULL,NULL,NULL,NULL,2);
+  stage_id, status_id, pathway_id, rti_year,
+  product_type,        -- dropdown code
+  franchise_id, ta_id, brand_id, product_id,
+  origin_request,      -- dropdown code
+  strategic_rationale,
+  monadic_or_comparative,  -- dropdown code
+  target_aspirational_claim,
+  research_proposal,
+  launch_claim,
+  rti_unique_id,       -- must be NULL/empty
+  pos,
+  pos_reasons,
+  ranking_brand,
+  ranking_franchise,
+  funding_status,      -- free text
+  funding_source,      -- dropdown code
+  created_by           -- user_id
+)
+VALUES
+-- 1
+(1, 1, 1, 2025, 'ATP_RND', 1, 1, 1, 1, 'FRANCHISE', 'Rationale 1', 'MONADIC',
+ 'Claim 1', NULL, TRUE, NULL, 0, 'Initial reasons', NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+
+-- 2
+(2, 2, 2, 2025, 'TIER_2_3_RND', 2, 2, 2, 2, 'US_MARKETING', 'Rationale 2', 'COMPARATIVE',
+ NULL, 'Proposal 2', FALSE, NULL, 1.5, '', NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2),
+
+-- 3
+(3, 3, 3, 2025, 'STRATEGIC_EXISTING', 3, 3, 3, 3, 'HEOR', 'Rationale 3', 'MONADIC',
+ 'Claim 3', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, '', 'DATA_GEN_BUDGET', 3),
+
+-- 4
+(4, 4, 4, 2025, 'OTHER_EXISTING', 1, 1, 1, 2, 'IMG', 'Rationale 4', 'COMPARATIVE',
+ NULL, 'Proposal 4', FALSE, NULL, 0, 'Reason 4', 1, NULL, 'FUNDED', 'RND_BUDGET', 4),
+
+-- 5
+(5, 5, 5, 2025, 'ATP_RND', 2, 2, 2, 3, 'MEDICAL_DIRECTORS', 'Rationale 5', 'MONADIC',
+ 'Claim 5', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+
+-- 6
+(6, 6, 6, 2025, 'TIER_2_3_RND', 3, 3, 3, 1, 'COUNTRY_SPECIFIC', 'Rationale 6', 'COMPARATIVE',
+ NULL, 'Proposal 6', FALSE, NULL, 2.0, 'POS details', NULL, 2, 'NOT_FUNDED', 'RND_BUDGET', 2),
+
+-- 7
+(7, 7, 1, 2025, 'STRATEGIC_EXISTING', 1, 2, 3, 2, 'FRANCHISE', 'Rationale 7', 'MONADIC',
+ 'Claim 7', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 3),
+
+-- 8
+(8, 8, 2, 2025, 'OTHER_EXISTING', 2, 3, 1, 3, 'US_MARKETING', 'Rationale 8', 'COMPARATIVE',
+ NULL, 'Proposal 8', FALSE, NULL, 0.5, '', NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+
+-- 9
+(1, 9, 3, 2025, 'ATP_RND', 3, 1, 2, 1, 'HEOR', 'Rationale 9', 'MONADIC',
+ 'Claim 9', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+
+-- 10
+(2, 10, 4, 2025, 'TIER_2_3_RND', 1, 2, 1, 2, 'IMG', 'Rationale 10', 'COMPARATIVE',
+ NULL, 'Proposal 10', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2),
+
+-- 11
+(3, 11, 5, 2025, 'STRATEGIC_EXISTING', 2, 1, 3, 3, 'MEDICAL_DIRECTORS', 'Rationale 11', 'MONADIC',
+ 'Claim 11', NULL, TRUE, NULL, 0, '', NULL, 1, 'FUNDED', 'DATA_GEN_BUDGET', 3),
+
+-- 12
+(4, 12, 6, 2025, 'OTHER_EXISTING', 3, 2, 2, 1, 'COUNTRY_SPECIFIC', 'Rationale 12', 'COMPARATIVE',
+ NULL, 'Proposal 12', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+
+-- 13
+(5, 13, 1, 2025, 'ATP_RND', 1, 3, 1, 2, 'FRANCHISE', 'Rationale 13', 'MONADIC',
+ 'Claim 13', NULL, TRUE, NULL, 3.25, 'Reason 13', NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+
+-- 14
+(6, 14, 2, 2025, 'TIER_2_3_RND', 2, 1, 2, 3, 'US_MARKETING', 'Rationale 14', 'COMPARATIVE',
+ NULL, 'Proposal 14', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2),
+
+-- 15
+(7, 1, 3, 2025, 'STRATEGIC_EXISTING', 3, 2, 3, 1, 'HEOR', 'Rationale 15', 'MONADIC',
+ 'Claim 15', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, '', 'DATA_GEN_BUDGET', 3),
+
+-- 16
+(8, 2, 4, 2025, 'OTHER_EXISTING', 1, 1, 1, 3, 'IMG', 'Rationale 16', 'COMPARATIVE',
+ NULL, 'Proposal 16', FALSE, NULL, 1.0, '', NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+
+-- 17
+(1, 3, 5, 2025, 'ATP_RND', 2, 2, 2, 1, 'MEDICAL_DIRECTORS', 'Rationale 17', 'MONADIC',
+ 'Claim 17', NULL, TRUE, NULL, NULL, NULL, NULL, 2, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+
+-- 18
+(2, 4, 6, 2025, 'TIER_2_3_RND', 3, 3, 3, 2, 'COUNTRY_SPECIFIC', 'Rationale 18', 'COMPARATIVE',
+ NULL, 'Proposal 18', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2),
+
+-- 19
+(3, 5, 1, 2025, 'STRATEGIC_EXISTING', 1, 2, 1, 3, 'FRANCHISE', 'Rationale 19', 'MONADIC',
+ 'Claim 19', NULL, TRUE, NULL, 0, '', 1, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 3),
+
+-- 20
+(4, 6, 2, 2025, 'OTHER_EXISTING', 2, 3, 2, 1, 'US_MARKETING', 'Rationale 20', 'COMPARATIVE',
+ NULL, 'Proposal 20', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+
+-- 21
+(5, 7, 3, 2025, 'ATP_RND', 3, 1, 3, 2, 'HEOR', 'Rationale 21', 'MONADIC',
+ 'Claim 21', NULL, TRUE, NULL, NULL, 'Reasons 21', NULL, NULL, '', 'DATA_GEN_BUDGET', 1),
+
+-- 22
+(6, 8, 4, 2025, 'TIER_2_3_RND', 1, 2, 1, 1, 'IMG', 'Rationale 22', 'COMPARATIVE',
+ NULL, 'Proposal 22', FALSE, NULL, 2.75, '', 1, 2, 'NOT_FUNDED', 'RND_BUDGET', 2),
+
+-- 23
+(7, 9, 5, 2025, 'STRATEGIC_EXISTING', 2, 3, 2, 2, 'MEDICAL_DIRECTORS', 'Rationale 23', 'MONADIC',
+ 'Claim 23', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 3),
+
+-- 24
+(8, 10, 6, 2025, 'OTHER_EXISTING', 3, 1, 3, 3, 'COUNTRY_SPECIFIC', 'Rationale 24', 'COMPARATIVE',
+ NULL, 'Proposal 24', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+
+-- 25
+(1, 11, 1, 2025, 'ATP_RND', 1, 1, 2, 1, 'FRANCHISE', 'Rationale 25', 'MONADIC',
+ 'Claim 25', NULL, TRUE, NULL, 0, '', NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+
+-- 26
+(2, 12, 2, 2025, 'TIER_2_3_RND', 2, 2, 3, 2, 'US_MARKETING', 'Rationale 26', 'COMPARATIVE',
+ NULL, 'Proposal 26', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2),
+
+-- 27
+(3, 13, 3, 2025, 'STRATEGIC_EXISTING', 3, 3, 1, 3, 'HEOR', 'Rationale 27', 'MONADIC',
+ 'Claim 27', NULL, TRUE, NULL, 4.0, 'POS 27', 1, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 3),
+
+-- 28
+(4, 14, 4, 2025, 'OTHER_EXISTING', 1, 1, 2, 1, 'IMG', 'Rationale 28', 'COMPARATIVE',
+ NULL, 'Proposal 28', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+
+-- 29
+(5, 1, 5, 2025, 'ATP_RND', 2, 2, 3, 2, 'MEDICAL_DIRECTORS', 'Rationale 29', 'MONADIC',
+ 'Claim 29', NULL, TRUE, NULL, NULL, NULL, 2, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+
+-- 30
+(6, 2, 6, 2025, 'TIER_2_3_RND', 3, 3, 1, 3, 'COUNTRY_SPECIFIC', 'Rationale 30', 'COMPARATIVE',
+ NULL, 'Proposal 30', FALSE, NULL, 1.2, '', NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2);
+
+
+
+-- ============================================
+-- DROPDOWN TYPES (master)
+-- ============================================
+INSERT INTO dropdown_types (type_name, description)
+VALUES
+    ('Product Type', 'Classification of product initiatives'),
+    ('Origin', 'Request origin or stakeholder group'),
+    ('Monadic or Comparative', 'Study design based on single vs comparative arms'),
+    ('Type of Study', 'Study category/type'),
+    ('Type of claims', 'Regulatory claim type'),
+    ('Type of Claim', 'Marketing claim type'),
+    ('Monad', 'Indicates whether Monadic design is applied'),
+    ('Risk Assessment', 'Risk level categorization'),
+    ('Regions Accepting Submissions', 'Regions open to receive submissions'),
+    ('Funding Source', 'Budget source for funding')
+ON CONFLICT (type_name) DO UPDATE
+SET description = EXCLUDED.description;
+
+-- ============================================
+-- DROPDOWN VALUES (SELECT-based type_id, plain strings)
+-- ============================================
+
+/* Product Type */
+INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
+SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
+FROM (VALUES
+  ('ATP_RND','ATP - R&D',1),
+  ('TIER_2_3_RND','Tier 2 / 3 R&D',2),
+  ('STRATEGIC_EXISTING','Strategic Existing Product',3),
+  ('OTHER_EXISTING','Other Existing Product',4)
+) v(value_code, value_label, sort_order)
+JOIN dropdown_types t ON t.type_name = 'Product Type'
+ON CONFLICT (type_id, value_code) DO NOTHING;
+
+/* Origin */
+INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
+SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
+FROM (VALUES
+  ('COUNTRY_SPECIFIC','Country specific (add a comments)',1),
+  ('FRANCHISE','Franchise',2),
+  ('HEOR','HEOR',3),
+  ('IMG','IMG',4),
+  ('MEDICAL_DIRECTORS','Medical Directors',5),
+  ('US_MARKETING','US Marketing',6)
+) v(value_code, value_label, sort_order)
+JOIN dropdown_types t ON t.type_name = 'Origin'
+ON CONFLICT (type_id, value_code) DO NOTHING;
+
+/* Monadic or Comparative */
+INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
+SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
+FROM (VALUES
+  ('MONADIC','Monadic',1),
+  ('COMPARATIVE','Comparative',2)
+) v(value_code, value_label, sort_order)
+JOIN dropdown_types t ON t.type_name = 'Monadic or Comparative'
+ON CONFLICT (type_id, value_code) DO NOTHING;
+
+/* Type of Study */
+INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
+SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
+FROM (VALUES
+  ('BENCH','Bench',1),
+  ('CLINICAL','Clinical',2),
+  ('SIMULATED_CLINICAL','Simulated Clinical',3),
+  ('HEOR','HEOR',4),
+  ('IIT','IIT',5),
+  ('MARKET_RESEARCH_SURVEY','Market Research / Survey',6),
+  ('REGISTRATION','Registration',7)
+) v(value_code, value_label, sort_order)
+JOIN dropdown_types t ON t.type_name = 'Type of Study'
+ON CONFLICT (type_id, value_code) DO NOTHING;
+
+/* Type of claims (Regulatory) */
+INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
+SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
+FROM (VALUES
+  ('NEW','New',1),
+  ('SUPPLEMENTAL','Supplemental',2)
+) v(value_code, value_label, sort_order)
+JOIN dropdown_types t ON t.type_name = 'Type of claims'
+ON CONFLICT (type_id, value_code) DO NOTHING;
+
+/* Type of Claim (Marketing) */
+INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
+SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
+FROM (VALUES
+  ('PROMOTIONAL','Promotional',1),
+  ('SHARE_OF_VOICE','Share of Voice',2)
+) v(value_code, value_label, sort_order)
+JOIN dropdown_types t ON t.type_name = 'Type of Claim'
+ON CONFLICT (type_id, value_code) DO NOTHING;
+
+/* Monad Yes/No */
+INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
+SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
+FROM (VALUES
+  ('YES','Yes',1),
+  ('NO','No',2)
+) v(value_code, value_label, sort_order)
+JOIN dropdown_types t ON t.type_name = 'Monad'
+ON CONFLICT (type_id, value_code) DO NOTHING;
+
+/* Risk Assessment */
+INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
+SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
+FROM (VALUES
+  ('LOW','Low',1),
+  ('MEDIUM','Medium',2),
+  ('HIGH','High',3)
+) v(value_code, value_label, sort_order)
+JOIN dropdown_types t ON t.type_name = 'Risk Assessment'
+ON CONFLICT (type_id, value_code) DO NOTHING;
+
+/* Regions Accepting Submissions */
+INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
+SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
+FROM (VALUES
+  ('APAC','APAC',1),
+  ('CHINA','China',2),
+  ('EUROPE','Europe',3),
+  ('LATAM','LATAM',4),
+  ('JAPAN','Japan',5),
+  ('NORTH_AMERICA','North America',6)
+) v(value_code, value_label, sort_order)
+JOIN dropdown_types t ON t.type_name = 'Regions Accepting Submissions'
+ON CONFLICT (type_id, value_code) DO NOTHING;
+
+/* Funding Source */
+INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
+SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
+FROM (VALUES
+  ('DATA_GEN_BUDGET','Data Generation Budget',1),
+  ('RND_BUDGET','R&D Budget',2)
+) v(value_code, value_label, sort_order)
+JOIN dropdown_types t ON t.type_name = 'Funding Source'
+ON CONFLICT (type_id, value_code) DO NOTHING;

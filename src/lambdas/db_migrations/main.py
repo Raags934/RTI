@@ -10,13 +10,18 @@ def lambda_handler(event=None, context=None):
     conn = get_connection()
     cur = conn.cursor()
 
-    schema_files = ["schema"]
+    clean_db = True
+    schema_files = ["schema","indexes","views"]
     alter_files = []
-    procedure_files = []
+    procedure_files = ["procedures"]
     seed_files = ["seedData"]
     load_products_list = True
 
     try:
+
+        if clean_db:
+            print(f"Removing tables, indexes, procedures, triggers and all")
+            run_sql_block(conn, "clean_db")
         # 1. Run schema files
         for file in schema_files:
             print(f"Running schema file: {file}.sql")
@@ -147,6 +152,8 @@ def load_product_hierarchy(filename):
     conn = get_connection()
     cur = conn.cursor()
 
+    abbr = lambda s: (s.split()[0][:2] if len(s.split())==1 else ''.join(w[0] for w in s.split()[:2])).upper()
+
     try:
         franchises = df["franchise"].unique()
 
@@ -157,7 +164,7 @@ def load_product_hierarchy(filename):
             VALUES %s
             ON CONFLICT (franchise_name) DO NOTHING
             """,
-            [(f, f[:2].upper()) for f in franchises]
+            [(f, abbr(f)) for f in franchises]
         )
         conn.commit()
 
