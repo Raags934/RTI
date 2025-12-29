@@ -33,11 +33,11 @@ SET description = EXCLUDED.description;
 INSERT INTO user_roles (user_id, role_id, assigned_by)
 SELECT u.user_id, r.role_id, a.user_id
 FROM (VALUES
-  ('karthik@example.com','ADMIN','karthik@example.com'),
-  ('karthik@example.com','CREATOR','karthik@example.com'),
-  ('sahil@example.com','CREATOR','karthik@example.com'),
-  ('sachin@example.com','CREATOR','karthik@example.com'),
-  ('swathi@example.com','CREATOR','karthik@example.com')
+  ('karthik@example.com', 'ADMIN', 'karthik@example.com'),
+  ('karthik@example.com', 'CREATOR', 'karthik@example.com'),
+  ('sahil@example.com', 'CREATOR', 'karthik@example.com'),
+  ('sachin@example.com', 'CREATOR', 'karthik@example.com'),
+  ('swathi@example.com', 'CREATOR', 'karthik@example.com')
 ) v(user_email, role_name, assigned_by_email)
 JOIN users u ON u.email = v.user_email
 JOIN roles r ON r.role_name = v.role_name
@@ -55,7 +55,7 @@ INSERT INTO functions (function_type, function_name, description) VALUES
 ('EVIDENCE_FUNCTION', 'HEOR', 'Health economics and outcomes research')
 ON CONFLICT (function_name) DO UPDATE
 SET function_type = EXCLUDED.function_type,
-    description   = EXCLUDED.description;
+    description = EXCLUDED.description;
 
 -- ============================================
 -- FUNCTION MEMBERSHIP (SELECT-based lookups)
@@ -63,11 +63,11 @@ SET function_type = EXCLUDED.function_type,
 INSERT INTO function_membership (function_id, user_id, assigned_by)
 SELECT f.function_id, u.user_id, a.user_id
 FROM (VALUES
-  ('MARKETING','karthik@example.com','karthik@example.com'),
-  ('FRANCHISE','sahil@example.com','karthik@example.com'),
-  ('CR&D','sachin@example.com','karthik@example.com'),
-  ('GMA','swathi@example.com','karthik@example.com'),
-  ('HEOR','karthik@example.com','karthik@example.com')
+  ('MARKETING', 'karthik@example.com', 'karthik@example.com'),
+  ('FRANCHISE', 'sahil@example.com', 'karthik@example.com'),
+  ('CR&D', 'sachin@example.com', 'karthik@example.com'),
+  ('GMA', 'swathi@example.com', 'karthik@example.com'),
+  ('HEOR', 'karthik@example.com', 'karthik@example.com')
 ) v(function_name, user_email, assigned_by_email)
 JOIN functions f ON f.function_name = v.function_name
 JOIN users u ON u.email = v.user_email
@@ -83,7 +83,7 @@ VALUES
 ('BUSINESS_FUNCTION', 'Global Markets Insights', 'Global markets insights function')
 ON CONFLICT (function_name) DO UPDATE
 SET function_type = EXCLUDED.function_type,
-    description   = EXCLUDED.description;
+    description = EXCLUDED.description;
 
 -- ============================================
 -- RESEARCH PATHWAYS (SELECT-based lookups by function_name)
@@ -149,11 +149,11 @@ INSERT INTO user_therapeutic_areas (user_id, ta_id, assigned_by)
 SELECT u.user_id, ta.ta_id, a.user_id
 FROM (VALUES
   ('karthik@example.com', 1, 'karthik@example.com'),
-  ('sahil@example.com',   2, 'karthik@example.com'),
-  ('sachin@example.com',  3, 'karthik@example.com'),
-  ('swathi@example.com',  1, 'karthik@example.com'),
+  ('sahil@example.com', 2, 'karthik@example.com'),
+  ('sachin@example.com', 3, 'karthik@example.com'),
+  ('swathi@example.com', 1, 'karthik@example.com'),
   ('karthik@example.com', 2, 'karthik@example.com'),
-  ('sahil@example.com',   3, 'karthik@example.com')
+  ('sahil@example.com', 3, 'karthik@example.com')
 ) v(user_email, ta_id_value, assigned_by_email)
 JOIN users u ON u.email = v.user_email
 JOIN users a ON a.email = v.assigned_by_email
@@ -196,12 +196,11 @@ INSERT INTO workflow_statuses (status_name, pending_with, description) VALUES
 ('NOT_FUNDED', '', 'Idea not approved for funding')
 ON CONFLICT (status_name) DO UPDATE
 SET pending_with = EXCLUDED.pending_with,
-    description  = EXCLUDED.description;
+    description = EXCLUDED.description;
 
 -- ============================================
 -- 30 IDEAS — FIXED: use pathway_id (lookup by name)
 -- ============================================
-
 INSERT INTO ideas (
   stage_id, status_id, pathway_id, rti_year,
   product_type,        -- dropdown code
@@ -342,38 +341,35 @@ VALUES
 (6, 2, 6, 2025, 'TIER_2_3_RND', 3, 3, 1, 3, 'COUNTRY_SPECIFIC', 'Rationale 30', 'COMPARATIVE',
  NULL, 'Proposal 30', FALSE, NULL, 1.2, '', NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2);
 
-
-
 -- ============================================
 -- DROPDOWN TYPES (master)
 -- ============================================
 INSERT INTO dropdown_types (type_name, description)
 VALUES
-    ('Product Type', 'Classification of product initiatives'),
-    ('Origin', 'Request origin or stakeholder group'),
-    ('Monadic or Comparative', 'Study design based on single vs comparative arms'),
-    ('Type of Study', 'Study category/type'),
-    ('Type of claims', 'Regulatory claim type'),
-    ('Type of Claim', 'Marketing claim type'),
-    ('Monad', 'Indicates whether Monadic design is applied'),
-    ('Risk Assessment', 'Risk level categorization'),
-    ('Regions Accepting Submissions', 'Regions open to receive submissions'),
-    ('Funding Source', 'Budget source for funding')
+('Product Type', 'Classification of product initiatives'),
+('Origin', 'Request origin or stakeholder group'),
+('Monadic or Comparative', 'Study design based on single vs comparative arms'),
+('Type of Study', 'Study category/type'),
+('Type of claims', 'Regulatory claim type'),
+('Type of Claim', 'Marketing claim type'),
+('Monad', 'Indicates whether Monadic design is applied'),
+('Risk Assessment', 'Risk level categorization'),
+('Regions Accepting Submissions', 'Regions open to receive submissions'),
+('Funding Source', 'Budget source for funding')
 ON CONFLICT (type_name) DO UPDATE
 SET description = EXCLUDED.description;
 
 -- ============================================
 -- DROPDOWN VALUES (SELECT-based type_id, plain strings)
 -- ============================================
-
 /* Product Type */
 INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
 SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
 FROM (VALUES
-  ('ATP_RND','ATP - R&D',1),
-  ('TIER_2_3_RND','Tier 2 / 3 R&D',2),
-  ('STRATEGIC_EXISTING','Strategic Existing Product',3),
-  ('OTHER_EXISTING','Other Existing Product',4)
+  ('ATP_RND', 'ATP - R&D', 1),
+  ('TIER_2_3_RND', 'Tier 2 / 3 R&D', 2),
+  ('STRATEGIC_EXISTING', 'Strategic Existing Product', 3),
+  ('OTHER_EXISTING', 'Other Existing Product', 4)
 ) v(value_code, value_label, sort_order)
 JOIN dropdown_types t ON t.type_name = 'Product Type'
 ON CONFLICT (type_id, value_code) DO NOTHING;
@@ -382,12 +378,12 @@ ON CONFLICT (type_id, value_code) DO NOTHING;
 INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
 SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
 FROM (VALUES
-  ('COUNTRY_SPECIFIC','Country specific (add a comments)',1),
-  ('FRANCHISE','Franchise',2),
-  ('HEOR','HEOR',3),
-  ('IMG','IMG',4),
-  ('MEDICAL_DIRECTORS','Medical Directors',5),
-  ('US_MARKETING','US Marketing',6)
+  ('COUNTRY_SPECIFIC', 'Country specific (add a comments)', 1),
+  ('FRANCHISE', 'Franchise', 2),
+  ('HEOR', 'HEOR', 3),
+  ('IMG', 'IMG', 4),
+  ('MEDICAL_DIRECTORS', 'Medical Directors', 5),
+  ('US_MARKETING', 'US Marketing', 6)
 ) v(value_code, value_label, sort_order)
 JOIN dropdown_types t ON t.type_name = 'Origin'
 ON CONFLICT (type_id, value_code) DO NOTHING;
@@ -396,8 +392,8 @@ ON CONFLICT (type_id, value_code) DO NOTHING;
 INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
 SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
 FROM (VALUES
-  ('MONADIC','Monadic',1),
-  ('COMPARATIVE','Comparative',2)
+  ('MONADIC', 'Monadic', 1),
+  ('COMPARATIVE', 'Comparative', 2)
 ) v(value_code, value_label, sort_order)
 JOIN dropdown_types t ON t.type_name = 'Monadic or Comparative'
 ON CONFLICT (type_id, value_code) DO NOTHING;
@@ -406,13 +402,13 @@ ON CONFLICT (type_id, value_code) DO NOTHING;
 INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
 SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
 FROM (VALUES
-  ('BENCH','Bench',1),
-  ('CLINICAL','Clinical',2),
-  ('SIMULATED_CLINICAL','Simulated Clinical',3),
-  ('HEOR','HEOR',4),
-  ('IIT','IIT',5),
-  ('MARKET_RESEARCH_SURVEY','Market Research / Survey',6),
-  ('REGISTRATION','Registration',7)
+  ('BENCH', 'Bench', 1),
+  ('CLINICAL', 'Clinical', 2),
+  ('SIMULATED_CLINICAL', 'Simulated Clinical', 3),
+  ('HEOR', 'HEOR', 4),
+  ('IIT', 'IIT', 5),
+  ('MARKET_RESEARCH_SURVEY', 'Market Research / Survey', 6),
+  ('REGISTRATION', 'Registration', 7)
 ) v(value_code, value_label, sort_order)
 JOIN dropdown_types t ON t.type_name = 'Type of Study'
 ON CONFLICT (type_id, value_code) DO NOTHING;
@@ -421,8 +417,8 @@ ON CONFLICT (type_id, value_code) DO NOTHING;
 INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
 SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
 FROM (VALUES
-  ('NEW','New',1),
-  ('SUPPLEMENTAL','Supplemental',2)
+  ('NEW', 'New', 1),
+  ('SUPPLEMENTAL', 'Supplemental', 2)
 ) v(value_code, value_label, sort_order)
 JOIN dropdown_types t ON t.type_name = 'Type of claims'
 ON CONFLICT (type_id, value_code) DO NOTHING;
@@ -431,8 +427,8 @@ ON CONFLICT (type_id, value_code) DO NOTHING;
 INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
 SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
 FROM (VALUES
-  ('PROMOTIONAL','Promotional',1),
-  ('SHARE_OF_VOICE','Share of Voice',2)
+  ('PROMOTIONAL', 'Promotional', 1),
+  ('SHARE_OF_VOICE', 'Share of Voice', 2)
 ) v(value_code, value_label, sort_order)
 JOIN dropdown_types t ON t.type_name = 'Type of Claim'
 ON CONFLICT (type_id, value_code) DO NOTHING;
@@ -441,8 +437,8 @@ ON CONFLICT (type_id, value_code) DO NOTHING;
 INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
 SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
 FROM (VALUES
-  ('YES','Yes',1),
-  ('NO','No',2)
+  ('YES', 'Yes', 1),
+  ('NO', 'No', 2)
 ) v(value_code, value_label, sort_order)
 JOIN dropdown_types t ON t.type_name = 'Monad'
 ON CONFLICT (type_id, value_code) DO NOTHING;
@@ -451,9 +447,9 @@ ON CONFLICT (type_id, value_code) DO NOTHING;
 INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
 SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
 FROM (VALUES
-  ('LOW','Low',1),
-  ('MEDIUM','Medium',2),
-  ('HIGH','High',3)
+  ('LOW', 'Low', 1),
+  ('MEDIUM', 'Medium', 2),
+  ('HIGH', 'High', 3)
 ) v(value_code, value_label, sort_order)
 JOIN dropdown_types t ON t.type_name = 'Risk Assessment'
 ON CONFLICT (type_id, value_code) DO NOTHING;
@@ -462,12 +458,12 @@ ON CONFLICT (type_id, value_code) DO NOTHING;
 INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
 SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
 FROM (VALUES
-  ('APAC','APAC',1),
-  ('CHINA','China',2),
-  ('EUROPE','Europe',3),
-  ('LATAM','LATAM',4),
-  ('JAPAN','Japan',5),
-  ('NORTH_AMERICA','North America',6)
+  ('APAC', 'APAC', 1),
+  ('CHINA', 'China', 2),
+  ('EUROPE', 'Europe', 3),
+  ('LATAM', 'LATAM', 4),
+  ('JAPAN', 'Japan', 5),
+  ('NORTH_AMERICA', 'North America', 6)
 ) v(value_code, value_label, sort_order)
 JOIN dropdown_types t ON t.type_name = 'Regions Accepting Submissions'
 ON CONFLICT (type_id, value_code) DO NOTHING;
@@ -476,8 +472,8 @@ ON CONFLICT (type_id, value_code) DO NOTHING;
 INSERT INTO dropdown_values (type_id, value_code, value_label, is_active, sort_order)
 SELECT t.type_id, v.value_code, v.value_label, TRUE, v.sort_order
 FROM (VALUES
-  ('DATA_GEN_BUDGET','Data Generation Budget',1),
-  ('RND_BUDGET','R&D Budget',2)
+  ('DATA_GEN_BUDGET', 'Data Generation Budget', 1),
+  ('RND_BUDGET', 'R&D Budget', 2)
 ) v(value_code, value_label, sort_order)
 JOIN dropdown_types t ON t.type_name = 'Funding Source'
 ON CONFLICT (type_id, value_code) DO NOTHING;
