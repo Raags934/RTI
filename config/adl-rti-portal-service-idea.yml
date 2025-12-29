@@ -444,8 +444,6 @@ components:
           type: string
         funding_source:
           type: string
-        flag_unlock:
-          type: boolean
         created_by:
           $ref: '#/components/schemas/UserSummaryModel'
         updated_by:

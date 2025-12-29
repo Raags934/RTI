@@ -12,11 +12,10 @@ class DummyContext:
 
 @pytest.fixture
 def base_event():
-    """Minimal event - delete_idea uses pathParameters, queryStringParameters, and body."""
+    """Minimal event - delete_idea uses pathParameters only (no body required)."""
     return {
         "pathParameters": {"id": "1"},
         "queryStringParameters": None,
-        "body": json.dumps({"flag_unlock": True}),
     }
 
 
@@ -24,8 +23,8 @@ def test_delete_idea_success(monkeypatch, base_event):
     """Happy path where UPDATE returns a row."""
 
     def fake_execute(query, params):
-        assert "UPDATE ideas SET flag_unlock" in query
-        assert params == [True, "1"]
+        assert "UPDATE ideas SET flag_soft_lock" in query
+        assert params == ["1"]
         return [{"idea_id": 1}]
 
     patch_both_execute_functions(
@@ -58,26 +57,6 @@ def test_delete_idea_missing_id(monkeypatch, base_event):
     body = json.loads(response["body"])
     assert body["status"] == 400
     assert "Idea_id is required" in body["message"]
-
-
-def test_delete_idea_invalid_flag_unlock(monkeypatch, base_event):
-    """flag_unlock must be True or False -> 400 when invalid."""
-
-    def fake_execute(query, params):
-        raise AssertionError("execute_query should not be called when flag is invalid")
-
-    patch_both_execute_functions(
-        monkeypatch, "src.lambdas.delete_idea.main", fake_execute
-    )
-
-    event = base_event.copy()
-    event["body"] = json.dumps({"flag_unlock": "not-bool"})
-
-    response = lambda_handler(event, DummyContext())
-    assert response["statusCode"] == 400
-    body = json.loads(response["body"])
-    assert body["status"] == 400
-    assert "flag_unlock must be True or False" in body["message"]
 
 
 def test_delete_idea_not_found(monkeypatch, base_event):

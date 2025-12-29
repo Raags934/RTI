@@ -105,7 +105,6 @@ ERR_DROPDOWN_VALUE_NOT_FOUND = "Dropdown value not found"
 
 ERR_FLAG_SOFT_LOCK_INVALID = "flag_soft_lock must be True or False"
 ERR_IS_ACTIVE_INVALID = "is_active must be True or False"
-ERR_FLAG_UNLOCK_INVALID = "flag_unlock must be True or False"
 
 # Additional error messages
 ERR_EMAIL_REQUIRED = "email is required"

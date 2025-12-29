@@ -2,7 +2,6 @@ import json
 import logging
 
 from src.utils.constants import (
-    ERR_FLAG_UNLOCK_INVALID,
     ERR_IDEA_ID_REQUIRED,
     ERR_IDEA_NOT_FOUND,
     HTTP_200_OK,
@@ -22,7 +21,7 @@ def lambda_handler(event, context):
     try:
         logger.info("Incoming event: %s", json.dumps(event))
 
-        # 🔹 Get idea_id from path or query
+        # Get idea_id from path or query
         path_params = event.get("pathParameters") or {}
         idea_id = path_params.get("id") or path_params.get("idea_id")
 
@@ -33,21 +32,14 @@ def lambda_handler(event, context):
         if not idea_id:
             raise bad_request_error(ERR_IDEA_ID_REQUIRED)
 
-        body = event.get("body")
-        payload = json.loads(body) if body else {}
-        flag_value = payload.get("flag_unlock")
-
-        if flag_value not in [True, False]:
-            raise bad_request_error(ERR_FLAG_UNLOCK_INVALID)
-
-        # 🔹 Build DELETE query
+        # Build DELETE query - automatically set flag_soft_lock to True
         query = """
-            UPDATE ideas SET flag_unlock=%s
+            UPDATE ideas SET flag_soft_lock = True
             WHERE idea_id = %s
             RETURNING idea_id
 
         """
-        params = [flag_value, idea_id]
+        params = [idea_id]
 
         logger.info("Executing query: %s | params: %s", query, params)
         rows = execute_query(query, params)
@@ -56,9 +48,6 @@ def lambda_handler(event, context):
             raise not_found_error(ERR_IDEA_NOT_FOUND)
 
         return ok_response(message=MSG_IDEA_DELETED, status_code=HTTP_200_OK, method=METHOD_DELETE)
-
-    except Exception as err:
-        return handle_error(err, logger)
 
     except Exception as err:
         return handle_error(err, logger)
@@ -74,7 +63,6 @@ if __name__ == "__main__":
         "headers": {"Content-Type": "application/json"},
         "queryStringParameters": None,
         "requestContext": {"requestId": "local-abc-123", "stage": "dev"},
-        "body": json.dumps({"flag_unlock": True}),
         "isBase64Encoded": False,
     }
 
