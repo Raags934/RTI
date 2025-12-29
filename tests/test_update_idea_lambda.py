@@ -45,7 +45,7 @@ def test_update_idea_success(monkeypatch, base_event):
     body = json.loads(response["body"])
     assert body["status"] == 200
     assert body["idea_id"] == 4
-    assert body["message"] == "idea updated successfully"
+    assert body["message"] == "Idea updated successfully"
 
 
 def test_update_idea_missing_id(monkeypatch, base_event):
@@ -86,7 +86,7 @@ def test_update_idea_missing_body(monkeypatch, base_event):
     assert response["statusCode"] == 400
     body = json.loads(response["body"])
     assert body["status"] == 400
-    assert "Request body is requireed" in body["message"]
+    assert "Request body is required" in body["message"]
 
 
 def test_update_idea_not_found(monkeypatch, base_event):

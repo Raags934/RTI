@@ -59,7 +59,7 @@ def test_get_idea_by_id_missing_id(monkeypatch, base_event):
     body = json.loads(response["body"])
     assert body["status"] == 400
     # Message comes from bad_request_error in that lambda
-    assert "idea_id is required" in body["message"]
+    assert "Idea_id is required" in body["message"]
 
 
 def test_get_idea_by_id_not_found(monkeypatch, base_event):

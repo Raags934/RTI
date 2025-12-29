@@ -48,7 +48,7 @@ def test_add_idea_success(monkeypatch, base_event):
     body = json.loads(response["body"])
     assert body["status"] == 201
     assert body["idea_id"] == 42
-    assert body["message"] == "idea created successfully"
+    assert body["message"] == "Idea created successfully"
 
 
 def test_add_idea_missing_body(monkeypatch, base_event):
