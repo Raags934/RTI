@@ -92,6 +92,16 @@ def create_therapeutic_area(event):
     rows = execute_query(query, vals)
     ta = rows[0] if rows else None
     
+    # Log audit entry with all inserted fields
+    if ta:
+        from src.helpers.audit_helper import log_audit
+        log_audit(
+            entity_type="therapeutic_areas",
+            entity_id=ta["ta_id"],
+            changed_fields=data,
+            changed_by=2
+        )
+    
     return ok_response(
         data=ta,
         message=MSG_THERAPEUTIC_AREA_CREATED,
@@ -162,6 +172,15 @@ def update_therapeutic_area(ta_id, event):
     
     if not rows:
         raise not_found_error(ERR_THERAPEUTIC_AREA_NOT_FOUND)
+    
+    # Log audit entry with only updated fields
+    from src.helpers.audit_helper import log_audit
+    log_audit(
+        entity_type="therapeutic_areas",
+        entity_id=ta_id,
+        changed_fields=data,
+        changed_by=2
+    )
     
     return ok_response(
         data=rows[0],

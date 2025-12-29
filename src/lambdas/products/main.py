@@ -92,6 +92,16 @@ def create_product(event):
     rows = execute_query(query, vals)
     product = rows[0] if rows else None
     
+    # Log audit entry with all inserted fields
+    if product:
+        from src.helpers.audit_helper import log_audit
+        log_audit(
+            entity_type="products",
+            entity_id=product["product_id"],
+            changed_fields=data,
+            changed_by=2
+        )
+    
     return ok_response(
         data=product,
         message=MSG_PRODUCT_CREATED,
@@ -163,6 +173,15 @@ def update_product(product_id, event):
     
     if not rows:
         raise not_found_error(ERR_PRODUCT_NOT_FOUND)
+    
+    # Log audit entry with only updated fields
+    from src.helpers.audit_helper import log_audit
+    log_audit(
+        entity_type="products",
+        entity_id=product_id,
+        changed_fields=data,
+        changed_by=2
+    )
     
     return ok_response(
         data=rows[0],

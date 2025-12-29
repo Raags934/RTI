@@ -95,6 +95,16 @@ def create_function(event):
     rows = execute_query(query, vals)
     function = rows[0] if rows else None
     
+    # Log audit entry with all inserted fields
+    if function:
+        from src.helpers.audit_helper import log_audit
+        log_audit(
+            entity_type="functions",
+            entity_id=function["function_id"],
+            changed_fields=data,
+            changed_by=2
+        )
+    
     return ok_response(
         data=function,
         message=MSG_FUNCTION_CREATED,
@@ -157,6 +167,15 @@ def update_function(function_id, event):
     
     if not rows:
         raise not_found_error(ERR_FUNCTION_NOT_FOUND)
+    
+    # Log audit entry with only updated fields
+    from src.helpers.audit_helper import log_audit
+    log_audit(
+        entity_type="functions",
+        entity_id=function_id,
+        changed_fields=data,
+        changed_by=2
+    )
     
     return ok_response(
         data=rows[0],

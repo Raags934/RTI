@@ -44,6 +44,17 @@ def lambda_handler(event, context):
 
         rows = execute_query(query, vals)
         inserted = rows[0] if rows else None
+        
+        # Log audit entry with all inserted fields
+        if inserted:
+            from src.helpers.audit_helper import log_audit
+            log_audit(
+                entity_type="ideas",
+                entity_id=inserted["idea_id"],
+                changed_fields=data,
+                changed_by=data.get("created_by", 2)
+            )
+        
         return ok_response(
             idea_id=rows[0]["idea_id"],
             message=MSG_IDEA_CREATED,
@@ -62,6 +73,8 @@ if __name__ == "__main__":
         "research_pathway": " Test Insights abc development",
         "rti_year": 2029,
         "product_type": "ATP test",
+        "stage_id": 1,
+        "status_id": 1,
         "product_id": 1,
         "brand_id": 1,
         "ta_id": 1,

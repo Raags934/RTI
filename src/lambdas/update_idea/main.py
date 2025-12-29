@@ -49,6 +49,15 @@ def lambda_handler(event, context):
         rows = execute_query(query, params) or []
         if not rows:
             raise not_found_error(ERR_IDEA_NOT_FOUND)
+        
+        # Log audit entry with only updated fields
+        from src.helpers.audit_helper import log_audit
+        log_audit(
+            entity_type="ideas",
+            entity_id=idea_id,
+            changed_fields=body,
+            changed_by=body.get("updated_by", 2)
+        )
 
         return ok_response(
             idea_id=rows[0]["idea_id"],

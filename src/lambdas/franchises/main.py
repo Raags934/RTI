@@ -92,6 +92,16 @@ def create_franchise(event):
     rows = execute_query(query, vals)
     franchise = rows[0] if rows else None
     
+    # Log audit entry with all inserted fields
+    if franchise:
+        from src.helpers.audit_helper import log_audit
+        log_audit(
+            entity_type="franchises",
+            entity_id=franchise["franchise_id"],
+            changed_fields=data,
+            changed_by=2
+        )
+    
     return ok_response(
         data=franchise,
         message=MSG_FRANCHISE_CREATED,
@@ -153,6 +163,15 @@ def update_franchise(franchise_id, event):
     
     if not rows:
         raise not_found_error(ERR_FRANCHISE_NOT_FOUND)
+    
+    # Log audit entry with only updated fields
+    from src.helpers.audit_helper import log_audit
+    log_audit(
+        entity_type="franchises",
+        entity_id=franchise_id,
+        changed_fields=data,
+        changed_by=2
+    )
     
     return ok_response(
         data=rows[0],

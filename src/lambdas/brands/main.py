@@ -92,6 +92,16 @@ def create_brand(event):
     rows = execute_query(query, vals)
     brand = rows[0] if rows else None
     
+    # Log audit entry with all inserted fields
+    if brand:
+        from src.helpers.audit_helper import log_audit
+        log_audit(
+            entity_type="brands",
+            entity_id=brand["brand_id"],
+            changed_fields=data,
+            changed_by=2
+        )
+    
     return ok_response(
         data=brand,
         message=MSG_BRAND_CREATED,
@@ -162,6 +172,15 @@ def update_brand(brand_id, event):
     
     if not rows:
         raise not_found_error(ERR_BRAND_NOT_FOUND)
+    
+    # Log audit entry with only updated fields
+    from src.helpers.audit_helper import log_audit
+    log_audit(
+        entity_type="brands",
+        entity_id=brand_id,
+        changed_fields=data,
+        changed_by=2
+    )
     
     return ok_response(
         data=rows[0],

@@ -109,6 +109,16 @@ def create_research_pathway(event):
     rows = execute_query(query, vals)
     pathway = rows[0] if rows else None
     
+    # Log audit entry with all inserted fields
+    if pathway:
+        from src.helpers.audit_helper import log_audit
+        log_audit(
+            entity_type="research_pathways",
+            entity_id=pathway["pathway_id"],
+            changed_fields=data,
+            changed_by=2
+        )
+    
     return ok_response(
         data=pathway,
         message=MSG_RESEARCH_PATHWAY_CREATED,
@@ -201,6 +211,15 @@ def update_research_pathway(pathway_id, event):
     
     if not rows:
         raise not_found_error(ERR_RESEARCH_PATHWAY_NOT_FOUND)
+    
+    # Log audit entry with only updated fields
+    from src.helpers.audit_helper import log_audit
+    log_audit(
+        entity_type="research_pathways",
+        entity_id=pathway_id,
+        changed_fields=data,
+        changed_by=2
+    )
     
     return ok_response(
         data=rows[0],

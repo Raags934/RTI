@@ -110,6 +110,16 @@ def create_dropdown_value(event):
     rows = execute_query(query, vals)
     dropdown_value = rows[0] if rows else None
     
+    # Log audit entry with all inserted fields
+    if dropdown_value:
+        from src.helpers.audit_helper import log_audit
+        log_audit(
+            entity_type="dropdown_values",
+            entity_id=dropdown_value["value_id"],
+            changed_fields=data,
+            changed_by=2
+        )
+    
     return ok_response(
         data=dropdown_value,
         message=MSG_DROPDOWN_VALUE_CREATED,
@@ -202,6 +212,15 @@ def update_dropdown_value(value_id, event):
     
     if not rows:
         raise not_found_error(ERR_DROPDOWN_VALUE_NOT_FOUND)
+    
+    # Log audit entry with only updated fields
+    from src.helpers.audit_helper import log_audit
+    log_audit(
+        entity_type="dropdown_values",
+        entity_id=value_id,
+        changed_fields=data,
+        changed_by=2
+    )
     
     return ok_response(
         data=rows[0],
