@@ -151,8 +151,7 @@ def test_delete_franchise_success(monkeypatch):
     
     event = {
         "httpMethod": "DELETE",
-        "pathParameters": {"id": "1"},
-        "body": json.dumps({"flag_soft_lock": True})
+        "pathParameters": {"id": "1"}
     }
     
     response = lambda_handler(event, DummyContext())
@@ -171,8 +170,7 @@ def test_delete_franchise_not_found(monkeypatch):
     
     event = {
         "httpMethod": "DELETE",
-        "pathParameters": {"id": "999"},
-        "body": json.dumps({"flag_soft_lock": True})
+        "pathParameters": {"id": "999"}
     }
     
     response = lambda_handler(event, DummyContext())

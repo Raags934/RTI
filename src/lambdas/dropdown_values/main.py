@@ -8,7 +8,6 @@ from src.utils.constants import (
     ERR_DROPDOWN_VALUE_NOT_FOUND,
     ERR_DROPDOWN_VALUE_TYPE_ID_REQUIRED,
     ERR_INVALID_JSON,
-    ERR_IS_ACTIVE_INVALID,
     ERR_NO_UPDATE_FIELDS,
     HTTP_200_OK,
     HTTP_201_CREATED,
@@ -214,33 +213,17 @@ def update_dropdown_value(value_id, event):
 
 def delete_dropdown_value(value_id, event):
     """DELETE /admin/dropdown-values/{id} - Soft delete dropdown value"""
-    body_str = event.get("body")
-    print("check the ---->>", body_str)
-    logger.info("Delete request body: %s", body_str)
-    if not body_str:
-        raise bad_request_error(ERR_BODY_REQUIRED)
-    
-    try:
-        data = json.loads(body_str)
-    except json.JSONDecodeError:
-        raise bad_request_error(ERR_INVALID_JSON)
-    
-    flag_value = data.get("is_active")
-    
-    if flag_value not in [True, False]:
-        raise bad_request_error(ERR_IS_ACTIVE_INVALID)
-    
     query = """
         UPDATE dropdown_values
-        SET is_active = %s
+        SET is_active = True
         WHERE value_id = %s
         RETURNING value_id;
     """
     
-    rows = execute_query(query, [flag_value, value_id])
+    rows = execute_query(query, [value_id])
     
     if not rows:
-        raise not_found_error("Dropdown value not found")
+        raise not_found_error(ERR_DROPDOWN_VALUE_NOT_FOUND)
     
     return ok_response(
         message=MSG_DROPDOWN_VALUE_DELETED,

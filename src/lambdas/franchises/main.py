@@ -3,7 +3,6 @@ import logging
 
 from src.utils.constants import (
     ERR_BODY_REQUIRED,
-    ERR_FLAG_SOFT_LOCK_INVALID,
     ERR_FRANCHISE_CODE_REQUIRED,
     ERR_FRANCHISE_ID_REQUIRED,
     ERR_FRANCHISE_NAME_REQUIRED,
@@ -165,28 +164,14 @@ def update_franchise(franchise_id, event):
 
 def delete_franchise(franchise_id, event):
     """DELETE /admin/franchises/{id} - Soft delete franchise"""
-    body_str = event.get("body")
-    if not body_str:
-        raise bad_request_error(ERR_BODY_REQUIRED)
-    
-    try:
-        data = json.loads(body_str)
-    except json.JSONDecodeError:
-        raise bad_request_error(ERR_INVALID_JSON)
-    
-    flag_value = data.get("flag_soft_lock")
-    
-    if flag_value not in [True, False]:
-        raise bad_request_error(ERR_FLAG_SOFT_LOCK_INVALID)
-    
     query = """
         UPDATE franchises
-        SET flag_soft_lock = %s
+        SET flag_soft_lock = True
         WHERE franchise_id = %s
         RETURNING franchise_id;
     """
     
-    rows = execute_query(query, [flag_value, franchise_id])
+    rows = execute_query(query, [franchise_id])
     
     if not rows:
         raise not_found_error(ERR_FRANCHISE_NOT_FOUND)

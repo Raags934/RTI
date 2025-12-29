@@ -3,7 +3,6 @@ import logging
 
 from src.utils.constants import (
     ERR_BODY_REQUIRED,
-    ERR_FLAG_SOFT_LOCK_INVALID,
     ERR_INVALID_JSON,
     ERR_NO_UPDATE_FIELDS,
     ERR_PRODUCT_BRAND_ID_REQUIRED,
@@ -175,31 +174,17 @@ def update_product(product_id, event):
 
 def delete_product(product_id, event):
     """DELETE /admin/products/{id} - Soft delete product"""
-    body_str = event.get("body")
-    if not body_str:
-        raise bad_request_error(ERR_BODY_REQUIRED)
-    
-    try:
-        data = json.loads(body_str)
-    except json.JSONDecodeError:
-        raise bad_request_error(ERR_INVALID_JSON)
-    
-    flag_value = data.get("flag_soft_lock")
-    
-    if flag_value not in [True, False]:
-        raise bad_request_error(ERR_FLAG_SOFT_LOCK_INVALID)
-    
     query = """
         UPDATE products
-        SET flag_soft_lock = %s
+        SET flag_soft_lock = True
         WHERE product_id = %s
         RETURNING product_id;
     """
     
-    rows = execute_query(query, [flag_value, product_id])
+    rows = execute_query(query, [product_id])
     
     if not rows:
-        raise not_found_error("Product not found")
+        raise not_found_error(ERR_PRODUCT_NOT_FOUND)
     
     return ok_response(
         message=MSG_PRODUCT_DELETED,

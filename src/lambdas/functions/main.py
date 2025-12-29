@@ -3,7 +3,6 @@ import logging
 
 from src.utils.constants import (
     ERR_BODY_REQUIRED,
-    ERR_FLAG_SOFT_LOCK_INVALID,
     ERR_FUNCTION_DESCRIPTION_REQUIRED,
     ERR_FUNCTION_ID_REQUIRED,
     ERR_FUNCTION_NAME_REQUIRED,
@@ -36,7 +35,6 @@ def lambda_handler(event, context):
     Routes based on HTTP method and presence of ID in path.
     """
     try:
-        print("check the event --->>>>",event)  
         logger.info("Incoming event: %s", json.dumps(event))
         
         method = event.get("httpMethod")
@@ -170,31 +168,17 @@ def update_function(function_id, event):
 
 def delete_function(function_id, event):
     """DELETE /admin/functions/{id} - Soft delete function"""
-    body_str = event.get("body")
-    if not body_str:
-        raise bad_request_error(ERR_BODY_REQUIRED)
-    
-    try:
-        data = json.loads(body_str)
-    except json.JSONDecodeError:
-        raise bad_request_error(ERR_INVALID_JSON)
-    
-    flag_value = data.get("flag_soft_lock")
-    
-    if flag_value not in [True, False]:
-        raise bad_request_error(ERR_FLAG_SOFT_LOCK_INVALID)
-    
     query = """
         UPDATE functions
-        SET flag_soft_lock = %s
+        SET flag_soft_lock = True
         WHERE function_id = %s
         RETURNING function_id;
     """
     
-    rows = execute_query(query, [flag_value, function_id])
+    rows = execute_query(query, [function_id])
     
     if not rows:
-        raise not_found_error("Function not found")
+        raise not_found_error(ERR_FUNCTION_NOT_FOUND)
     
     return ok_response(
         message=MSG_FUNCTION_DELETED,

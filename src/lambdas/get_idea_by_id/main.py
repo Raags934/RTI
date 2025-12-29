@@ -107,7 +107,7 @@ LEFT JOIN users             uu  ON uu.user_id      = i.updated_by
 LEFT JOIN workflow_stages   ws  ON ws.stage_id     = i.stage_id
 LEFT JOIN workflow_statuses wst ON wst.status_id   = i.status_id
 WHERE i.idea_id = %s
-AND i.flag_unlock = TRUE
+AND i.flag_unlock = False
 LIMIT 1;"""
         rows = execute_query(query, [idea_id]) or []
 

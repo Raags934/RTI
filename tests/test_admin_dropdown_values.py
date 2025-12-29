@@ -134,7 +134,7 @@ def test_delete_dropdown_value_success(monkeypatch):
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.dropdown_values.main", fake_execute)
     
-    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}, "body": json.dumps({"is_active": False})}
+    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}}
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 200

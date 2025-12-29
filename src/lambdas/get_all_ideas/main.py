@@ -123,7 +123,7 @@ LEFT JOIN workflow_statuses wst ON wst.status_id  = i.status_id
 
 WHERE
   u.email = %s
-  AND i.flag_unlock = TRUE
+  AND i.flag_unlock = False
 
 ORDER BY i.idea_id DESC;
 

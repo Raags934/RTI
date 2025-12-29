@@ -140,7 +140,7 @@ def test_delete_research_pathway_success(monkeypatch):
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.research_pathways.main", fake_execute)
     
-    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}, "body": json.dumps({"flag_soft_lock": True})}
+    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}}
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 200

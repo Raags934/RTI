@@ -110,7 +110,7 @@ def test_delete_product_success(monkeypatch):
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.products.main", fake_execute)
     
-    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}, "body": json.dumps({"flag_soft_lock": True})}
+    event = {"httpMethod": "DELETE", "pathParameters": {"id": "1"}}
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 200

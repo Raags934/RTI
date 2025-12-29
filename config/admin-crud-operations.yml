@@ -95,16 +95,10 @@ paths:
       operationId: deleteFranchise
       tags: [Franchises]
       description: |
-        Soft delete/restore franchise. 
-        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
+        Soft delete franchise by automatically setting flag_soft_lock to true.
+        No request body required - only the franchise ID in the path.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
-        - name: flag_soft_lock
-          in: query
-          required: false
-          description: "Set to true to soft delete, false to restore (send in request body instead)"
-          schema:
-            type: boolean
       responses:
         '200':
           description: Franchise deleted successfully
@@ -222,16 +216,10 @@ paths:
       operationId: deleteProduct
       tags: [Products]
       description: |
-        Soft delete/restore product. 
-        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
+        Soft delete product by automatically setting flag_soft_lock to true.
+        No request body required - only the product ID in the path.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
-        - name: flag_soft_lock
-          in: query
-          required: false
-          description: "Set to true to soft delete, false to restore (send in request body instead)"
-          schema:
-            type: boolean
       responses:
         '200':
           description: Product deleted successfully
@@ -349,16 +337,10 @@ paths:
       operationId: deleteBrand
       tags: [Brands]
       description: |
-        Soft delete/restore brand. 
-        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
+        Soft delete brand by automatically setting flag_soft_lock to true.
+        No request body required - only the brand ID in the path.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
-        - name: flag_soft_lock
-          in: query
-          required: false
-          description: "Set to true to soft delete, false to restore (send in request body instead)"
-          schema:
-            type: boolean
       responses:
         '200':
           description: Brand deleted successfully
@@ -476,16 +458,10 @@ paths:
       operationId: deleteTherapeuticArea
       tags: [Therapeutic Areas]
       description: |
-        Soft delete/restore therapeutic area. 
-        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
+        Soft delete therapeutic area by automatically setting flag_soft_lock to true.
+        No request body required - only the therapeutic area ID in the path.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
-        - name: flag_soft_lock
-          in: query
-          required: false
-          description: "Set to true to soft delete, false to restore (send in request body instead)"
-          schema:
-            type: boolean
       responses:
         '200':
           description: Therapeutic area deleted successfully
@@ -603,16 +579,10 @@ paths:
       operationId: deleteFunction
       tags: [Functions]
       description: |
-        Soft delete/restore function. 
-        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
+        Soft delete function by automatically setting flag_soft_lock to true.
+        No request body required - only the function ID in the path.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
-        - name: flag_soft_lock
-          in: query
-          required: false
-          description: "Set to true to soft delete, false to restore (send in request body instead)"
-          schema:
-            type: boolean
       responses:
         '200':
           description: Function deleted successfully
@@ -730,16 +700,10 @@ paths:
       operationId: deleteResearchPathway
       tags: [Research Pathways]
       description: |
-        Soft delete/restore research pathway. 
-        Note: AWS API Gateway accepts request body for DELETE. Send {"flag_soft_lock": true/false} in body.
+        Soft delete research pathway by automatically setting flag_soft_lock to true.
+        No request body required - only the research pathway ID in the path.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
-        - name: flag_soft_lock
-          in: query
-          required: false
-          description: "Set to true to soft delete, false to restore (send in request body instead)"
-          schema:
-            type: boolean
       responses:
         '200':
           description: Research pathway deleted successfully
@@ -858,16 +822,10 @@ paths:
       operationId: deleteDropdownValue
       tags: [Dropdown Values]
       description: |
-        Soft delete/restore dropdown value. 
-        Note: AWS API Gateway accepts request body for DELETE. Send {"is_active": true/false} in body.
+        Soft delete dropdown value by automatically setting is_active to false.
+        No request body required - only the dropdown value ID in the path.
       parameters:
         - $ref: '#/components/parameters/IdPathParam'
-        - name: is_active
-          in: query
-          required: false
-          description: "Set to false to soft delete, true to restore (send in request body instead)"
-          schema:
-            type: boolean
       responses:
         '200':
           description: Dropdown value deleted successfully

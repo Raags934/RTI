@@ -7,7 +7,6 @@ from src.utils.constants import (
     ERR_BRAND_NAME_REQUIRED,
     ERR_BRAND_NOT_FOUND,
     ERR_BRAND_TA_ID_REQUIRED,
-    ERR_FLAG_SOFT_LOCK_INVALID,
     ERR_INVALID_JSON,
     ERR_NO_UPDATE_FIELDS,
     HTTP_200_OK,
@@ -174,31 +173,17 @@ def update_brand(brand_id, event):
 
 def delete_brand(brand_id, event):
     """DELETE /admin/brands/{id} - Soft delete brand"""
-    body_str = event.get("body")
-    if not body_str:
-        raise bad_request_error(ERR_BODY_REQUIRED)
-    
-    try:
-        data = json.loads(body_str)
-    except json.JSONDecodeError:
-        raise bad_request_error(ERR_INVALID_JSON)
-    
-    flag_value = data.get("flag_soft_lock")
-    
-    if flag_value not in [True, False]:
-        raise bad_request_error(ERR_FLAG_SOFT_LOCK_INVALID)
-    
     query = """
         UPDATE brands
-        SET flag_soft_lock = %s
+        SET flag_soft_lock = True
         WHERE brand_id = %s
         RETURNING brand_id;
     """
     
-    rows = execute_query(query, [flag_value, brand_id])
+    rows = execute_query(query, [brand_id])
     
     if not rows:
-        raise not_found_error("Brand not found")
+        raise not_found_error(ERR_BRAND_NOT_FOUND)
     
     return ok_response(
         message=MSG_BRAND_DELETED,
