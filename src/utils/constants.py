@@ -113,3 +113,38 @@ ERR_IS_ACTIVE_INVALID = "is_active must be True or False"
 ERR_EMAIL_REQUIRED = "email is required"
 ERR_FUNCTION_TYPE_REQUIRED = "function_type is required"
 ERR_FUNCTION_DESCRIPTION_REQUIRED = "description is required"
+
+# Comment messages
+MSG_COMMENT_CREATED = "Comment created successfully"
+MSG_COMMENT_UPDATED = "Comment updated successfully"
+MSG_COMMENT_DELETED = "Comment deleted successfully"
+
+# Comment errors
+ERR_COMMENT_ID_REQUIRED = "Comment ID is required"
+ERR_COMMENT_TEXT_REQUIRED = "comment_text is required"
+ERR_ENTITY_TYPE_REQUIRED = "entity_type is required"
+ERR_ENTITY_ID_REQUIRED = "entity_id is required"
+ERR_COMMENTED_BY_REQUIRED = "commented_by is required"
+ERR_COMMENT_NOT_FOUND = "Comment not found"
+ERR_INVALID_ENTITY_TYPE = "entity_type must be 'ideas' or 'study_details'"
+
+# Study Details messages
+MSG_STUDY_CREATED = "Study detail created successfully"
+MSG_STUDY_UPDATED = "Study detail updated successfully"
+MSG_STUDY_DELETED = "Study detail deleted successfully"
+
+# Study Details errors
+ERR_STUDY_ID_REQUIRED = "Study ID is required"
+ERR_STUDY_NOT_FOUND = "Study detail not found"
+ERR_INVALID_STUDY_TYPE = "study_type must be 'Pilot' or 'Study'"
+ERR_INVALID_STATUS = "status must be one of 'Open', 'On Hold', 'Completed', or 'Draft'"
+
+# Email messages
+MSG_EMAIL_SENT = "Email sent successfully"
+
+# Email errors
+ERR_EMAIL_INVALID = "Invalid email address format"
+ERR_EMAIL_SUBJECT_REQUIRED = "Email subject is required"
+ERR_EMAIL_BODY_REQUIRED = "Email body is required"
+ERR_EMAIL_SEND_FAILED = "Failed to send email"
+ERR_EMAIL_TO_REQUIRED = "Recipient email address is required"

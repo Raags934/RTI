@@ -241,6 +241,370 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
+  /comments:
+    post:
+      summary: Create a new comment
+      operationId: createComment
+      tags: [Comments (CRUD Operations)]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+      responses:
+        '201':
+          description: Comment created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateCommentResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${createComment}"
+        responses:
+          default:
+            statusCode: "201"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /comments/{entity_id}:
+    get:
+      summary: Get all comments by entity_id
+      operationId: getCommentsByEntity
+      tags: [Comments (CRUD Operations)]
+      parameters:
+        - in: path
+          name: entity_id
+          required: true
+          schema:
+            type: integer
+          description: Entity ID (idea_id or study_id)
+      responses:
+        '200':
+          description: List of comments for the entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentsResponse'
+        '400':
+          description: Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${getComments}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /comments/{id}:
+    put:
+      summary: Update a comment
+      operationId: updateComment
+      tags: [Comments (CRUD Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: Comment ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCommentRequest'
+      responses:
+        '200':
+          description: Comment updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateCommentResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Comment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${updateComment}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+    delete:
+      summary: Soft delete a comment
+      operationId: deleteComment
+      tags: [Comments (CRUD Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: Comment ID
+      responses:
+        '200':
+          description: Comment deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteCommentResponse'
+        '404':
+          description: Comment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${deleteComment}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /study-details:
+    post:
+      summary: Create a new study detail
+      operationId: createStudyDetail
+      tags: [Study Details (CRUD Operations)]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStudyDetailRequest'
+      responses:
+        '201':
+          description: Study detail created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateStudyDetailResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${createStudyDetail}"
+        responses:
+          default:
+            statusCode: "201"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /study-details/{idea_id}:
+    get:
+      summary: Get all study details by idea_id
+      operationId: getStudyDetailsByIdea
+      tags: [Study Details (CRUD Operations)]
+      parameters:
+        - in: path
+          name: idea_id
+          required: true
+          schema:
+            type: integer
+          description: Idea ID to fetch study details for
+      responses:
+        '200':
+          description: List of study details for the idea
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyDetailsResponse'
+        '400':
+          description: Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${getStudyDetails}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /study-details/{id}:
+    put:
+      summary: Update a study detail
+      operationId: updateStudyDetail
+      tags: [Study Details (CRUD Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: Study Detail ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStudyDetailRequest'
+      responses:
+        '200':
+          description: Study detail updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateStudyDetailResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Study detail not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${updateStudyDetail}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+    delete:
+      summary: Soft delete a study detail
+      operationId: deleteStudyDetail
+      tags: [Study Details (CRUD Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: Study Detail ID
+      responses:
+        '200':
+          description: Study detail deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteStudyDetailResponse'
+        '404':
+          description: Study detail not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${deleteStudyDetail}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
   /export-idea:
     post:
       summary: Export ideas to Excel file based on therapeutic area names
@@ -612,6 +976,436 @@ components:
             type: integer
           description: Array of therapeutic area IDs (ta_id) to filter ideas
           example: [1, 2, 3]
+
+    # Comment Schemas
+    CreateCommentRequest:
+      type: object
+      required:
+        - entity_type
+        - entity_id
+        - comment_text
+        - commented_by
+      properties:
+        entity_type:
+          type: string
+          enum: [ideas, study_details]
+          description: Type of entity (ideas or study_details)
+        entity_id:
+          type: integer
+          description: ID of the entity (idea_id or study_id)
+        comment_text:
+          type: string
+          description: The comment content
+        commented_by:
+          type: integer
+          description: User ID who created the comment
+        parent_comment_id:
+          type: integer
+          nullable: true
+          description: Optional parent comment ID for threaded comments
+
+    CreateCommentResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 201
+        message:
+          type: string
+          example: "Comment created successfully"
+        data:
+          $ref: '#/components/schemas/CommentModelSimple'
+
+    CommentModelSimple:
+      type: object
+      description: Comment model for POST/PUT responses (commented_by as integer)
+      properties:
+        comment_id:
+          type: integer
+        entity_type:
+          type: string
+          enum: [ideas, study_details]
+        entity_id:
+          type: integer
+        comment_text:
+          type: string
+        comment_date:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        is_active:
+          type: boolean
+        flag_soft_lock:
+          type: boolean
+        parent_comment_id:
+          type: integer
+          nullable: true
+        commented_by:
+          type: integer
+          description: User ID who created the comment
+
+    CommentModelWithUser:
+      type: object
+      description: Comment model for GET responses (commented_by as nested user object)
+      properties:
+        comment_id:
+          type: integer
+        entity_type:
+          type: string
+          enum: [ideas, study_details]
+        entity_id:
+          type: integer
+        comment_text:
+          type: string
+        comment_date:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        is_active:
+          type: boolean
+        flag_soft_lock:
+          type: boolean
+        parent_comment_id:
+          type: integer
+          nullable: true
+        commented_by:
+          $ref: '#/components/schemas/UserSummaryModel'
+
+    CommentsResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommentModelWithUser'
+
+    UpdateCommentRequest:
+      type: object
+      description: All fields are optional for partial updates
+      properties:
+        comment_text:
+          type: string
+        is_active:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+
+    UpdateCommentResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Comment updated successfully"
+        data:
+          $ref: '#/components/schemas/CommentModelSimple'
+
+    DeleteCommentResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Comment deleted successfully"
+
+    # Study Details Schemas
+    CreateStudyDetailRequest:
+      type: object
+      required:
+        - idea_id
+      properties:
+        idea_id:
+          type: integer
+          description: ID of the idea this study detail belongs to
+        study_type:
+          type: string
+          enum: [Pilot, Study]
+          description: Type of study
+        research_question:
+          type: string
+        potential_claims:
+          type: string
+        primary_endpoints:
+          type: string
+        secondary_endpoints:
+          type: string
+        estimated_start_date:
+          type: string
+          format: date
+        estimated_csr_date:
+          type: string
+          format: date
+        estimated_sample_size:
+          type: integer
+        total_estimated_budget:
+          type: number
+          format: decimal
+        budget_currency:
+          type: string
+          maxLength: 10
+        estimated_spend_plus_1:
+          type: number
+          format: decimal
+        estimated_spend_plus_2:
+          type: number
+          format: decimal
+        estimated_spend_plus_3:
+          type: number
+          format: decimal
+        pos:
+          type: number
+          format: decimal
+          minimum: 0
+          maximum: 100
+        status:
+          type: string
+          enum: [Open, On Hold, Completed, Draft]
+          default: Draft
+          description: Status of the study detail
+        regions_accepting_submissions:
+          type: string
+        created_by:
+          type: integer
+          description: User ID who created the study detail
+
+    StudyDetailModelSimple:
+      type: object
+      description: Study detail model for POST/PUT responses (created_by and updated_by as integers)
+      properties:
+        study_id:
+          type: integer
+        idea_id:
+          type: integer
+        study_type:
+          type: string
+          enum: [Pilot, Study]
+        research_question:
+          type: string
+        potential_claims:
+          type: string
+        primary_endpoints:
+          type: string
+        secondary_endpoints:
+          type: string
+        estimated_start_date:
+          type: string
+          format: date
+        estimated_csr_date:
+          type: string
+          format: date
+        estimated_sample_size:
+          type: integer
+        total_estimated_budget:
+          type: number
+          format: decimal
+        budget_currency:
+          type: string
+        estimated_spend_plus_1:
+          type: number
+          format: decimal
+        estimated_spend_plus_2:
+          type: number
+          format: decimal
+        estimated_spend_plus_3:
+          type: number
+          format: decimal
+        pos:
+          type: number
+          format: decimal
+        status:
+          type: string
+          enum: [Open, On Hold, Completed, Draft]
+        regions_accepting_submissions:
+          type: string
+        flag_soft_lock:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_by:
+          type: integer
+          description: User ID who created the study detail
+        updated_by:
+          type: integer
+          nullable: true
+          description: User ID who last updated the study detail
+
+    StudyDetailModel:
+      type: object
+      description: Study detail model for GET responses (created_by and updated_by as nested user objects)
+      properties:
+        study_id:
+          type: integer
+        idea_id:
+          type: integer
+        study_type:
+          type: string
+          enum: [Pilot, Study]
+        research_question:
+          type: string
+        potential_claims:
+          type: string
+        primary_endpoints:
+          type: string
+        secondary_endpoints:
+          type: string
+        estimated_start_date:
+          type: string
+          format: date
+        estimated_csr_date:
+          type: string
+          format: date
+        estimated_sample_size:
+          type: integer
+        total_estimated_budget:
+          type: number
+          format: decimal
+        budget_currency:
+          type: string
+        estimated_spend_plus_1:
+          type: number
+          format: decimal
+        estimated_spend_plus_2:
+          type: number
+          format: decimal
+        estimated_spend_plus_3:
+          type: number
+          format: decimal
+        pos:
+          type: number
+          format: decimal
+        status:
+          type: string
+          enum: [Open, On Hold, Completed, Draft]
+        regions_accepting_submissions:
+          type: string
+        flag_soft_lock:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_by:
+          $ref: '#/components/schemas/UserSummaryModel'
+        updated_by:
+          $ref: '#/components/schemas/UserSummaryModel'
+
+    CreateStudyDetailResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 201
+        message:
+          type: string
+          example: "Study detail created successfully"
+        data:
+          $ref: '#/components/schemas/StudyDetailModelSimple'
+
+    StudyDetailsResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudyDetailModel'
+
+    UpdateStudyDetailRequest:
+      type: object
+      description: All fields are optional for partial updates
+      properties:
+        study_type:
+          type: string
+          enum: [Pilot, Study]
+        research_question:
+          type: string
+        potential_claims:
+          type: string
+        primary_endpoints:
+          type: string
+        secondary_endpoints:
+          type: string
+        estimated_start_date:
+          type: string
+          format: date
+        estimated_csr_date:
+          type: string
+          format: date
+        estimated_sample_size:
+          type: integer
+        total_estimated_budget:
+          type: number
+          format: decimal
+        budget_currency:
+          type: string
+        estimated_spend_plus_1:
+          type: number
+          format: decimal
+        estimated_spend_plus_2:
+          type: number
+          format: decimal
+        estimated_spend_plus_3:
+          type: number
+          format: decimal
+        pos:
+          type: number
+          format: decimal
+          minimum: 0
+          maximum: 100
+        status:
+          type: string
+          enum: [Open, On Hold, Completed, Draft]
+        regions_accepting_submissions:
+          type: string
+        updated_by:
+          type: integer
+
+    UpdateStudyDetailResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Study detail updated successfully"
+        data:
+          $ref: '#/components/schemas/StudyDetailModelSimple'
+
+    DeleteStudyDetailResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Study detail deleted successfully"
+
   securitySchemes:
     lambda_auth:
       type: "apiKey"
