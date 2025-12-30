@@ -244,6 +244,24 @@ def delete_dropdown_value(value_id, event):
     if not rows:
         raise not_found_error(ERR_DROPDOWN_VALUE_NOT_FOUND)
     
+    # Parse body to capture who performed the delete
+    body = {}
+    body_str = event.get("body")
+    if body_str:
+        try:
+            body = json.loads(body_str)
+        except json.JSONDecodeError:
+            pass  # Ignore invalid JSON; fall back to default user
+
+    # Log audit entry with only the changed field
+    from src.helpers.audit_helper import log_audit
+    log_audit(
+        entity_type="dropdown_values",
+        entity_id=value_id,
+        changed_fields={"is_active": True},
+        changed_by=body.get("deleted_by") or body.get("updated_by", 2)
+    )
+
     return ok_response(
         message=MSG_DROPDOWN_VALUE_DELETED,
         status_code=HTTP_200_OK,

@@ -204,6 +204,24 @@ def delete_brand(brand_id, event):
     if not rows:
         raise not_found_error(ERR_BRAND_NOT_FOUND)
     
+    # Parse body to capture who performed the delete
+    body = {}
+    body_str = event.get("body")
+    if body_str:
+        try:
+            body = json.loads(body_str)
+        except json.JSONDecodeError:
+            pass  # Ignore invalid JSON; fall back to default user
+
+    # Log audit entry with only the changed field
+    from src.helpers.audit_helper import log_audit
+    log_audit(
+        entity_type="brands",
+        entity_id=brand_id,
+        changed_fields={"flag_soft_lock": True},
+        changed_by=body.get("deleted_by") or body.get("updated_by", 2)
+    )
+
     return ok_response(
         message=MSG_BRAND_DELETED,
         status_code=HTTP_200_OK,

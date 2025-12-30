@@ -46,6 +46,24 @@ def lambda_handler(event, context):
 
         if not rows:
             raise not_found_error(ERR_IDEA_NOT_FOUND)
+        
+        # Parse body to get deleted_by if provided
+        body = {}
+        body_str = event.get("body")
+        if body_str:
+            try:
+                body = json.loads(body_str)
+            except json.JSONDecodeError:
+                pass  # Ignore invalid JSON, use defaults
+        
+        # Log audit entry with only changed field (flag_soft_lock)
+        from src.helpers.audit_helper import log_audit
+        log_audit(
+            entity_type="ideas",
+            entity_id=idea_id,
+            changed_fields={"flag_soft_lock": True},
+            changed_by=body.get("deleted_by") or body.get("updated_by", 2)
+        )
 
         return ok_response(message=MSG_IDEA_DELETED, status_code=HTTP_200_OK, method=METHOD_DELETE)
 
@@ -63,6 +81,7 @@ if __name__ == "__main__":
         "headers": {"Content-Type": "application/json"},
         "queryStringParameters": None,
         "requestContext": {"requestId": "local-abc-123", "stage": "dev"},
+        "body": json.dumps({"deleted_by": 1}),
         "isBase64Encoded": False,
     }
 
