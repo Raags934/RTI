@@ -371,7 +371,7 @@ paths:
   # ============================================
   # THERAPEUTIC AREAS ENDPOINTS
   # ============================================
-  /therapeutic-areas:
+  /therapeutic_areas:
     post:
       summary: Create a new therapeutic area
       operationId: createTherapeuticArea
@@ -420,7 +420,7 @@ paths:
         uri: "${therapeuticAreasLambda}"
         type: "aws_proxy"
 
-  /therapeutic-areas/{id}:
+  /therapeutic_areas/{id}:
     put:
       summary: Update therapeutic area
       operationId: updateTherapeuticArea
@@ -613,7 +613,7 @@ paths:
   # ============================================
   # RESEARCH PATHWAYS ENDPOINTS
   # ============================================
-  /research-pathways:
+  /research_pathways:
     post:
       summary: Create a new research pathway
       operationId: createResearchPathway
@@ -662,7 +662,7 @@ paths:
         uri: "${researchPathwaysLambda}"
         type: "aws_proxy"
 
-  /research-pathways/{id}:
+  /research_pathways/{id}:
     put:
       summary: Update research pathway
       operationId: updateResearchPathway
@@ -735,7 +735,7 @@ paths:
   # ============================================
   # DROPDOWN VALUES ENDPOINTS
   # ============================================
-  /dropdown-values:
+  /dropdown_values:
     post:
       summary: Create a new dropdown value
       operationId: createDropdownValue
@@ -784,7 +784,7 @@ paths:
         uri: "${dropdownValuesLambda}"
         type: "aws_proxy"
 
-  /dropdown-values/{id}:
+  /dropdown_values/{id}:
     put:
       summary: Update dropdown value
       operationId: updateDropdownValue

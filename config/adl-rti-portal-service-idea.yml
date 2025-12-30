@@ -423,7 +423,7 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /study-details:
+  /study_details:
     post:
       summary: Create a new study detail
       operationId: createStudyDetail
@@ -465,7 +465,7 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /study-details/{idea_id}:
+  /study_details/{idea_id}:
     get:
       summary: Get all study details by idea_id
       operationId: getStudyDetailsByIdea
@@ -508,7 +508,7 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /study-details/{id}:
+  /study_details/{id}:
     put:
       summary: Update a study detail
       operationId: updateStudyDetail
@@ -605,7 +605,7 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /export-idea:
+  /export_idea:
     post:
       summary: Export ideas to Excel file based on therapeutic area names
       operationId: exportIdeas
