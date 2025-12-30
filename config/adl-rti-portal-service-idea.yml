@@ -53,6 +53,7 @@ paths:
       parameters:
         - in: path
           name: email
+          required: true
           schema:
             type: string
             format: email
@@ -238,6 +239,44 @@ paths:
             statusCode: "200"
         passthroughBehavior: "never"
         contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /export-idea:
+    post:
+      summary: Export ideas to Excel file based on therapeutic area names
+      operationId: exportIdeas
+      tags: [Ideas (Export Operations)]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportIdeasRequest'
+      responses:
+        '200':
+          description: Excel file with ideas data
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${exportIdea}"
         type: "aws_proxy"
        
 components:
@@ -561,6 +600,18 @@ components:
           example: 500
         message:
           type: string
+
+    ExportIdeasRequest:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: array
+          items:
+            type: integer
+          description: Array of therapeutic area IDs (ta_id) to filter ideas
+          example: [1, 2, 3]
   securitySchemes:
     lambda_auth:
       type: "apiKey"
@@ -582,6 +633,13 @@ x-amazon-apigateway-cors:
   allowHeaders:
   - x-api-key
   - content-type
+  exposeHeaders:
+  - Content-Disposition
+  - Content-Type
+
+x-amazon-apigateway-binary-media-types:
+  - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  - application/octet-stream
 
 x-amazon-apigateway-gateway-responses:
   MISSING_AUTHENTICATION_TOKEN:

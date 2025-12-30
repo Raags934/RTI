@@ -98,6 +98,9 @@ MSG_DROPDOWN_VALUE_UPDATED = "Dropdown value updated successfully"
 MSG_DROPDOWN_VALUE_DELETED = "Dropdown value deleted successfully"
 
 ERR_DROPDOWN_VALUE_ID_REQUIRED = "Dropdown value ID is required"
+
+MSG_IDEA_EXPORTED = "Ideas exported successfully"
+ERR_THERAPEUTIC_AREA_IDS_REQUIRED = "id array is required"
 ERR_DROPDOWN_VALUE_TYPE_ID_REQUIRED = "type_id is required"
 ERR_DROPDOWN_VALUE_LABEL_REQUIRED = "value_label is required"
 ERR_DROPDOWN_VALUE_NOT_FOUND = "Dropdown value not found"
