@@ -99,6 +99,7 @@ def create_product(event):
             entity_type="products",
             entity_id=product["product_id"],
             changed_fields=data,
+            action=METHOD_POST,
             changed_by=2
         )
     
@@ -180,6 +181,7 @@ def update_product(product_id, event):
         entity_type="products",
         entity_id=product_id,
         changed_fields=data,
+        action=METHOD_PUT,
         changed_by=2
     )
     
@@ -220,6 +222,7 @@ def delete_product(product_id, event):
         entity_type="products",
         entity_id=product_id,
         changed_fields={"flag_soft_lock": True},
+        action=METHOD_DELETE,
         changed_by=body.get("deleted_by") or body.get("updated_by", 2)
     )
 

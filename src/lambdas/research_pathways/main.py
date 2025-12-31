@@ -116,6 +116,7 @@ def create_research_pathway(event):
             entity_type="research_pathways",
             entity_id=pathway["pathway_id"],
             changed_fields=data,
+            action=METHOD_POST,
             changed_by=2
         )
     
@@ -218,6 +219,7 @@ def update_research_pathway(pathway_id, event):
         entity_type="research_pathways",
         entity_id=pathway_id,
         changed_fields=data,
+        action=METHOD_PUT,
         changed_by=2
     )
     
@@ -258,6 +260,7 @@ def delete_research_pathway(pathway_id, event):
         entity_type="research_pathways",
         entity_id=pathway_id,
         changed_fields={"flag_soft_lock": True},
+        action=METHOD_DELETE,
         changed_by=body.get("deleted_by") or body.get("updated_by", 2)
     )
 

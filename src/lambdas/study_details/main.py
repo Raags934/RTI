@@ -114,6 +114,7 @@ def create_study_detail(event):
             entity_type="study_details",
             entity_id=study_detail["study_id"],
             changed_fields=data,
+            action=METHOD_POST,
             changed_by=data.get("created_by", 2)
         )
     
@@ -227,6 +228,7 @@ def update_study_detail(study_id, event):
         entity_type="study_details",
         entity_id=study_id,
         changed_fields=data,
+        action=METHOD_PUT,
         changed_by=data.get("updated_by", 2)
     )
     
@@ -267,6 +269,7 @@ def delete_study_detail(study_id, event):
         entity_type="study_details",
         entity_id=study_id,
         changed_fields={"flag_soft_lock": True},
+        action=METHOD_DELETE,
         changed_by=body.get("deleted_by") or body.get("updated_by", 2)
     )
 

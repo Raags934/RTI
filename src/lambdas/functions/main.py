@@ -102,6 +102,7 @@ def create_function(event):
             entity_type="functions",
             entity_id=function["function_id"],
             changed_fields=data,
+            action=METHOD_POST,
             changed_by=2
         )
     
@@ -174,6 +175,7 @@ def update_function(function_id, event):
         entity_type="functions",
         entity_id=function_id,
         changed_fields=data,
+        action=METHOD_PUT,
         changed_by=2
     )
     
@@ -214,6 +216,7 @@ def delete_function(function_id, event):
         entity_type="functions",
         entity_id=function_id,
         changed_fields={"flag_soft_lock": True},
+        action=METHOD_DELETE,
         changed_by=body.get("deleted_by") or body.get("updated_by", 2)
     )
 

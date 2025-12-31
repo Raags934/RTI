@@ -105,6 +105,7 @@ def create_function_membership(event):
             "user_id": user_id,
             "assigned_by": assigned_by
         },
+        action=METHOD_POST,
         changed_by=assigned_by
     )
     
@@ -166,6 +167,7 @@ def delete_function_membership(event):
             "user_id": user_id,
             "deassigned_by": deassigned_by
         },
+        action=METHOD_DELETE,
         changed_by=deassigned_by
     )
     

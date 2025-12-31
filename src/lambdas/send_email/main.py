@@ -163,6 +163,7 @@ def lambda_handler(event, context):
                             "recipient_email": to_email,
                             "status": notification_status
                         },
+                        action=METHOD_POST,
                         changed_by=payload.get("changed_by", 2)
                     )
                     logger.info(f"Audit log created for notification_id={notification_id}")

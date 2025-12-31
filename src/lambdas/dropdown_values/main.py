@@ -117,6 +117,7 @@ def create_dropdown_value(event):
             entity_type="dropdown_values",
             entity_id=dropdown_value["value_id"],
             changed_fields=data,
+            action=METHOD_POST,
             changed_by=2
         )
     
@@ -219,6 +220,7 @@ def update_dropdown_value(value_id, event):
         entity_type="dropdown_values",
         entity_id=value_id,
         changed_fields=data,
+        action=METHOD_PUT,
         changed_by=2
     )
     
@@ -259,6 +261,7 @@ def delete_dropdown_value(value_id, event):
         entity_type="dropdown_values",
         entity_id=value_id,
         changed_fields={"is_active": True},
+        action=METHOD_DELETE,
         changed_by=body.get("deleted_by") or body.get("updated_by", 2)
     )
 

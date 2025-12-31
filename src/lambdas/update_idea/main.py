@@ -56,6 +56,7 @@ def lambda_handler(event, context):
             entity_type="ideas",
             entity_id=idea_id,
             changed_fields=body,
+            action=METHOD_PUT,
             changed_by=body.get("updated_by", 2)
         )
 
