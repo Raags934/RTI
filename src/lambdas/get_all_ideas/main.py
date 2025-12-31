@@ -27,7 +27,6 @@ def lambda_handler(event, context):
             SELECT
   i.idea_id,
   i.idea_uid,
-  i.research_pathway,
   i.rti_year,
   i.product_type,
   i.origin_request,
@@ -56,6 +55,14 @@ def lambda_handler(event, context):
     'pending_with', wst.pending_with,
     'description', wst.description
   ) AS status,
+
+  -- Research Pathway
+  json_build_object(
+    'pathway_id', rp.pathway_id,
+    'pathway_name', rp.pathway_name,
+    'description', rp.description,
+    'flag_soft_lock', rp.flag_soft_lock
+  ) AS research_pathway,
 
   -- Franchise
   json_build_object(
@@ -112,14 +119,15 @@ JOIN users u
   ON u.user_id = uta.user_id
 
 -- RELATION JOINS
-LEFT JOIN franchises        f   ON f.franchise_id = i.franchise_id
-LEFT JOIN brands            b   ON b.brand_id     = i.brand_id
-LEFT JOIN products          p   ON p.product_id   = i.product_id
-LEFT JOIN therapeutic_areas ta  ON ta.ta_id       = i.ta_id
-LEFT JOIN users             cu  ON cu.user_id     = i.created_by
-LEFT JOIN users             uu  ON uu.user_id     = i.updated_by
-LEFT JOIN workflow_stages   ws  ON ws.stage_id    = i.stage_id
-LEFT JOIN workflow_statuses wst ON wst.status_id  = i.status_id
+LEFT JOIN research_pathways  rp  ON rp.pathway_id   = i.pathway_id
+LEFT JOIN franchises         f   ON f.franchise_id  = i.franchise_id
+LEFT JOIN brands             b   ON b.brand_id      = i.brand_id
+LEFT JOIN products           p   ON p.product_id    = i.product_id
+LEFT JOIN therapeutic_areas  ta  ON ta.ta_id        = i.ta_id
+LEFT JOIN users              cu  ON cu.user_id      = i.created_by
+LEFT JOIN users              uu  ON uu.user_id      = i.updated_by
+LEFT JOIN workflow_stages    ws  ON ws.stage_id     = i.stage_id
+LEFT JOIN workflow_statuses  wst ON wst.status_id   = i.status_id
 
 WHERE
   u.email = %s

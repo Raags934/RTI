@@ -20,8 +20,24 @@ def test_get_all_ideas_success(monkeypatch, base_event):
     """Happy path: DB returns a list of ideas."""
 
     rows = [
-        {"idea_id": 1, "research_pathway": "Path 1"},
-        {"idea_id": 2, "research_pathway": "Path 2"},
+        {
+            "idea_id": 1,
+            "research_pathway": {
+                "pathway_id": 1,
+                "pathway_name": "Investigator Initiated Trials",
+                "description": "IIT pathway",
+                "flag_soft_lock": False
+            }
+        },
+        {
+            "idea_id": 2,
+            "research_pathway": {
+                "pathway_id": 2,
+                "pathway_name": "Advanced Innovative Trials",
+                "description": "AIT pathway",
+                "flag_soft_lock": False
+            }
+        },
     ]
 
     def fake_execute(query, params=None):

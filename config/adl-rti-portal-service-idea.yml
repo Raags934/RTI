@@ -642,7 +642,49 @@ paths:
         httpMethod: "POST"
         uri: "${exportIdea}"
         type: "aws_proxy"
-       
+
+  /send_email:
+    post:
+      summary: Send an email to a recipient
+      operationId: sendEmail
+      tags: [Email Operations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendEmailRequest"
+      responses:
+        "200":
+          description: Email sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendEmailResponse"
+        "400":
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalErrorResponse"
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${sendEmail}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
 components:
   schemas:
     CreateIdeaRequest:
@@ -787,6 +829,18 @@ components:
           type: string
           format: email
 
+    ResearchPathwayModel:
+      type: object
+      properties:
+        pathway_id:
+          type: integer
+        pathway_name:
+          type: string
+        description:
+          type: string
+        flag_soft_lock:
+          type: boolean
+
     IdeaResponseModel:
       type: object
       properties:
@@ -798,7 +852,7 @@ components:
         status_id:
           type: integer
         research_pathway:
-          type: string
+          $ref: '#/components/schemas/ResearchPathwayModel'
         rti_year:
           type: integer
         product_type:
@@ -1405,6 +1459,47 @@ components:
         message:
           type: string
           example: "Study detail deleted successfully"
+
+    # Email Schemas
+    SendEmailRequest:
+      type: object
+      required:
+        - idea_id
+        - to_email
+        - subject
+        - body
+      properties:
+        idea_id:
+          type: integer
+          description: ID of the idea associated with this email notification
+          example: 123
+        to_email:
+          type: string
+          format: email
+          description: Recipient email address
+          example: "recipient@example.com"
+        subject:
+          type: string
+          description: Email subject line
+          example: "Email Subject"
+        body:
+          type: string
+          description: Email body content (plain text)
+          example: "Email body content"
+        changed_by:
+          type: integer
+          description: User ID who triggered the email (optional, defaults to 2)
+          example: 2
+
+    SendEmailResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Email sent successfully"
 
   securitySchemes:
     lambda_auth:

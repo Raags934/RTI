@@ -148,3 +148,40 @@ ERR_EMAIL_SUBJECT_REQUIRED = "Email subject is required"
 ERR_EMAIL_BODY_REQUIRED = "Email body is required"
 ERR_EMAIL_SEND_FAILED = "Failed to send email"
 ERR_EMAIL_TO_REQUIRED = "Recipient email address is required"
+ERR_EMAIL_CONFIG_MISSING = "Email service configuration is missing"
+ERR_EMAIL_AUTH_FAILED = "Email service authentication failed"
+ERR_EMAIL_SERVICE_UNAVAILABLE = "Email service is temporarily unavailable"
+ERR_EMAIL_RECIPIENT_REJECTED = "Email recipient address was rejected"
+
+# Function Membership messages
+MSG_FUNCTION_MEMBERSHIP_CREATED = "Function membership created successfully"
+MSG_FUNCTION_MEMBERSHIP_DELETED = "Function membership deleted successfully"
+
+# Function Membership errors
+ERR_FUNCTION_MEMBERSHIP_FUNCTION_ID_REQUIRED = "function_id is required"
+ERR_FUNCTION_MEMBERSHIP_USER_ID_REQUIRED = "user_id is required"
+ERR_FUNCTION_MEMBERSHIP_ASSIGNED_BY_REQUIRED = "assigned_by is required"
+ERR_FUNCTION_MEMBERSHIP_DEASSIGNED_BY_REQUIRED = "deassigned_by is required"
+ERR_FUNCTION_MEMBERSHIP_NOT_FOUND = "Function membership not found"
+
+# User Roles messages
+MSG_USER_ROLE_CREATED = "User role created successfully"
+MSG_USER_ROLE_DELETED = "User role deleted successfully"
+
+# User Roles errors
+ERR_USER_ROLE_USER_ID_REQUIRED = "user_id is required"
+ERR_USER_ROLE_ROLE_ID_REQUIRED = "role_id is required"
+ERR_USER_ROLE_ASSIGNED_BY_REQUIRED = "assigned_by is required"
+ERR_USER_ROLE_DEASSIGNED_BY_REQUIRED = "deassigned_by is required"
+ERR_USER_ROLE_NOT_FOUND = "User role not found"
+
+# User Therapeutic Areas messages
+MSG_USER_THERAPEUTIC_AREA_CREATED = "User therapeutic area created successfully"
+MSG_USER_THERAPEUTIC_AREA_DELETED = "User therapeutic area deleted successfully"
+
+# User Therapeutic Areas errors
+ERR_USER_THERAPEUTIC_AREA_USER_ID_REQUIRED = "user_id is required"
+ERR_USER_THERAPEUTIC_AREA_TA_ID_REQUIRED = "ta_id is required"
+ERR_USER_THERAPEUTIC_AREA_ASSIGNED_BY_REQUIRED = "assigned_by is required"
+ERR_USER_THERAPEUTIC_AREA_DEASSIGNED_BY_REQUIRED = "deassigned_by is required"
+ERR_USER_THERAPEUTIC_AREA_NOT_FOUND = "User therapeutic area not found"

@@ -22,7 +22,15 @@ def base_event():
 def test_get_idea_by_id_success(monkeypatch, base_event):
     """Happy path: idea is found."""
 
-    row = {"idea_id": 1, "research_pathway": "Path 1"}
+    row = {
+        "idea_id": 1,
+        "research_pathway": {
+            "pathway_id": 1,
+            "pathway_name": "Investigator Initiated Trials",
+            "description": "IIT pathway",
+            "flag_soft_lock": False
+        }
+    }
 
     def fake_execute(query, params):
         assert "WHERE i.idea_id = %s" in query
