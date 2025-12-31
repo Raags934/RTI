@@ -23,11 +23,11 @@ CREATE TABLE roles (
 DROP TABLE IF EXISTS user_roles CASCADE;
 
 CREATE TABLE user_roles (
+  id BIGSERIAL PRIMARY KEY,
   user_id BIGINT NOT NULL,
   role_id BIGINT NOT NULL,
   assigned_at TIMESTAMP NOT NULL DEFAULT NOW(),
   assigned_by BIGINT,
-  CONSTRAINT pk_user_roles PRIMARY KEY (user_id, role_id),
   CONSTRAINT fk_user_roles_user FOREIGN KEY (user_id) REFERENCES users(user_id),
   CONSTRAINT fk_user_roles_role FOREIGN KEY (role_id) REFERENCES roles(role_id)
 );
@@ -47,11 +47,11 @@ CREATE TABLE functions (
 DROP TABLE IF EXISTS function_membership CASCADE;
 
 CREATE TABLE function_membership (
+  id BIGSERIAL PRIMARY KEY,
   function_id BIGINT NOT NULL,
   user_id BIGINT NOT NULL,
   assigned_at TIMESTAMP NOT NULL DEFAULT NOW(),
   assigned_by BIGINT,
-  CONSTRAINT pk_function_membership PRIMARY KEY (function_id, user_id),
   CONSTRAINT fk_function FOREIGN KEY (function_id) REFERENCES functions(function_id),
   CONSTRAINT fk_function_user FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
@@ -113,11 +113,11 @@ CREATE TABLE products (
 DROP TABLE IF EXISTS user_therapeutic_areas CASCADE;
 
 CREATE TABLE user_therapeutic_areas (
+  id BIGSERIAL PRIMARY KEY,
   user_id BIGINT NOT NULL,
   ta_id BIGINT NOT NULL,
   assigned_at TIMESTAMP NOT NULL DEFAULT NOW(),
   assigned_by BIGINT,
-  CONSTRAINT pk_user_ta PRIMARY KEY (user_id, ta_id),
   CONSTRAINT fk_user_ta_user FOREIGN KEY (user_id) REFERENCES users(user_id),
   CONSTRAINT fk_user_ta_ta FOREIGN KEY (ta_id) REFERENCES therapeutic_areas(ta_id)
 );
@@ -164,7 +164,7 @@ CREATE TABLE ideas (
   target_aspirational_claim TEXT,
   research_proposal TEXT,
   launch_claim BOOLEAN,
-  rti_unique_id VARCHAR(255),
+  rti_unique_id VARCHAR(255) NULL,
   pos DECIMAL CHECK (pos >= 0 AND pos <= 100),
   pos_reasons TEXT,
   ranking_brand INT,
@@ -244,11 +244,23 @@ DROP TABLE IF EXISTS audit_log CASCADE;
 
 CREATE TABLE audit_log (
   audit_id BIGSERIAL PRIMARY KEY,
-  entity_type VARCHAR(50) NOT NULL CHECK (entity_type IN ('ideas','study_details','comments','users')),
+  entity_type VARCHAR(50) NOT NULL,
   entity_id BIGINT NOT NULL,
+  action VARCHAR(50) NOT NULL,
   changed_fields JSON NOT NULL,
   changed_by BIGINT NOT NULL REFERENCES users(user_id),
   changed_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+-- NOTIFICATIONS TEMPLATE
+CREATE TABLE notification_templates (
+  template_id BIGSERIAL PRIMARY KEY,
+  template_name VARCHAR(255) UNIQUE NOT NULL,
+  event VARCHAR(255) NOT NULL,
+  subject_template VARCHAR(255) NOT NULL,
+  body_template TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
 );
 
 -- NOTIFICATIONS
@@ -257,8 +269,11 @@ DROP TABLE IF EXISTS notifications CASCADE;
 CREATE TABLE notifications (
   notification_id BIGSERIAL PRIMARY KEY,
   idea_id BIGINT NOT NULL REFERENCES ideas(idea_id),
+  template_id BIGINT REFERENCES notification_templates(template_id),
   event VARCHAR(255),
   recipient_email VARCHAR(255),
+  subject VARCHAR(255),
+  body TEXT,
   status VARCHAR(50) CHECK (status IN ('Sent','Failed')),
   sent_at TIMESTAMP
 );

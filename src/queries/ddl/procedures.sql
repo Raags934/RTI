@@ -1,6 +1,6 @@
 BEGIN;
 
--- Drop first to avoid "cannot change return type" or dependencies
+-- Drop first to avoid "cannot change return type" or dependencies.
 DROP FUNCTION IF EXISTS generate_idea_uid(BIGINT) CASCADE;
 DROP FUNCTION IF EXISTS assign_idea_custom_id() CASCADE;
 DROP FUNCTION IF EXISTS create_franchise_sequence() CASCADE;
@@ -29,9 +29,9 @@ $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS trg_create_franchise_seq ON franchises;
 CREATE TRIGGER trg_create_franchise_seq
-  AFTER INSERT ON franchises
-  FOR EACH ROW
-  EXECUTE FUNCTION create_franchise_sequence();
+AFTER INSERT ON franchises
+FOR EACH ROW
+EXECUTE FUNCTION create_franchise_sequence();
 
 -- 2) Generate idea UID for a given franchise (handles case & schema)
 CREATE OR REPLACE FUNCTION generate_idea_uid(p_franchise_id BIGINT)
@@ -39,12 +39,12 @@ RETURNS TEXT
 LANGUAGE plpgsql
 AS $$
 DECLARE
-  prefix    TEXT;
-  seq_name  TEXT;
-  next_num  BIGINT;
-  seq_ident TEXT;
-  seq_reg   regclass;
-  lock_key  BIGINT;
+  prefix     TEXT;
+  seq_name   TEXT;
+  next_num   BIGINT;
+  seq_ident  TEXT;
+  seq_reg    regclass;
+  lock_key   BIGINT;
 BEGIN
   -- Fetch franchise code
   SELECT f.franchise_code
@@ -54,10 +54,10 @@ BEGIN
 
   IF prefix IS NULL THEN
     RAISE EXCEPTION 'No franchise found for id %', p_franchise_id
-      USING ERRCODE = 'foreign_key_violation';
+    USING ERRCODE = 'foreign_key_violation';
   END IF;
 
-  seq_name := prefix || '_seq';  -- e.g., 'CO_seq'
+  seq_name := prefix || '_seq';      -- e.g., 'CO_seq'
 
   -- Prevent races on first creation
   lock_key := ('x' || substr(md5(seq_name), 1, 16))::bit(64)::bigint;
@@ -69,11 +69,12 @@ BEGIN
     seq_name
   );
 
-  -- Resolve the sequence to regclass safely
+  -- Resolve the sequence to regclass safely:
+  -- 1) Try as quoted identifier text via to_regclass('"CO_seq"')
   seq_ident := quote_ident(seq_name);
   SELECT to_regclass(seq_ident) INTO seq_reg;
 
-  -- If not on search_path, try public-qualified
+  -- 2) If not on search_path, try public-qualified
   IF seq_reg IS NULL THEN
     SELECT to_regclass(format('%I.%I', 'public', seq_name)) INTO seq_reg;
   END IF;
@@ -118,8 +119,8 @@ $$;
 
 DROP TRIGGER IF EXISTS trg_assign_idea_uid ON ideas;
 CREATE TRIGGER trg_assign_idea_uid
-  BEFORE INSERT ON ideas
-  FOR EACH ROW
-  EXECUTE FUNCTION assign_idea_custom_id();
+BEFORE INSERT ON ideas
+FOR EACH ROW
+EXECUTE FUNCTION assign_idea_custom_id();
 
 COMMIT;
