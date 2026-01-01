@@ -99,6 +99,7 @@ def create_brand(event):
             entity_type="brands",
             entity_id=brand["brand_id"],
             changed_fields=data,
+            action="POST",
             changed_by=2
         )
     
@@ -179,6 +180,7 @@ def update_brand(brand_id, event):
         entity_type="brands",
         entity_id=brand_id,
         changed_fields=data,
+        action="PUT",
         changed_by=2
     )
     
@@ -219,6 +221,7 @@ def delete_brand(brand_id, event):
         entity_type="brands",
         entity_id=brand_id,
         changed_fields={"flag_soft_lock": True},
+        action="DELETE",
         changed_by=body.get("deleted_by") or body.get("updated_by", 2)
     )
 

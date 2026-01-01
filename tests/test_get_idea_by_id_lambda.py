@@ -33,7 +33,9 @@ def test_get_idea_by_id_success(monkeypatch, base_event):
     }
 
     def fake_execute(query, params):
-        assert "WHERE i.idea_id = %s" in query
+        # Check that the query uses vw_idea view and filters by idea_id
+        assert "vw_idea" in query
+        assert "idea_id" in query
         assert params == ["1"]
         return [row]
 

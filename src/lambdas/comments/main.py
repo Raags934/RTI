@@ -114,6 +114,7 @@ def create_comment(event):
             entity_type="comments",
             entity_id=comment["comment_id"],
             changed_fields=data,
+            action="POST",
             changed_by=data.get("commented_by", 2)
         )
     
@@ -199,6 +200,7 @@ def update_comment(comment_id, event):
         entity_type="comments",
         entity_id=comment_id,
         changed_fields=data,
+        action="PUT",
         changed_by=data.get("updated_by", 2)
     )
     
@@ -239,6 +241,7 @@ def delete_comment(comment_id, event):
         entity_type="comments",
         entity_id=comment_id,
         changed_fields={"flag_soft_lock": True},
+        action="DELETE",
         changed_by=body.get("deleted_by") or body.get("updated_by", 2)
     )
 

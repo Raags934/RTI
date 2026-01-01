@@ -62,6 +62,7 @@ def lambda_handler(event, context):
             entity_type="ideas",
             entity_id=idea_id,
             changed_fields={"flag_soft_lock": True},
+            action="DELETE",
             changed_by=body.get("deleted_by") or body.get("updated_by", 2)
         )
 

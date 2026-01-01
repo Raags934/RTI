@@ -52,6 +52,7 @@ def lambda_handler(event, context):
                 entity_type="ideas",
                 entity_id=inserted["idea_id"],
                 changed_fields=data,
+                action="POST",
                 changed_by=data.get("created_by", 2)
             )
         
