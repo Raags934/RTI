@@ -35,6 +35,8 @@ def lambda_handler(event, context):
         
         method = event.get("httpMethod")
         
+        print("Method @@@@@@@@@@@@@@@@@@@@@@@@@@2: ", method)
+
         # Route to appropriate operation
         if method == "POST":
             return create_user_role(event)
@@ -53,6 +55,7 @@ def create_user_role(event):
     if not body_str:
         raise bad_request_error(ERR_BODY_REQUIRED)
     
+    print("Body----->>>>>>>>>>>>>>>>>: ", body_str)
     try:
         data = json.loads(body_str)
     except json.JSONDecodeError:
@@ -70,11 +73,18 @@ def create_user_role(event):
     role_id = data.get("role_id")
     assigned_by = data.get("assigned_by")
     
+    # Check if user role already exists
+    check_query = """
+        SELECT * FROM user_roles
+        WHERE user_id = %s AND role_id = %s;
+    """
+    existing = execute_query(check_query, [user_id, role_id])
+    if existing:
+        raise bad_request_error("User role already exists")
     # Build INSERT query
     query = """
         INSERT INTO user_roles (user_id, role_id, assigned_by)
         VALUES (%s, %s, %s)
-        ON CONFLICT (user_id, role_id) DO NOTHING
         RETURNING *;
     """
     
@@ -82,24 +92,15 @@ def create_user_role(event):
     rows = execute_query(query, params)
     
     if not rows:
-        # Check if it already exists
-        check_query = """
-            SELECT * FROM user_roles
-            WHERE user_id = %s AND role_id = %s;
-        """
-        existing = execute_query(check_query, [user_id, role_id])
-        if existing:
-            raise bad_request_error("User role already exists")
-        else:
-            raise bad_request_error("Failed to create user role")
+        raise bad_request_error("Failed to create user role")
     
     user_role = rows[0]
     
-    # Log audit entry - entity_id is role_id
+    # Log audit entry - entity_id is the id column
     from src.helpers.audit_helper import log_audit
     log_audit(
         entity_type="user_roles",
-        entity_id=role_id,
+        entity_id=user_role['id'],
         changed_fields={
             "user_id": user_id,
             "role_id": role_id,
@@ -148,7 +149,7 @@ def delete_user_role(event):
     query = """
         DELETE FROM user_roles
         WHERE user_id = %s AND role_id = %s
-        RETURNING user_id, role_id;
+        RETURNING id, user_id, role_id;
     """
     
     params = [user_id, role_id]
@@ -157,11 +158,12 @@ def delete_user_role(event):
     if not rows:
         raise not_found_error(ERR_USER_ROLE_NOT_FOUND)
     
-    # Log audit entry - entity_id is role_id
+    deleted_record = rows[0]
+    # Log audit entry - entity_id is the id column
     from src.helpers.audit_helper import log_audit
     log_audit(
         entity_type="user_roles",
-        entity_id=role_id,
+        entity_id=deleted_record['id'],
         changed_fields={
             "user_id": user_id,
             "role_id": role_id,

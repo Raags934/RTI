@@ -51,7 +51,7 @@ def lambda_handler(event, context):
             return update_therapeutic_area(ta_id, event)
         elif method == "DELETE":
             if not ta_id:
-                raise bad_request_error("Therapeutic area ID is required")
+                raise bad_request_error(ERR_THERAPEUTIC_AREA_ID_REQUIRED)
             return delete_therapeutic_area(ta_id, event)
         else:
             raise bad_request_error(get_method_not_allowed_error(method))
@@ -147,12 +147,12 @@ def update_therapeutic_area(ta_id, event):
     """PUT /admin/therapeutic-areas/{id} - Update therapeutic area"""
     body_str = event.get("body")
     if not body_str:
-        raise bad_request_error("Request body is required")
+        raise bad_request_error(ERR_BODY_REQUIRED)
     
     try:
         data = json.loads(body_str)
     except json.JSONDecodeError:
-        raise bad_request_error("Invalid JSON body")
+        raise bad_request_error(ERR_INVALID_JSON)
     
     if not data:
         raise bad_request_error(ERR_NO_UPDATE_FIELDS)

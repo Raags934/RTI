@@ -12,8 +12,14 @@ class DummyContext:
 def test_create_user_therapeutic_area_success(monkeypatch):
     """Happy path: Creates user therapeutic area assignment successfully"""
     
+    # Define responses in order they'll be called
+    responses = [
+        [],  # First call: SELECT to check existence - returns empty (no existing record)
+        [{"id": 1, "user_id": 5, "ta_id": 1, "assigned_by": 2, "assigned_at": "2025-01-01"}]  # Second call: INSERT RETURNING - returns created record
+    ]
+    
     def fake_execute(query, params=None):
-        return [{"user_id": 5, "ta_id": 1, "assigned_by": 2, "assigned_at": "2025-01-01"}]
+        return responses.pop(0)
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.user_therapeutic_areas.main", fake_execute)
     
@@ -76,16 +82,13 @@ def test_create_user_therapeutic_area_missing_assigned_by(monkeypatch):
 def test_create_user_therapeutic_area_already_exists(monkeypatch):
     """Should return 400 when assignment already exists"""
     
-    call_count = [0]
+    # Define responses in order they'll be called
+    responses = [
+        [{"user_id": 5, "ta_id": 1}]  # First call: SELECT to check existence - returns existing record
+    ]
     
     def fake_execute(query, params=None):
-        call_count[0] += 1
-        if call_count[0] == 1:
-            # First call (INSERT) returns empty (conflict)
-            return []
-        else:
-            # Second call (SELECT to check existence)
-            return [{"user_id": 5, "ta_id": 1}]
+        return responses.pop(0)
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.user_therapeutic_areas.main", fake_execute)
     
@@ -105,7 +108,7 @@ def test_delete_user_therapeutic_area_success(monkeypatch):
     """Happy path: Deletes user therapeutic area assignment successfully"""
     
     def fake_execute(query, params=None):
-        return [{"user_id": 5, "ta_id": 1}]
+        return [{"id": 1, "user_id": 5, "ta_id": 1}]
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.user_therapeutic_areas.main", fake_execute)
     

@@ -51,7 +51,7 @@ def lambda_handler(event, context):
             return update_dropdown_value(value_id, event)
         elif method == "DELETE":
             if not value_id:
-                raise bad_request_error("Dropdown value ID is required")
+                raise bad_request_error(ERR_DROPDOWN_VALUE_ID_REQUIRED)
             return delete_dropdown_value(value_id, event)
         else:
             raise bad_request_error(get_method_not_allowed_error(method))
@@ -167,14 +167,14 @@ ORDER BY dt.type_id, dv.sort_order, dv.value_id;
 def update_dropdown_value(value_id, event):
     """PUT /admin/dropdown-values/{id} - Update dropdown value"""
     body_str = event.get("body")
-    print("check the --update-->>", body_str)
+    logger.debug(f"Update request body: {body_str}")
     if not body_str:
-        raise bad_request_error("Request body is required")
+        raise bad_request_error(ERR_BODY_REQUIRED)
     
     try:
         data = json.loads(body_str)
     except json.JSONDecodeError:
-        raise bad_request_error("Invalid JSON body")
+        raise bad_request_error(ERR_INVALID_JSON)
     
     if not data:
         raise bad_request_error(ERR_NO_UPDATE_FIELDS)

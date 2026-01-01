@@ -70,11 +70,18 @@ def create_user_therapeutic_area(event):
     ta_id = data.get("ta_id")
     assigned_by = data.get("assigned_by")
     
+    # Check if user therapeutic area already exists
+    check_query = """
+        SELECT * FROM user_therapeutic_areas
+        WHERE user_id = %s AND ta_id = %s;
+    """
+    existing = execute_query(check_query, [user_id, ta_id])
+    if existing:
+        raise bad_request_error("User therapeutic area already exists")
     # Build INSERT query
     query = """
         INSERT INTO user_therapeutic_areas (user_id, ta_id, assigned_by)
         VALUES (%s, %s, %s)
-        ON CONFLICT (user_id, ta_id) DO NOTHING
         RETURNING *;
     """
     
@@ -82,24 +89,15 @@ def create_user_therapeutic_area(event):
     rows = execute_query(query, params)
     
     if not rows:
-        # Check if it already exists
-        check_query = """
-            SELECT * FROM user_therapeutic_areas
-            WHERE user_id = %s AND ta_id = %s;
-        """
-        existing = execute_query(check_query, [user_id, ta_id])
-        if existing:
-            raise bad_request_error("User therapeutic area already exists")
-        else:
-            raise bad_request_error("Failed to create user therapeutic area")
+        raise bad_request_error("Failed to create user therapeutic area")
     
     membership = rows[0]
     
-    # Log audit entry - entity_id is ta_id
+    # Log audit entry - entity_id is the id column
     from src.helpers.audit_helper import log_audit
     log_audit(
         entity_type="user_therapeutic_areas",
-        entity_id=ta_id,
+        entity_id=membership['id'],
         changed_fields={
             "user_id": user_id,
             "ta_id": ta_id,
@@ -148,7 +146,7 @@ def delete_user_therapeutic_area(event):
     query = """
         DELETE FROM user_therapeutic_areas
         WHERE user_id = %s AND ta_id = %s
-        RETURNING user_id, ta_id;
+        RETURNING id, user_id, ta_id;
     """
     
     params = [user_id, ta_id]
@@ -157,11 +155,13 @@ def delete_user_therapeutic_area(event):
     if not rows:
         raise not_found_error(ERR_USER_THERAPEUTIC_AREA_NOT_FOUND)
     
-    # Log audit entry - entity_id is ta_id
+    deleted_record = rows[0]
+    
+    # Log audit entry - entity_id is the id column
     from src.helpers.audit_helper import log_audit
     log_audit(
         entity_type="user_therapeutic_areas",
-        entity_id=ta_id,
+        entity_id=deleted_record['id'],
         changed_fields={
             "user_id": user_id,
             "ta_id": ta_id,

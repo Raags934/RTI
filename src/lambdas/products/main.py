@@ -51,7 +51,7 @@ def lambda_handler(event, context):
             return update_product(product_id, event)
         elif method == "DELETE":
             if not product_id:
-                raise bad_request_error("Product ID is required")
+                raise bad_request_error(ERR_PRODUCT_ID_REQUIRED)
             return delete_product(product_id, event)
         else:
             raise bad_request_error(get_method_not_allowed_error(method))
@@ -148,12 +148,12 @@ def update_product(product_id, event):
     """PUT /admin/products/{id} - Update product"""
     body_str = event.get("body")
     if not body_str:
-        raise bad_request_error("Request body is required")
+        raise bad_request_error(ERR_BODY_REQUIRED)
     
     try:
         data = json.loads(body_str)
     except json.JSONDecodeError:
-        raise bad_request_error("Invalid JSON body")
+        raise bad_request_error(ERR_INVALID_JSON)
     
     if not data:
         raise bad_request_error(ERR_NO_UPDATE_FIELDS)

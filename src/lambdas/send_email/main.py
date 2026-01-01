@@ -146,9 +146,9 @@ def lambda_handler(event, context):
             """
             notification_params = [idea_id, "A-Z", to_email, notification_status]
             notification_result = execute_query(notification_query, notification_params)
-            print("check the @@@@@@@@@@@2 notification_result", notification_result)
+            logger.debug(f"Notification result: {notification_result}")
             if notification_result and len(notification_result) > 0:
-                print("check the @@@@@@@true@@@@2 notification_result", notification_result)
+                logger.debug(f"Notification created successfully: {notification_result}")
                 notification_id = notification_result[0]["notification_id"]
                 logger.info(f"Notification entry created: notification_id={notification_id}, status={notification_status}")
                 

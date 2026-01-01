@@ -52,7 +52,7 @@ def lambda_handler(event, context):
             return update_function(function_id, event)
         elif method == "DELETE":
             if not function_id:
-                raise bad_request_error("Function ID is required")
+                raise bad_request_error(ERR_FUNCTION_ID_REQUIRED)
             return delete_function(function_id, event)
         else:
             raise bad_request_error(get_method_not_allowed_error(method))
@@ -142,12 +142,12 @@ def update_function(function_id, event):
     """PUT /admin/functions/{id} - Update function"""
     body_str = event.get("body")
     if not body_str:
-        raise bad_request_error("Request body is required")
+        raise bad_request_error(ERR_BODY_REQUIRED)
     
     try:
         data = json.loads(body_str)
     except json.JSONDecodeError:
-        raise bad_request_error("Invalid JSON body")
+        raise bad_request_error(ERR_INVALID_JSON)
     
     if not data:
         raise bad_request_error(ERR_NO_UPDATE_FIELDS)

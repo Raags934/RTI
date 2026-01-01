@@ -70,11 +70,18 @@ def create_function_membership(event):
     user_id = data.get("user_id")
     assigned_by = data.get("assigned_by")
     
+    # Check if function membership already exists
+    check_query = """
+        SELECT * FROM function_membership
+        WHERE function_id = %s AND user_id = %s;
+    """
+    existing = execute_query(check_query, [function_id, user_id])
+    if existing:
+        raise bad_request_error("Function membership already exists")
     # Build INSERT query
     query = """
         INSERT INTO function_membership (function_id, user_id, assigned_by)
         VALUES (%s, %s, %s)
-        ON CONFLICT (function_id, user_id) DO NOTHING
         RETURNING *;
     """
     
@@ -82,24 +89,15 @@ def create_function_membership(event):
     rows = execute_query(query, params)
     
     if not rows:
-        # Check if it already exists
-        check_query = """
-            SELECT * FROM function_membership
-            WHERE function_id = %s AND user_id = %s;
-        """
-        existing = execute_query(check_query, [function_id, user_id])
-        if existing:
-            raise bad_request_error("Function membership already exists")
-        else:
-            raise bad_request_error("Failed to create function membership")
+        raise bad_request_error("Failed to create function membership")
     
     membership = rows[0]
     
-    # Log audit entry - entity_id is function_id as per requirement
+    # Log audit entry - entity_id is the id column
     from src.helpers.audit_helper import log_audit
     log_audit(
         entity_type="function_membership",
-        entity_id=function_id,
+        entity_id=membership['id'],
         changed_fields={
             "function_id": function_id,
             "user_id": user_id,
@@ -148,7 +146,7 @@ def delete_function_membership(event):
     query = """
         DELETE FROM function_membership
         WHERE function_id = %s AND user_id = %s
-        RETURNING function_id, user_id;
+        RETURNING id, function_id, user_id;
     """
     
     params = [function_id, user_id]
@@ -157,11 +155,13 @@ def delete_function_membership(event):
     if not rows:
         raise not_found_error(ERR_FUNCTION_MEMBERSHIP_NOT_FOUND)
     
-    # Log audit entry - entity_id is function_id as per requirement
+    deleted_record = rows[0]
+    
+    # Log audit entry - entity_id is the id column
     from src.helpers.audit_helper import log_audit
     log_audit(
         entity_type="function_membership",
-        entity_id=function_id,
+        entity_id=deleted_record['id'],
         changed_fields={
             "function_id": function_id,
             "user_id": user_id,
