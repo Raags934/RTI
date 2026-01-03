@@ -1,0 +1,577 @@
+import json
+import logging
+
+from src.utils.constants import (
+    ERR_BODY_REQUIRED,
+    ERR_COMMENT_TEXT_REQUIRED,
+    ERR_ENTITY_ID_REQUIRED,
+    ERR_IDEA_ID_REQUIRED,
+    ERR_IDEA_NOT_FOUND,
+    ERR_INVALID_JSON,
+    ERR_NO_UPDATE_FIELDS,
+    ERR_POS_REASONS_REQUIRED,
+    ERR_POS_REQUIRED,
+    ERR_RANKING_BRAND_REQUIRED,
+    ERR_RANKING_FRANCHISE_REQUIRED,
+    ERR_STATUS_ID_REQUIRED,
+    ERR_VALUE_ID_REQUIRED,
+    ERR_VALUE_NOT_FOUND,
+    HTTP_200_OK,
+    HTTP_201_CREATED,
+    METHOD_POST,
+    METHOD_PUT,
+    MSG_IDEA_ASSESSED,
+    MSG_IDEA_DRAFT_CREATED,
+    MSG_IDEA_FUNDING_UPDATED,
+    MSG_IDEA_HARMONIZED,
+    MSG_IDEA_PRODUCT_PRIORITIZED,
+    MSG_IDEA_REVIEWED,
+    MSG_IDEA_TA_PRIORITIZED,
+    EVENT_IDEA_SUBMITTED,
+    get_method_not_allowed_error
+)
+from src.helpers.errors import bad_request_error, handle_error, not_found_error
+from src.helpers.http import ok_response
+from src.helpers.audit_helper import log_audit
+from src.utils.db_connection_env import execute_query
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+
+def lambda_handler(event, context):
+    """
+    Handles all idea workflow operations.
+    Routes based on HTTP method and path.
+    """
+    try:
+        logger.info("Incoming event: %s", json.dumps(event))
+        
+        method = event.get("httpMethod")
+        path = event.get("path", "")
+        path_params = event.get("pathParameters") or {}
+        idea_id = path_params.get("id")
+        
+        # Route to appropriate operation
+        if method == "POST" and "/draft" in path:
+            return create_draft_idea(event)
+        elif method == "PUT" and idea_id:
+            if "/reviewed" in path:
+                return update_idea_reviewed(idea_id, event)
+            elif "/assessed" in path:
+                return update_idea_assessed(idea_id, event)
+            elif "/harmonization" in path:
+                return update_idea_harmonization(idea_id, event)
+            elif "/product-prioritization" in path:
+                return update_idea_product_prioritization(idea_id, event)
+            elif "/ta-prioritization" in path:
+                return update_idea_ta_prioritization(idea_id, event)
+            elif "/funding" in path:
+                return update_idea_funding(idea_id, event)
+            else:
+                raise bad_request_error(f"Unknown workflow path: {path}")
+        else:
+            raise bad_request_error(get_method_not_allowed_error(method))
+            
+    except Exception as err:
+        return handle_error(err, logger)
+
+
+def create_draft_idea(event):
+    """POST /ideas/draft - Create new draft idea"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        payload = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    data = payload
+    # Build INSERT statement
+    cols = list(data.keys())
+    vals = list(data.values())
+    placeholders = ", ".join(["%s"] * len(cols))
+    col_list = ", ".join(cols)
+    
+    query = f"""
+        INSERT INTO ideas ({col_list}, created_at, updated_at)
+        VALUES ({placeholders}, NOW(), NOW())
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, vals)
+    inserted = rows[0] if rows else None
+    
+    # Log audit entry with all inserted fields
+    if inserted:
+        log_audit(
+            entity_type="ideas",
+            entity_id=inserted["idea_id"],
+            changed_fields=data,
+            action="POST",
+            changed_by=data.get("created_by", 2)
+        )
+        
+        # Send notification email in parallel (non-blocking)
+        try:
+            from src.helpers.notification_helper import send_notification_email
+            logger.info(f"Sending notification for idea_id={inserted['idea_id']}")
+            send_notification_email(
+                entity_id=inserted["idea_id"],
+                entity_type="ideas",
+                user_id=data.get("created_by", 2),
+                event=EVENT_IDEA_SUBMITTED
+            )
+        except Exception as notif_err:
+            # Log error but don't fail the idea creation
+            logger.error(f"Notification failed but idea created successfully: {str(notif_err)}")
+    
+    return ok_response(
+        idea_id=rows[0]["idea_id"],
+        message=MSG_IDEA_DRAFT_CREATED,
+        status_code=HTTP_201_CREATED,
+        method=METHOD_POST
+    )
+
+
+def update_idea_reviewed(idea_id, event):
+    """PUT /ideas/{id}/reviewed - Update idea status and add review comment"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Validate required fields
+    if "status_id" not in data:
+        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
+    # Update idea table
+    update_fields = {"status_id": data["status_id"]}
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, params)
+    
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2)
+        )
+    
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_REVIEWED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )
+
+
+def update_idea_assessed(idea_id, event):
+    """PUT /ideas/{id}/assessed - Update idea with assessment data"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Validate required fields
+    if "status_id" not in data:
+        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    if "pos" not in data:
+        raise bad_request_error(ERR_POS_REQUIRED)
+    if "pos_reasons" not in data:
+        raise bad_request_error(ERR_POS_REASONS_REQUIRED)
+    
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
+    # Update idea table
+    update_fields = {
+        "status_id": data["status_id"],
+        "pos": data["pos"],
+        "pos_reasons": data["pos_reasons"]
+    }
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, params)
+    
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2)
+        )
+    
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_ASSESSED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )
+
+
+def update_idea_harmonization(idea_id, event):
+    """PUT /ideas/{id}/harmonization - Update idea status for harmonization stage"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Validate required fields
+    if "status_id" not in data:
+        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
+    # Update idea table
+    update_fields = {"status_id": data["status_id"]}
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, params)
+    
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2)
+        )
+    
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_HARMONIZED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )
+
+
+def update_idea_product_prioritization(idea_id, event):
+    """PUT /ideas/{id}/product-prioritization - Update ranking_brand"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Validate required fields
+    if "status_id" not in data:
+        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    if "ranking_brand" not in data:
+        raise bad_request_error(ERR_RANKING_BRAND_REQUIRED)
+    
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
+    # Update idea table
+    update_fields = {
+        "status_id": data["status_id"],
+        "ranking_brand": data["ranking_brand"]
+    }
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, params)
+    
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2)
+        )
+    
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_PRODUCT_PRIORITIZED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )
+
+
+def update_idea_ta_prioritization(idea_id, event):
+    """PUT /ideas/{id}/ta-prioritization - Update ranking_franchise"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Validate required fields
+    if "ranking_franchise" not in data:
+        raise bad_request_error(ERR_RANKING_FRANCHISE_REQUIRED)
+    
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
+    # Update idea table
+    update_fields = {"ranking_franchise": data["ranking_franchise"]}
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, params)
+    
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2)
+        )
+    
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_TA_PRIORITIZED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )
+
+
+def update_idea_funding(idea_id, event):
+    """PUT /ideas/{id}/funding - Update funding_source via dropdown lookup"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Validate required fields
+    if "value_id" not in data:
+        raise bad_request_error(ERR_VALUE_ID_REQUIRED)
+    if "status_id" not in data:
+        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Lookup value_code from dropdown_values table
+    lookup_query = """
+        SELECT value_code
+        FROM dropdown_values
+        WHERE value_id = %s AND is_active = TRUE;
+    """
+    
+    lookup_rows = execute_query(lookup_query, [data["value_id"]])
+    
+    if not lookup_rows:
+        raise not_found_error(ERR_VALUE_NOT_FOUND)
+    
+    value_code = lookup_rows[0]["value_code"]
+    
+    # Update idea table
+    update_fields = {
+        "funding_source": value_code,
+        "status_id": data["status_id"]
+    }
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, params)
+    
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_FUNDING_UPDATED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )
+
+
+def create_comment(entity_type, entity_id, comment_text, commented_by):
+    """Helper function to create a comment"""
+    query = """
+        INSERT INTO comments (entity_type, entity_id, comment_text, commented_by, comment_date)
+        VALUES (%s, %s, %s, %s, NOW())
+        RETURNING comment_id;
+    """
+    
+    params = [entity_type, entity_id, comment_text, commented_by]
+    rows = execute_query(query, params)
+    
+    if rows:
+        logger.info(f"Comment created: comment_id={rows[0]['comment_id']}")
+        
+        # Log audit for comment creation
+        log_audit(
+            entity_type="comments",
+            entity_id=rows[0]["comment_id"],
+            changed_fields={
+                "entity_type": entity_type,
+                "entity_id": entity_id,
+                "comment_text": comment_text,
+                "commented_by": commented_by
+            },
+            action=METHOD_POST,
+            changed_by=commented_by
+        )
+    
+    return rows[0] if rows else None

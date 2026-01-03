@@ -185,3 +185,37 @@ ERR_USER_THERAPEUTIC_AREA_TA_ID_REQUIRED = "ta_id is required"
 ERR_USER_THERAPEUTIC_AREA_ASSIGNED_BY_REQUIRED = "assigned_by is required"
 ERR_USER_THERAPEUTIC_AREA_DEASSIGNED_BY_REQUIRED = "deassigned_by is required"
 ERR_USER_THERAPEUTIC_AREA_NOT_FOUND = "User therapeutic area not found"
+
+# Workflow messages
+MSG_IDEA_DRAFT_CREATED = "Draft idea created successfully"
+MSG_IDEA_REVIEWED = "Idea reviewed successfully"
+MSG_IDEA_ASSESSED = "Idea assessed successfully"
+MSG_IDEA_HARMONIZED = "Idea harmonization completed successfully"
+MSG_IDEA_PRODUCT_PRIORITIZED = "Product prioritization completed successfully"
+MSG_IDEA_TA_PRIORITIZED = "TA prioritization completed successfully"
+MSG_IDEA_FUNDING_UPDATED = "Idea funding updated successfully"
+
+# Workflow errors
+ERR_STATUS_ID_REQUIRED = "status_id is required"
+ERR_POS_REQUIRED = "pos is required"
+ERR_POS_REASONS_REQUIRED = "pos_reasons is required"
+ERR_RANKING_BRAND_REQUIRED = "ranking_brand is required"
+ERR_RANKING_FRANCHISE_REQUIRED = "ranking_franchise is required"
+ERR_VALUE_ID_REQUIRED = "value_id is required"
+ERR_VALUE_NOT_FOUND = "Dropdown value not found"
+
+# Notification events
+EVENT_IDEA_SUBMITTED = "IDEA_SUBMITTED"
+EVENT_IDEA_APPROVED = "IDEA_APPROVED"
+EVENT_IDEA_REJECTED = "IDEA_REJECTED"
+EVENT_IDEA_DELETED = "IDEA_DELETED"
+EVENT_COMMENT_ADDED = "COMMENT_ADDED"
+EVENT_IDEA_STATUS_UPDATE = "IDEA_STATUS_UPDATE"
+
+# Notification messages
+MSG_NOTIFICATION_SENT = "Notification sent successfully"
+
+# Notification errors
+ERR_NOTIFICATION_TEMPLATE_NOT_FOUND = "Notification template not found for event"
+ERR_USER_NOT_FOUND = "User not found"
+ERR_NOTIFICATION_FAILED = "Failed to send notification"

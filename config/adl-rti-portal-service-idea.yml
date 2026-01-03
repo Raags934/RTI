@@ -45,19 +45,11 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /ideas/{email}:
     get:
-      summary: Get all Ideas for a user by email
+      summary: Get all Ideas
       operationId: listIdeas
       tags: [Ideas (CRUD Operations)]
       parameters:
-        - in: path
-          name: email
-          required: true
-          schema:
-            type: string
-            format: email
-          description: User email address to filter ideas
         - in: query
           name: status
           schema:
@@ -75,13 +67,13 @@ paths:
           description: Optional therapeutic area filter
       responses:
         '200':
-          description: List of ideas for the user
+          description: List of ideas
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/IdeasResponse'
         '400':
-          description: Invalid email parameter
+          description: Invalid parameters
           content:
             application/json:
               schema:
@@ -105,14 +97,14 @@ paths:
         type: "aws_proxy"
 
 
-  /ideas/{idea_id}:
+  /ideas/{id}:
     get:
       summary: Get Idea details by ID
       operationId: getIdeaById
       tags: [Ideas (CRUD Operations)]
       parameters:
         - in: path
-          name: idea_id
+          name: id
           required: true
           schema:
             type: string
@@ -153,7 +145,7 @@ paths:
       tags: [Ideas (CRUD Operations)]
       parameters:
         - in: path
-          name: idea_id
+          name: id
           required: true
           schema:
             type: string
@@ -206,7 +198,7 @@ paths:
       tags: [Ideas (CRUD Operations)]
       parameters:
         - in: path
-          name: idea_id
+          name: id
           required: true
           schema:
             type: string
@@ -283,14 +275,14 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /comments/{entity_id}:
+  /comments/{id}:
     get:
-      summary: Get all comments by entity_id
+      summary: Get all comments by id
       operationId: getCommentsByEntity
       tags: [Comments (CRUD Operations)]
       parameters:
         - in: path
-          name: entity_id
+          name: id
           required: true
           schema:
             type: integer
@@ -326,7 +318,6 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /comments/{id}:
     put:
       summary: Update a comment
       operationId: updateComment
@@ -465,14 +456,14 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /study_details/{idea_id}:
+  /study_details/{id}:
     get:
-      summary: Get all study details by idea_id
+      summary: Get all study details by id
       operationId: getStudyDetailsByIdea
       tags: [Study Details (CRUD Operations)]
       parameters:
         - in: path
-          name: idea_id
+          name: id
           required: true
           schema:
             type: integer
@@ -508,7 +499,6 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /study_details/{id}:
     put:
       summary: Update a study detail
       operationId: updateStudyDetail
@@ -620,10 +610,7 @@ paths:
         '200':
           description: Excel file with ideas data
           content:
-            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
-              schema:
-                type: string
-                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
         '400':
           description: Invalid request payload
           content:
@@ -641,49 +628,380 @@ paths:
       x-amazon-apigateway-integration:
         httpMethod: "POST"
         uri: "${exportIdea}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "when_no_match"
+        contentHandling: "CONVERT_TO_BINARY"
         type: "aws_proxy"
 
-  /send_email:
+  /ideas/draft:
     post:
-      summary: Send an email to a recipient
-      operationId: sendEmail
-      tags: [Email Operations]
+      summary: Create a new draft Idea
+      operationId: createDraftIdea
+      tags: [Ideas (Workflow Operations)]
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SendEmailRequest"
+              $ref: '#/components/schemas/CreateDraftIdeaRequest'
       responses:
-        "200":
-          description: Email sent successfully
+        '201':
+          description: Draft idea created successfully
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SendEmailResponse"
-        "400":
+                $ref: '#/components/schemas/CreateIdeaResponse'
+        '400':
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "500":
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/InternalErrorResponse"
+                $ref: '#/components/schemas/InternalErrorResponse'
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${sendEmail}"
+        uri: "${ideaWorkflow}"
+        responses:
+          default:
+            statusCode: "201"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /ideas/{id}/reviewed:
+    put:
+      summary: Update idea status to reviewed
+      operationId: updateIdeaReviewed
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewedIdeaRequest'
+      responses:
+        '200':
+          description: Idea reviewed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowUpdateResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${ideaWorkflow}"
         responses:
           default:
             statusCode: "200"
         passthroughBehavior: "never"
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
+
+  /ideas/{id}/assessed:
+    put:
+      summary: Update idea with assessment data
+      operationId: updateIdeaAssessed
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssessedIdeaRequest'
+      responses:
+        '200':
+          description: Idea assessed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowUpdateResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${ideaWorkflow}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /ideas/{id}/harmonization:
+    put:
+      summary: Update idea harmonization status
+      operationId: updateIdeaHarmonization
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HarmonizationIdeaRequest'
+      responses:
+        '200':
+          description: Idea harmonization completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowUpdateResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${ideaWorkflow}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /ideas/{id}/product-prioritization:
+    put:
+      summary: Update idea product prioritization
+      operationId: updateIdeaProductPrioritization
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductPrioritizationRequest'
+      responses:
+        '200':
+          description: Product prioritization completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowUpdateResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${ideaWorkflow}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /ideas/{id}/ta-prioritization:
+    put:
+      summary: Update idea TA prioritization
+      operationId: updateIdeaTAPrioritization
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TAPrioritizationRequest'
+      responses:
+        '200':
+          description: TA prioritization completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowUpdateResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${ideaWorkflow}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /ideas/{id}/funding:
+    put:
+      summary: Update idea funding information
+      operationId: updateIdeaFunding
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FundingRequest'
+      responses:
+        '200':
+          description: Idea funding updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowUpdateResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${ideaWorkflow}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+
 
 components:
   schemas:
@@ -744,6 +1062,157 @@ components:
         idea_id:
           type: string
           example: "UUID"
+
+    CreateDraftIdeaRequest:
+      type: object
+      required:
+        - pathway_id
+        - rti_year
+        - product_type
+        - product_id
+        - brand_id
+        - ta_id
+        - franchise_id
+        - origin_request
+        - strategic_rationale
+        - monadic_or_comparative
+        - target_aspirational_claim
+        - research_proposal
+        - launch_claim
+        - status_id
+        - stage_id
+      properties:
+        pathway_id:
+          type: integer
+        rti_year:
+          type: integer
+        product_type:
+          type: string
+          enum: [ATP, Key Product]
+        product_id:
+          type: integer
+        brand_id:
+          type: integer
+        ta_id:
+          type: integer
+        franchise_id:
+          type: integer
+        origin_request:
+          type: string
+        strategic_rationale:
+          type: string
+        monadic_or_comparative:
+          type: string
+        target_aspirational_claim:
+          type: string
+        research_proposal:
+          type: string
+        launch_claim:
+          type: boolean
+        status_id:
+          type: integer
+        stage_id:
+          type: integer
+        created_by:
+          type: integer
+        updated_by:
+          type: integer
+
+    ReviewedIdeaRequest:
+      type: object
+      required:
+        - status_id
+      properties:
+        status_id:
+          type: integer
+        comment:
+          type: string
+        updated_by:
+          type: integer
+
+    AssessedIdeaRequest:
+      type: object
+      required:
+        - status_id
+        - pos
+        - pos_reasons
+      properties:
+        status_id:
+          type: integer
+        pos:
+          type: number
+          format: decimal
+          minimum: 0
+          maximum: 100
+        pos_reasons:
+          type: string
+        comment:
+          type: string
+        updated_by:
+          type: integer
+
+    HarmonizationIdeaRequest:
+      type: object
+      required:
+        - status_id
+      properties:
+        status_id:
+          type: integer
+        comment:
+          type: string
+        updated_by:
+          type: integer
+
+    ProductPrioritizationRequest:
+      type: object
+      required:
+        - status_id
+        - ranking_brand
+      properties:
+        status_id:
+          type: integer
+        ranking_brand:
+          type: integer
+        comment:
+          type: string
+        updated_by:
+          type: integer
+
+    TAPrioritizationRequest:
+      type: object
+      required:
+        - ranking_franchise
+      properties:
+        ranking_franchise:
+          type: integer
+        comment:
+          type: string
+        updated_by:
+          type: integer
+
+    FundingRequest:
+      type: object
+      required:
+        - value_id
+        - status_id
+      properties:
+        value_id:
+          type: integer
+        status_id:
+          type: integer
+        updated_by:
+          type: integer
+
+    WorkflowUpdateResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+        idea_id:
+          type: integer
 
     # Nested models used in response
     FranchiseModel:
@@ -939,8 +1408,8 @@ components:
       type: object
       description: All fields from idea creation can be updated. None are required, so partial updates are possible.
       properties:
-        research_pathway:
-          type: string
+        pathway_id:
+          type: integer
         rti_year:
           type: integer
         product_type:
@@ -1460,46 +1929,7 @@ components:
           type: string
           example: "Study detail deleted successfully"
 
-    # Email Schemas
-    SendEmailRequest:
-      type: object
-      required:
-        - idea_id
-        - to_email
-        - subject
-        - body
-      properties:
-        idea_id:
-          type: integer
-          description: ID of the idea associated with this email notification
-          example: 123
-        to_email:
-          type: string
-          format: email
-          description: Recipient email address
-          example: "recipient@example.com"
-        subject:
-          type: string
-          description: Email subject line
-          example: "Email Subject"
-        body:
-          type: string
-          description: Email body content (plain text)
-          example: "Email body content"
-        changed_by:
-          type: integer
-          description: User ID who triggered the email (optional, defaults to 2)
-          example: 2
 
-    SendEmailResponse:
-      type: object
-      properties:
-        status:
-          type: integer
-          example: 200
-        message:
-          type: string
-          example: "Email sent successfully"
 
   securitySchemes:
     lambda_auth:

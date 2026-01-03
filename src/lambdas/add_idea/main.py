@@ -6,10 +6,13 @@ from src.utils.constants import (
     ERR_INVALID_JSON,
     HTTP_201_CREATED,
     METHOD_POST,
-    MSG_IDEA_CREATED
+    MSG_IDEA_CREATED,
+    EVENT_IDEA_SUBMITTED
 )
 from src.helpers.errors import bad_request_error, handle_error
 from src.helpers.http import ok_response
+from src.helpers.audit_helper import log_audit
+
 
 from src.utils.db_connection_env import execute_query
 
@@ -47,7 +50,6 @@ def lambda_handler(event, context):
         
         # Log audit entry with all inserted fields
         if inserted:
-            from src.helpers.audit_helper import log_audit
             log_audit(
                 entity_type="ideas",
                 entity_id=inserted["idea_id"],
@@ -55,6 +57,20 @@ def lambda_handler(event, context):
                 action="POST",
                 changed_by=data.get("created_by", 2)
             )
+            
+            # Send notification email in parallel (non-blocking)
+            try:
+                from src.helpers.notification_helper import send_notification_email
+                logger.info(f"Sending notification for idea_id={inserted['idea_id']}")
+                send_notification_email(
+                    entity_id=inserted["idea_id"],
+                    entity_type="ideas",
+                    user_id=data.get("created_by", 2),
+                    event=EVENT_IDEA_SUBMITTED
+                )
+            except Exception as notif_err:
+                # Log error but don't fail the idea creation
+                logger.error(f"Notification failed but idea created successfully: {str(notif_err)}")
         
         return ok_response(
             idea_id=rows[0]["idea_id"],
@@ -71,7 +87,7 @@ if __name__ == "__main__":
     import json
 
     payload = {
-        "research_pathway": " Test Insights abc development",
+        "pathway_id": 1,
         "rti_year": 2029,
         "product_type": "ATP test",
         "stage_id": 1,

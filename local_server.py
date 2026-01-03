@@ -33,8 +33,9 @@ from src.lambdas.delete_idea.main import lambda_handler as delete_idea_handler
 from src.lambdas.comments.main import lambda_handler as comments_handler
 from src.lambdas.study_details.main import lambda_handler as study_details_handler
 from src.lambdas.export_idea.main import lambda_handler as export_idea_handler
-from src.lambdas.send_email.main import lambda_handler as send_email_handler
+# from src.lambdas.send_email.main import lambda_handler as send_email_handler
 from src.lambdas.dropdown_values.main import lambda_handler as dropdown_values_handler
+from src.lambdas.idea_workflow.main import lambda_handler as idea_workflow_handler
 
 
 def create_lambda_event(method, path_params=None, query_params=None, body=None):
@@ -342,6 +343,65 @@ def ideas_by_email_or_id(email_or_id):
 
 
 # ============================================
+# IDEA WORKFLOW ENDPOINTS
+# ============================================
+@app.route('/ideas/draft', methods=['POST'])
+def ideas_draft():
+    event = create_lambda_event('POST', body=request.get_data(as_text=True))
+    event['path'] = '/ideas/draft'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
+@app.route('/ideas/<int:id>/reviewed', methods=['PUT'])
+def ideas_reviewed(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/reviewed'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
+@app.route('/ideas/<int:id>/assessed', methods=['PUT'])
+def ideas_assessed(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/assessed'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
+@app.route('/ideas/<int:id>/harmonization', methods=['PUT'])
+def ideas_harmonization(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/harmonization'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
+@app.route('/ideas/<int:id>/product-prioritization', methods=['PUT'])
+def ideas_product_prioritization(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/product-prioritization'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
+@app.route('/ideas/<int:id>/ta-prioritization', methods=['PUT'])
+def ideas_ta_prioritization(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/ta-prioritization'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
+@app.route('/ideas/<int:id>/funding', methods=['PUT'])
+def ideas_funding(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/funding'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
+# ============================================
 # COMMENTS ENDPOINTS
 # ============================================
 @app.route('/comments', methods=['POST'])
@@ -446,6 +506,13 @@ def health_check():
             ],
             'ideas_management': [
                 '/ideas',
+                '/ideas/draft',
+                '/ideas/<id>/reviewed',
+                '/ideas/<id>/assessed',
+                '/ideas/<id>/harmonization',
+                '/ideas/<id>/product-prioritization',
+                '/ideas/<id>/ta-prioritization',
+                '/ideas/<id>/funding',
                 '/comments',
                 '/study_details',
                 '/export_idea',
@@ -488,6 +555,15 @@ if __name__ == '__main__':
     print("  - /ideas (POST)")
     print("  - /ideas/<email> (GET with query params)")
     print("  - /ideas/<idea_id> (GET, PUT, DELETE)")
+    print("\nIdea Workflow:")
+    print("  - /ideas/draft (POST)")
+    print("  - /ideas/<id>/reviewed (PUT)")
+    print("  - /ideas/<id>/assessed (PUT)")
+    print("  - /ideas/<id>/harmonization (PUT)")
+    print("  - /ideas/<id>/product-prioritization (PUT)")
+    print("  - /ideas/<id>/ta-prioritization (PUT)")
+    print("  - /ideas/<id>/funding (PUT)")
+    print("\nComments & Study Details:")
     print("  - /comments (POST)")
     print("  - /comments/<entity_id> (GET)")
     print("  - /comments/<id> (PUT, DELETE)")
