@@ -1008,7 +1008,7 @@ components:
     CreateIdeaRequest:
       type: object
       required:
-        - research_pathway
+        - pathway_id
         - rti_year
         - product_type
         - product_id
@@ -1021,9 +1021,11 @@ components:
         - target_aspirational_claim
         - research_proposal
         - launch_claim
+        - status_id
+        - stage_id
       properties:
-        research_pathway:
-          type: string
+        pathway_id:
+          type: integer
         rti_year:
           type: integer
         product_type:
@@ -1049,6 +1051,14 @@ components:
           type: string
         launch_claim:
           type: boolean
+        status_id:
+          type: integer
+        stage_id:
+          type: integer
+        created_by:
+          type: integer
+        updated_by:
+          type: integer
 
     CreateIdeaResponse:
       type: object

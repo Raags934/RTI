@@ -35,9 +35,21 @@ def test_add_idea_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.add_idea.main", fake_execute)
 
     payload = {
-        "research_pathway": "Path",
+        "pathway_id": 1,
         "rti_year": 2030,
-        "product_type": "Test",
+        "product_type": "ATP",
+        "product_id": 1,
+        "brand_id": 1,
+        "ta_id": 1,
+        "franchise_id": 1,
+        "origin_request": "Test Request",
+        "strategic_rationale": "Test Rationale",
+        "monadic_or_comparative": "Comparative",
+        "target_aspirational_claim": "Test Claim",
+        "research_proposal": "Test Proposal",
+        "launch_claim": True,
+        "status_id": 1,
+        "stage_id": 1,
     }
     event = base_event.copy()
     event["body"] = json.dumps(payload)
@@ -100,9 +112,21 @@ def test_add_idea_with_both_execute_functions(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.add_idea.main", fake_execute)
 
     payload = {
-        "research_pathway": "Path",
+        "pathway_id": 1,
         "rti_year": 2030,
-        "product_type": "Test",
+        "product_type": "ATP",
+        "product_id": 1,
+        "brand_id": 1,
+        "ta_id": 1,
+        "franchise_id": 1,
+        "origin_request": "Test Request",
+        "strategic_rationale": "Test Rationale",
+        "monadic_or_comparative": "Comparative",
+        "target_aspirational_claim": "Test Claim",
+        "research_proposal": "Test Proposal",
+        "launch_claim": True,
+        "status_id": 1,
+        "stage_id": 1,
     }
     event = base_event.copy()
     event["body"] = json.dumps(payload)
