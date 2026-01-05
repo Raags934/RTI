@@ -49,7 +49,6 @@ def test_add_idea_success(monkeypatch, base_event):
         "research_proposal": "Test Proposal",
         "launch_claim": True,
         "status_id": 1,
-        "stage_id": 1,
     }
     event = base_event.copy()
     event["body"] = json.dumps(payload)
@@ -126,7 +125,6 @@ def test_add_idea_with_both_execute_functions(monkeypatch, base_event):
         "research_proposal": "Test Proposal",
         "launch_claim": True,
         "status_id": 1,
-        "stage_id": 1,
     }
     event = base_event.copy()
     event["body"] = json.dumps(payload)

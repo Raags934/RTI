@@ -90,7 +90,6 @@ if __name__ == "__main__":
         "pathway_id": 1,
         "rti_year": 2029,
         "product_type": "ATP test",
-        "stage_id": 1,
         "status_id": 1,
         "product_id": 1,
         "brand_id": 1,

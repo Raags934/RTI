@@ -1027,7 +1027,6 @@ components:
         - research_proposal
         - launch_claim
         - status_id
-        - stage_id
       properties:
         pathway_id:
           type: integer
@@ -1057,8 +1056,6 @@ components:
         launch_claim:
           type: boolean
         status_id:
-          type: integer
-        stage_id:
           type: integer
         created_by:
           type: integer
@@ -1095,7 +1092,6 @@ components:
         - research_proposal
         - launch_claim
         - status_id
-        - stage_id
       properties:
         pathway_id:
           type: integer
@@ -1125,8 +1121,6 @@ components:
         launch_claim:
           type: boolean
         status_id:
-          type: integer
-        stage_id:
           type: integer
         created_by:
           type: integer

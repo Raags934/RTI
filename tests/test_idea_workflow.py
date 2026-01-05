@@ -61,7 +61,6 @@ def test_create_draft_idea_success(monkeypatch, base_event):
         "research_proposal": "Test Proposal",
         "launch_claim": True,
         "status_id": 1,
-        "stage_id": 1,
         "created_by": 1
     }
     

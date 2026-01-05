@@ -242,7 +242,14 @@ CREATE TABLE comments (
     updated_at TIMESTAMP,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     flag_soft_lock BOOLEAN NOT NULL DEFAULT FALSE,
-    parent_comment_id BIGINT
+    parent_comment_id BIGINT,
+
+    -- New column for workflow stage relation
+    stage_id BIGINT NOT NULL,
+    CONSTRAINT fk_comment_stage
+        FOREIGN KEY (stage_id)
+        REFERENCES workflow_stages(stage_id)
+        ON DELETE SET NULL
 );
 
 -- AUDIT LOG
