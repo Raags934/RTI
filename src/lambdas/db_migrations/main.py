@@ -17,6 +17,13 @@ def lambda_handler(event=None, context=None):
     seed_files = ["seedData"]
     load_products_list = True
 
+    # clean_db = False
+    # schema_files = ["views"]
+    # alter_files = []
+    # procedure_files = []
+    # seed_files = []
+    # load_products_list = False
+
     try:
 
         if clean_db:

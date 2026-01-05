@@ -2,18 +2,17 @@ DROP VIEW IF EXISTS vw_idea;
 DROP VIEW IF EXISTS vw_idea_study_comments;
 
 /* ============================================================
-   VIEW 1: vw_idea
-   - Idea details
-   - Assigned users (JSON array)
-   - NO study details
-   - NO comments
+   VIEW 1: vw_idea  
+   - Idea details  
+   - Assigned users (JSON array)  
+   - NO study details  
+   - NO comments  
    ============================================================ */
 CREATE OR REPLACE VIEW vw_idea AS
 SELECT
   -- IDEA FIELDS
   i.idea_id,
   i.idea_uid,
-  i.stage_id,
   i.status_id,
   i.pathway_id,
   i.rti_year,
@@ -33,20 +32,10 @@ SELECT
   i.pos_reasons,
   i.ranking_brand,
   i.ranking_franchise,
-  i.funding_status,
   i.funding_source,
   i.flag_unlock,
   i.created_at,
   i.updated_at,
-
-  -- Stage
-  json_build_object(
-    'stage_id', ws.stage_id,
-    'stage_name', ws.stage_name,
-    'order_index', ws.order_index,
-    'description', ws.description,
-    'flag_soft_lock', ws.flag_soft_lock
-  ) AS stage,
 
   -- Status
   json_build_object(
@@ -126,22 +115,20 @@ LEFT JOIN products p ON p.product_id = i.product_id
 LEFT JOIN therapeutic_areas ta ON ta.ta_id = i.ta_id
 LEFT JOIN users cu ON cu.user_id = i.created_by
 LEFT JOIN users uu ON uu.user_id = i.updated_by
-LEFT JOIN workflow_stages ws ON ws.stage_id = i.stage_id
 LEFT JOIN workflow_statuses wst ON wst.status_id = i.status_id;
 
 /* ============================================================
-   VIEW 2: vw_idea_study_comments
-   - Idea details
-   - Assigned users (JSON array)
-   - Study details (JSON array)
-   - Comments (JSON array)
+   VIEW 2: vw_idea_study_comments  
+   - Idea details  
+   - Assigned users (JSON array)  
+   - Study details (JSON array)  
+   - Comments (JSON array)  
    ============================================================ */
 CREATE OR REPLACE VIEW vw_idea_study_comments AS
 SELECT
   -- IDEA FIELDS
   i.idea_id,
   i.idea_uid,
-  i.stage_id,
   i.status_id,
   i.pathway_id,
   i.rti_year,
@@ -161,20 +148,10 @@ SELECT
   i.pos_reasons,
   i.ranking_brand,
   i.ranking_franchise,
-  i.funding_status,
   i.funding_source,
   i.flag_unlock,
   i.created_at,
   i.updated_at,
-
-  -- Stage
-  json_build_object(
-    'stage_id', ws.stage_id,
-    'stage_name', ws.stage_name,
-    'order_index', ws.order_index,
-    'description', ws.description,
-    'flag_soft_lock', ws.flag_soft_lock
-  ) AS stage,
 
   -- Status
   json_build_object(
@@ -246,10 +223,10 @@ SELECT
     'created_at', uu.created_at
   ) AS updated_by,
 
-  -- STUDY DETAILS (ARRAY)
+
   COALESCE(sd.study_details, '[]'::json) AS study_details,
 
-  -- COMMENTS (ARRAY)
+
   COALESCE(c.comments, '[]'::json) AS comments
 
 FROM ideas i
@@ -260,56 +237,55 @@ LEFT JOIN products p ON p.product_id = i.product_id
 LEFT JOIN therapeutic_areas ta ON ta.ta_id = i.ta_id
 LEFT JOIN users cu ON cu.user_id = i.created_by
 LEFT JOIN users uu ON uu.user_id = i.updated_by
-LEFT JOIN workflow_stages ws ON ws.stage_id = i.stage_id
 LEFT JOIN workflow_statuses wst ON wst.status_id = i.status_id
 
--- LATERAL JOIN FOR STUDY DETAILS
+-- ⭐ LATERAL JOIN FOR STUDY DETAILS
 LEFT JOIN LATERAL (
-  SELECT json_agg(
-    json_build_object(
-      'study_id', sd.study_id,
-      'study_type', sd.study_type,
-      'research_question', sd.research_question,
-      'potential_claims', sd.potential_claims,
-      'primary_endpoints', sd.primary_endpoints,
-      'secondary_endpoints', sd.secondary_endpoints,
-      'estimated_start_date', sd.estimated_start_date,
-      'estimated_csr_date', sd.estimated_csr_date,
-      'estimated_sample_size', sd.estimated_sample_size,
-      'total_estimated_budget', sd.total_estimated_budget,
-      'budget_currency', sd.budget_currency,
-      'estimated_spend_plus_1', sd.estimated_spend_plus_1,
-      'estimated_spend_plus_2', sd.estimated_spend_plus_2,
-      'estimated_spend_plus_3', sd.estimated_spend_plus_3,
-      'pos', sd.pos,
-      'status', sd.status,
-      'regions_accepting_submissions', sd.regions_accepting_submissions,
-      'flag_soft_lock', sd.flag_soft_lock,
-      'created_by', sd.created_by,
-      'updated_by', sd.updated_by,
-      'created_at', sd.created_at,
-      'updated_at', sd.updated_at
-    )
-  ) AS study_details
-  FROM study_details sd
-  WHERE sd.idea_id = i.idea_id
+    SELECT json_agg(
+        json_build_object(
+            'study_id', sd.study_id,
+            'study_type', sd.study_type,
+            'research_question', sd.research_question,
+            'potential_claims', sd.potential_claims,
+            'primary_endpoints', sd.primary_endpoints,
+            'secondary_endpoints', sd.secondary_endpoints,
+            'estimated_start_date', sd.estimated_start_date,
+            'estimated_csr_date', sd.estimated_csr_date,
+            'estimated_sample_size', sd.estimated_sample_size,
+            'total_estimated_budget', sd.total_estimated_budget,
+            'budget_currency', sd.budget_currency,
+            'estimated_spend_plus_1', sd.estimated_spend_plus_1,
+            'estimated_spend_plus_2', sd.estimated_spend_plus_2,
+            'estimated_spend_plus_3', sd.estimated_spend_plus_3,
+            'pos', sd.pos,
+            'status', sd.status,
+            'regions_accepting_submissions', sd.regions_accepting_submissions,
+            'flag_soft_lock', sd.flag_soft_lock,
+            'created_by', sd.created_by,
+            'updated_by', sd.updated_by,
+            'created_at', sd.created_at,
+            'updated_at', sd.updated_at
+        )
+    ) AS study_details
+    FROM study_details sd
+    WHERE sd.idea_id = i.idea_id
 ) sd ON TRUE
 
--- LATERAL JOIN FOR COMMENTS
+-- ⭐ LATERAL JOIN FOR COMMENTS
 LEFT JOIN LATERAL (
-  SELECT json_agg(
-    json_build_object(
-      'comment_id', c.comment_id,
-      'comment_text', c.comment_text,
-      'commented_by', c.commented_by,
-      'comment_date', c.comment_date,
-      'updated_at', c.updated_at,
-      'is_active', c.is_active,
-      'flag_soft_lock', c.flag_soft_lock,
-      'parent_comment_id', c.parent_comment_id
-    )
-  ) AS comments
-  FROM comments c
-  WHERE c.entity_type = 'ideas'
-    AND c.entity_id = i.idea_id
+    SELECT json_agg(
+        json_build_object(
+            'comment_id', c.comment_id,
+            'comment_text', c.comment_text,
+            'commented_by', c.commented_by,
+            'comment_date', c.comment_date,
+            'updated_at', c.updated_at,
+            'is_active', c.is_active,
+            'flag_soft_lock', c.flag_soft_lock,
+            'parent_comment_id', c.parent_comment_id
+        )
+    ) AS comments
+    FROM comments c
+    WHERE c.entity_type = 'ideas'
+      AND c.entity_id = i.idea_id
 ) c ON TRUE;

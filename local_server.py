@@ -308,20 +308,29 @@ def research_pathways_by_id(id):
 # ============================================
 # IDEAS ENDPOINTS
 # ============================================
-@app.route('/ideas', methods=['POST'])
+@app.route('/ideas', methods=['GET', 'POST'])
 def ideas_create():
-    event = create_lambda_event('POST', body=request.get_data(as_text=True))
-    response = add_idea_handler(event, None)
-    return handle_lambda_response(response)
+    if request.method == 'GET':
+        # GET all ideas with optional query parameters
+        query_params = dict(request.args)
+        event = create_lambda_event('GET', query_params=query_params if query_params else None)
+        response = get_all_ideas_handler(event, None)
+        return handle_lambda_response(response)
+    
+    elif request.method == 'POST':
+        event = create_lambda_event('POST', body=request.get_data(as_text=True))
+        response = add_idea_handler(event, None)
+        return handle_lambda_response(response)
 
 
 @app.route('/ideas/<path:email_or_id>', methods=['GET', 'PUT', 'DELETE'])
 def ideas_by_email_or_id(email_or_id):
     # Check if it's an email (contains @) or an ID
     if '@' in email_or_id:
-        # GET all ideas by email
+        # GET all ideas by email (legacy support)
         query_params = dict(request.args)
-        event = create_lambda_event('GET', path_params={'email': email_or_id}, query_params=query_params if query_params else None)
+        query_params['email'] = email_or_id
+        event = create_lambda_event('GET', query_params=query_params)
         response = get_all_ideas_handler(event, None)
         return handle_lambda_response(response)
     else:
@@ -415,7 +424,7 @@ def comments_create():
 def comments_by_id(id):
     if request.method == 'GET':
         # GET comments by entity_id
-        event = create_lambda_event('GET', path_params={'entity_id': str(id)})
+        event = create_lambda_event('GET', path_params={'id': str(id)})
         response = comments_handler(event, None)
         return handle_lambda_response(response)
     
@@ -444,7 +453,7 @@ def study_details_create():
 def study_details_by_id(id):
     if request.method == 'GET':
         # GET study details by idea_id
-        event = create_lambda_event('GET', path_params={'idea_id': str(id)})
+        event = create_lambda_event('GET', path_params={'id': str(id)})
         response = study_details_handler(event, None)
         return handle_lambda_response(response)
     

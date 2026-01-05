@@ -14,12 +14,8 @@ logger.setLevel(logging.INFO)
 def lambda_handler(event, context):
     try:
         logger.info("Incoming event: %s", json.dumps(event))
-        path_params = event.get("pathParameters") or {}
-        email = path_params.get("email")
-
-        if not email:
-            qs = event.get("queryStringParameters") or {}
-            email = qs.get("email")
+        qs = event.get("queryStringParameters") or {}
+        email = qs.get("email")
 
         if not email:
             raise bad_request_error(ERR_EMAIL_REQUIRED)
@@ -44,12 +40,12 @@ def lambda_handler(event, context):
 
 
 if __name__ == "__main__":
-    # Simulate API Gateway proxy GET /ideas?status=approved&franchise=Vision&therapeutic_area=Glaucoma
+    # Simulate API Gateway proxy GET /ideas?email=sachin@example.com
     event = {
-        "resource": "/ideas/{email}",
+        "resource": "/ideas",
         "path": "/ideas",
         "httpMethod": "GET",
-        "pathParameters": {"email": "sachin@example.com"},
+        "queryStringParameters": {"email": "sachin@example.com"},
         "headers": {"Content-Type": "application/json"},
         "requestContext": {"requestId": "local-abc-123", "stage": "dev"},
         "body": None,

@@ -51,6 +51,11 @@ paths:
       tags: [Ideas (CRUD Operations)]
       parameters:
         - in: query
+          name: email
+          schema:
+            type: string
+          description: Optional email filter to get ideas for a specific user
+        - in: query
           name: status
           schema:
             type: string

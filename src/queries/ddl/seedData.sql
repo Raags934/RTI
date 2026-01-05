@@ -164,14 +164,16 @@ ON CONFLICT DO NOTHING;
 -- WORKFLOW STAGES (use PRODUCT_PRIORITIZATION)
 -- ============================================
 INSERT INTO workflow_stages (stage_name, order_index, description) VALUES
-('DRAFT', 1, 'Draft phase for early idea development'),
-('IDEATION', 2, 'Ideas created and submitted'),
-('REVIEW', 3, 'Ideas reviewed for completeness and quality'),
-('ASSESSMENT', 4, 'Ideas assessed for feasibility and impact'),
-('HARMONIZATION', 5, 'Ideas harmonized and aligned across functions'),
+('DRAFT', 0, 'Draft phase for early idea development'),
+('IDEATION', 1, 'Ideas created and submitted'),
+('REVIEW', 2, 'Ideas reviewed for completeness and quality'),
+('ASSESSMENT', 3, 'Ideas assessed for feasibility and impact'),
+('HARMONIZATION', 4, 'Ideas harmonized and aligned across functions'),
+('DATA_CHECK', 5, 'Perform Datacheck and move to prioritization'),
 ('PRODUCT_PRIORITIZATION', 6, 'Product-level ranking and prioritization'),
 ('TA_PRIORITIZATION', 7, 'Therapeutic area-level ranking'),
-('FUNDING', 8, 'Funding decision stage')
+('FUNDING', 8, 'Funding decision stage'),
+('FINISH',9, 'Marked ideas as funded or non funded')
 ON CONFLICT (stage_name) DO UPDATE
 SET order_index = EXCLUDED.order_index,
     description = EXCLUDED.description;
@@ -179,21 +181,22 @@ SET order_index = EXCLUDED.order_index,
 -- ============================================
 -- WORKFLOW STATUSES (use PRODUCT_RANKED + product ranking wording)
 -- ============================================
-INSERT INTO workflow_statuses (status_name, pending_with, description) VALUES
-('DRAFT', 'Submission', 'Idea is in draft state'),
-('NEED_INFO', 'Editing', 'Additional information required'),
-('ABANDONED', '', 'Idea has been abandoned'),
-('CREATED', 'Review', 'Idea created and pending review'),
-('REVIEWED', 'Assessment', 'Idea reviewed and ready for assessment'),
-('ASSESSED', 'Harmonization', 'Idea assessed and ready for harmonization'),
-('STUDY_ADDED', 'Harmonization', 'Study details added'),
-('PILOT_ADDED', 'Harmonization', 'Pilot details added'),
-('HARMONIZED', 'Data check', 'Idea harmonized and ready for data check'),
-('DATA_CHECKED', 'Product ranking', 'Data validated'),
-('PRODUCT_RANKED', 'Therapeutic area ranking', 'Product ranking completed'),
-('TA_RANKED', 'Funding', 'TA ranking completed'),
-('FUNDED', '', 'Idea approved for funding'),
-('NOT_FUNDED', '', 'Idea not approved for funding')
+INSERT INTO workflow_statuses (status_name, pending_with, description, stage_order_index) VALUES
+('DRAFT', 'Submission', 'Idea is in draft state',1),
+('RESET', 'Submission', 'Ideas reset tot ideation phase',1),
+('NEED_INFO', 'Editing', 'Additional information required',1),
+('ABANDONED', '', 'Idea has been abandoned',1),
+('CREATED', 'Review', 'Idea created and pending review',2),
+('REVIEWED', 'Assessment', 'Idea reviewed and ready for assessment',3),
+('ASSESSED', 'Harmonization', 'Idea assessed and ready for harmonization',4),
+('STUDY_ADDED', 'Harmonization', 'Study details added',4),
+('PILOT_ADDED', 'Harmonization', 'Pilot details added',4),
+('HARMONIZED', 'Data check', 'Idea harmonized and ready for data check',5),
+('DATA_CHECKED', 'Product ranking', 'Data validated',6),
+('PRODUCT_RANKED', 'Therapeutic area ranking', 'Product ranking completed',7),
+('TA_RANKED', 'Funding', 'TA ranking completed',8),
+('FUNDED', '', 'Idea approved for funding',9),
+('NOT_FUNDED', '', 'Idea not approved for funding',9)
 ON CONFLICT (status_name) DO UPDATE
 SET pending_with = EXCLUDED.pending_with,
     description  = EXCLUDED.description;
@@ -202,160 +205,159 @@ SET pending_with = EXCLUDED.pending_with,
 -- 30 IDEAS — FIXED: use pathway_id (lookup by name)
 -- ============================================
 INSERT INTO ideas (
-  stage_id, status_id, pathway_id, rti_year,
-  product_type,
+  status_id, pathway_id, rti_year,
+  product_type,        -- dropdown code
   franchise_id, ta_id, brand_id, product_id,
-  origin_request,
+  origin_request,      -- dropdown code
   strategic_rationale,
-  monadic_or_comparative,
+  monadic_or_comparative,  -- dropdown code
   target_aspirational_claim,
   research_proposal,
   launch_claim,
-  rti_unique_id,
+  rti_unique_id,       -- must be NULL/empty
   pos,
   pos_reasons,
   ranking_brand,
   ranking_franchise,
-  funding_status,
-  funding_source,
-  created_by
+  funding_source,      -- dropdown code
+  created_by           -- user_id
 )
 VALUES
 -- 1
-(1, 1, 1, 2025, 'ATP_RND', 1, 1, 1, 1, 'FRANCHISE', 'Rationale 1', 'MONADIC',
- 'Claim 1', NULL, TRUE, NULL, 0, 'Initial reasons', NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+( 1, 1, 2025, 'ATP_RND', 1, 1, 1, 1, 'FRANCHISE', 'Rationale 1', 'MONADIC',
+ 'Claim 1', NULL, TRUE, NULL, 0, 'Initial reasons', NULL, NULL, 'DATA_GEN_BUDGET', 1),
 
 -- 2
-(2, 2, 2, 2025, 'TIER_2_3_RND', 2, 2, 2, 2, 'US_MARKETING', 'Rationale 2', 'COMPARATIVE',
- NULL, 'Proposal 2', FALSE, NULL, 1.5, '', NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2),
+(2, 2, 2025, 'TIER_2_3_RND', 2, 2, 2, 2, 'US_MARKETING', 'Rationale 2', 'COMPARATIVE',
+ NULL, 'Proposal 2', FALSE, NULL, 1.5, '', NULL, NULL, 'RND_BUDGET', 2),
 
 -- 3
-(3, 3, 3, 2025, 'STRATEGIC_EXISTING', 3, 3, 3, 3, 'HEOR', 'Rationale 3', 'MONADIC',
- 'Claim 3', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, '', 'DATA_GEN_BUDGET', 3),
+(3, 3, 2025, 'STRATEGIC_EXISTING', 3, 3, 3, 3, 'HEOR', 'Rationale 3', 'MONADIC',
+ 'Claim 3', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'DATA_GEN_BUDGET', 3),
 
 -- 4
-(4, 4, 4, 2025, 'OTHER_EXISTING', 1, 1, 1, 2, 'IMG', 'Rationale 4', 'COMPARATIVE',
- NULL, 'Proposal 4', FALSE, NULL, 0, 'Reason 4', 1, NULL, 'FUNDED', 'RND_BUDGET', 4),
+(4, 4, 2025, 'OTHER_EXISTING', 1, 1, 1, 2, 'IMG', 'Rationale 4', 'COMPARATIVE',
+ NULL, 'Proposal 4', FALSE, NULL, 0, 'Reason 4', 1, NULL, 'RND_BUDGET', 4),
 
 -- 5
-(5, 5, 5, 2025, 'ATP_RND', 2, 2, 2, 3, 'MEDICAL_DIRECTORS', 'Rationale 5', 'MONADIC',
- 'Claim 5', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+(5, 5, 2025, 'ATP_RND', 2, 2, 2, 3, 'MEDICAL_DIRECTORS', 'Rationale 5', 'MONADIC',
+ 'Claim 5', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'DATA_GEN_BUDGET', 1),
 
 -- 6
-(6, 6, 6, 2025, 'TIER_2_3_RND', 3, 3, 3, 1, 'COUNTRY_SPECIFIC', 'Rationale 6', 'COMPARATIVE',
- NULL, 'Proposal 6', FALSE, NULL, 2.0, 'POS details', NULL, 2, 'NOT_FUNDED', 'RND_BUDGET', 2),
+(6, 6, 2025, 'TIER_2_3_RND', 3, 3, 3, 1, 'COUNTRY_SPECIFIC', 'Rationale 6', 'COMPARATIVE',
+ NULL, 'Proposal 6', FALSE, NULL, 2.0, 'POS details', NULL, 2, 'RND_BUDGET', 2),
 
 -- 7
-(7, 7, 1, 2025, 'STRATEGIC_EXISTING', 1, 2, 3, 2, 'FRANCHISE', 'Rationale 7', 'MONADIC',
- 'Claim 7', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 3),
+(7, 1, 2025, 'STRATEGIC_EXISTING', 1, 2, 3, 2, 'FRANCHISE', 'Rationale 7', 'MONADIC',
+ 'Claim 7', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'DATA_GEN_BUDGET', 3),
 
 -- 8
-(8, 8, 2, 2025, 'OTHER_EXISTING', 2, 3, 1, 3, 'US_MARKETING', 'Rationale 8', 'COMPARATIVE',
- NULL, 'Proposal 8', FALSE, NULL, 0.5, '', NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+(8, 2, 2025, 'OTHER_EXISTING', 2, 3, 1, 3, 'US_MARKETING', 'Rationale 8', 'COMPARATIVE',
+ NULL, 'Proposal 8', FALSE, NULL, 0.5, '', NULL, NULL, 'RND_BUDGET', 4),
 
 -- 9
-(1, 9, 3, 2025, 'ATP_RND', 3, 1, 2, 1, 'HEOR', 'Rationale 9', 'MONADIC',
- 'Claim 9', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+(9, 3, 2025, 'ATP_RND', 3, 1, 2, 1, 'HEOR', 'Rationale 9', 'MONADIC',
+ 'Claim 9', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'DATA_GEN_BUDGET', 1),
 
 -- 10
-(2, 10, 4, 2025, 'TIER_2_3_RND', 1, 2, 1, 2, 'IMG', 'Rationale 10', 'COMPARATIVE',
- NULL, 'Proposal 10', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2),
+(10, 4, 2025, 'TIER_2_3_RND', 1, 2, 1, 2, 'IMG', 'Rationale 10', 'COMPARATIVE',
+ NULL, 'Proposal 10', FALSE, NULL, NULL, NULL, NULL, NULL, 'RND_BUDGET', 2),
 
 -- 11
-(3, 11, 5, 2025, 'STRATEGIC_EXISTING', 2, 1, 3, 3, 'MEDICAL_DIRECTORS', 'Rationale 11', 'MONADIC',
- 'Claim 11', NULL, TRUE, NULL, 0, '', NULL, 1, 'FUNDED', 'DATA_GEN_BUDGET', 3),
+(11, 5, 2025, 'STRATEGIC_EXISTING', 2, 1, 3, 3, 'MEDICAL_DIRECTORS', 'Rationale 11', 'MONADIC',
+ 'Claim 11', NULL, TRUE, NULL, 0, '', NULL, 1, 'DATA_GEN_BUDGET', 3),
 
 -- 12
-(4, 12, 6, 2025, 'OTHER_EXISTING', 3, 2, 2, 1, 'COUNTRY_SPECIFIC', 'Rationale 12', 'COMPARATIVE',
- NULL, 'Proposal 12', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+(12, 6, 2025, 'OTHER_EXISTING', 3, 2, 2, 1, 'COUNTRY_SPECIFIC', 'Rationale 12', 'COMPARATIVE',
+ NULL, 'Proposal 12', FALSE, NULL, NULL, NULL, NULL, NULL, 'RND_BUDGET', 4),
 
 -- 13
-(5, 13, 1, 2025, 'ATP_RND', 1, 3, 1, 2, 'FRANCHISE', 'Rationale 13', 'MONADIC',
- 'Claim 13', NULL, TRUE, NULL, 3.25, 'Reason 13', NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+(13, 1, 2025, 'ATP_RND', 1, 3, 1, 2, 'FRANCHISE', 'Rationale 13', 'MONADIC',
+ 'Claim 13', NULL, TRUE, NULL, 3.25, 'Reason 13', NULL, NULL, 'DATA_GEN_BUDGET', 1),
 
 -- 14
-(6, 14, 2, 2025, 'TIER_2_3_RND', 2, 1, 2, 3, 'US_MARKETING', 'Rationale 14', 'COMPARATIVE',
- NULL, 'Proposal 14', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2),
+(14, 2, 2025, 'TIER_2_3_RND', 2, 1, 2, 3, 'US_MARKETING', 'Rationale 14', 'COMPARATIVE',
+ NULL, 'Proposal 14', FALSE, NULL, NULL, NULL, NULL, NULL, 'RND_BUDGET', 2),
 
 -- 15
-(7, 1, 3, 2025, 'STRATEGIC_EXISTING', 3, 2, 3, 1, 'HEOR', 'Rationale 15', 'MONADIC',
- 'Claim 15', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, '', 'DATA_GEN_BUDGET', 3),
+(1, 3, 2025, 'STRATEGIC_EXISTING', 3, 2, 3, 1, 'HEOR', 'Rationale 15', 'MONADIC',
+ 'Claim 15', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'DATA_GEN_BUDGET', 3),
 
 -- 16
-(8, 2, 4, 2025, 'OTHER_EXISTING', 1, 1, 1, 3, 'IMG', 'Rationale 16', 'COMPARATIVE',
- NULL, 'Proposal 16', FALSE, NULL, 1.0, '', NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+(2, 4, 2025, 'OTHER_EXISTING', 1, 1, 1, 3, 'IMG', 'Rationale 16', 'COMPARATIVE',
+ NULL, 'Proposal 16', FALSE, NULL, 1.0, '', NULL, NULL, 'RND_BUDGET', 4),
 
 -- 17
-(1, 3, 5, 2025, 'ATP_RND', 2, 2, 2, 1, 'MEDICAL_DIRECTORS', 'Rationale 17', 'MONADIC',
- 'Claim 17', NULL, TRUE, NULL, NULL, NULL, NULL, 2, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+(3, 5, 2025, 'ATP_RND', 2, 2, 2, 1, 'MEDICAL_DIRECTORS', 'Rationale 17', 'MONADIC',
+ 'Claim 17', NULL, TRUE, NULL, NULL, NULL, NULL, 2, 'DATA_GEN_BUDGET', 1),
 
 -- 18
-(2, 4, 6, 2025, 'TIER_2_3_RND', 3, 3, 3, 2, 'COUNTRY_SPECIFIC', 'Rationale 18', 'COMPARATIVE',
- NULL, 'Proposal 18', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2),
+(4, 6, 2025, 'TIER_2_3_RND', 3, 3, 3, 2, 'COUNTRY_SPECIFIC', 'Rationale 18', 'COMPARATIVE',
+ NULL, 'Proposal 18', FALSE, NULL, NULL, NULL, NULL, NULL, 'RND_BUDGET', 2),
 
 -- 19
-(3, 5, 1, 2025, 'STRATEGIC_EXISTING', 1, 2, 1, 3, 'FRANCHISE', 'Rationale 19', 'MONADIC',
- 'Claim 19', NULL, TRUE, NULL, 0, '', 1, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 3),
+(5, 1, 2025, 'STRATEGIC_EXISTING', 1, 2, 1, 3, 'FRANCHISE', 'Rationale 19', 'MONADIC',
+ 'Claim 19', NULL, TRUE, NULL, 0, '', 1, NULL, 'DATA_GEN_BUDGET', 3),
 
 -- 20
-(4, 6, 2, 2025, 'OTHER_EXISTING', 2, 3, 2, 1, 'US_MARKETING', 'Rationale 20', 'COMPARATIVE',
- NULL, 'Proposal 20', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+(6, 2, 2025, 'OTHER_EXISTING', 2, 3, 2, 1, 'US_MARKETING', 'Rationale 20', 'COMPARATIVE',
+ NULL, 'Proposal 20', FALSE, NULL, NULL, NULL, NULL, NULL, 'RND_BUDGET', 4),
 
 -- 21
-(5, 7, 3, 2025, 'ATP_RND', 3, 1, 3, 2, 'HEOR', 'Rationale 21', 'MONADIC',
- 'Claim 21', NULL, TRUE, NULL, NULL, 'Reasons 21', NULL, NULL, '', 'DATA_GEN_BUDGET', 1),
+(7, 3, 2025, 'ATP_RND', 3, 1, 3, 2, 'HEOR', 'Rationale 21', 'MONADIC',
+ 'Claim 21', NULL, TRUE, NULL, NULL, 'Reasons 21', NULL, NULL, 'DATA_GEN_BUDGET', 1),
 
 -- 22
-(6, 8, 4, 2025, 'TIER_2_3_RND', 1, 2, 1, 1, 'IMG', 'Rationale 22', 'COMPARATIVE',
- NULL, 'Proposal 22', FALSE, NULL, 2.75, '', 1, 2, 'NOT_FUNDED', 'RND_BUDGET', 2),
+(8, 4, 2025, 'TIER_2_3_RND', 1, 2, 1, 1, 'IMG', 'Rationale 22', 'COMPARATIVE',
+ NULL, 'Proposal 22', FALSE, NULL, 2.75, '', 1, 2, 'RND_BUDGET', 2),
 
 -- 23
-(7, 9, 5, 2025, 'STRATEGIC_EXISTING', 2, 3, 2, 2, 'MEDICAL_DIRECTORS', 'Rationale 23', 'MONADIC',
- 'Claim 23', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 3),
+(9, 5, 2025, 'STRATEGIC_EXISTING', 2, 3, 2, 2, 'MEDICAL_DIRECTORS', 'Rationale 23', 'MONADIC',
+ 'Claim 23', NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 'DATA_GEN_BUDGET', 3),
 
 -- 24
-(8, 10, 6, 2025, 'OTHER_EXISTING', 3, 1, 3, 3, 'COUNTRY_SPECIFIC', 'Rationale 24', 'COMPARATIVE',
- NULL, 'Proposal 24', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+(10, 6, 2025, 'OTHER_EXISTING', 3, 1, 3, 3, 'COUNTRY_SPECIFIC', 'Rationale 24', 'COMPARATIVE',
+ NULL, 'Proposal 24', FALSE, NULL, NULL, NULL, NULL, NULL, 'RND_BUDGET', 4),
 
 -- 25
-(1, 11, 1, 2025, 'ATP_RND', 1, 1, 2, 1, 'FRANCHISE', 'Rationale 25', 'MONADIC',
- 'Claim 25', NULL, TRUE, NULL, 0, '', NULL, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+(11, 1, 2025, 'ATP_RND', 1, 1, 2, 1, 'FRANCHISE', 'Rationale 25', 'MONADIC',
+ 'Claim 25', NULL, TRUE, NULL, 0, '', NULL, NULL, 'DATA_GEN_BUDGET', 1),
 
 -- 26
-(2, 12, 2, 2025, 'TIER_2_3_RND', 2, 2, 3, 2, 'US_MARKETING', 'Rationale 26', 'COMPARATIVE',
- NULL, 'Proposal 26', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2),
+(12, 2, 2025, 'TIER_2_3_RND', 2, 2, 3, 2, 'US_MARKETING', 'Rationale 26', 'COMPARATIVE',
+ NULL, 'Proposal 26', FALSE, NULL, NULL, NULL, NULL, NULL, 'RND_BUDGET', 2),
 
 -- 27
-(3, 13, 3, 2025, 'STRATEGIC_EXISTING', 3, 3, 1, 3, 'HEOR', 'Rationale 27', 'MONADIC',
- 'Claim 27', NULL, TRUE, NULL, 4.0, 'POS 27', 1, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 3),
+(13, 3, 2025, 'STRATEGIC_EXISTING', 3, 3, 1, 3, 'HEOR', 'Rationale 27', 'MONADIC',
+ 'Claim 27', NULL, TRUE, NULL, 4.0, 'POS 27', 1, NULL, 'DATA_GEN_BUDGET', 3),
 
 -- 28
-(4, 14, 4, 2025, 'OTHER_EXISTING', 1, 1, 2, 1, 'IMG', 'Rationale 28', 'COMPARATIVE',
- NULL, 'Proposal 28', FALSE, NULL, NULL, NULL, NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 4),
+(14, 4, 2025, 'OTHER_EXISTING', 1, 1, 2, 1, 'IMG', 'Rationale 28', 'COMPARATIVE',
+ NULL, 'Proposal 28', FALSE, NULL, NULL, NULL, NULL, NULL, 'RND_BUDGET', 4),
 
 -- 29
-(5, 1, 5, 2025, 'ATP_RND', 2, 2, 3, 2, 'MEDICAL_DIRECTORS', 'Rationale 29', 'MONADIC',
- 'Claim 29', NULL, TRUE, NULL, NULL, NULL, 2, NULL, 'FUNDED', 'DATA_GEN_BUDGET', 1),
+(1, 5, 2025, 'ATP_RND', 2, 2, 3, 2, 'MEDICAL_DIRECTORS', 'Rationale 29', 'MONADIC',
+ 'Claim 29', NULL, TRUE, NULL, NULL, NULL, 2, NULL, 'DATA_GEN_BUDGET', 1),
 
 -- 30
-(6, 2, 6, 2025, 'TIER_2_3_RND', 3, 3, 1, 3, 'COUNTRY_SPECIFIC', 'Rationale 30', 'COMPARATIVE',
- NULL, 'Proposal 30', FALSE, NULL, 1.2, '', NULL, NULL, 'NOT_FUNDED', 'RND_BUDGET', 2);
+(2, 6, 2025, 'TIER_2_3_RND', 3, 3, 1, 3, 'COUNTRY_SPECIFIC', 'Rationale 30', 'COMPARATIVE',
+ NULL, 'Proposal 30', FALSE, NULL, 1.2, '', NULL, NULL, 'RND_BUDGET', 2);
 
 -- ============================================
 -- DROPDOWN TYPES (master)
 -- ============================================
 INSERT INTO dropdown_types (type_name, description)
 VALUES
-  ('Product Type', 'Classification of product initiatives'),
-  ('Origin', 'Request origin or stakeholder group'),
-  ('Monadic or Comparative', 'Study design based on single vs comparative arms'),
-  ('Type of Study', 'Study category/type'),
-  ('Type of claims', 'Regulatory claim type'),
-  ('Type of Claim', 'Marketing claim type'),
-  ('Monad', 'Indicates whether Monadic design is applied'),
-  ('Risk Assessment', 'Risk level categorization'),
-  ('Regions Accepting Submissions', 'Regions open to receive submissions'),
-  ('Funding Source', 'Budget source for funding')
+    ('Product Type', 'Classification of product initiatives'),
+    ('Origin', 'Request origin or stakeholder group'),
+    ('Monadic or Comparative', 'Study design based on single vs comparative arms'),
+    ('Type of Study', 'Study category/type'),
+    ('Type of claims', 'Regulatory claim type'),
+    ('Type of Claim', 'Marketing claim type'),
+    ('Monad', 'Indicates whether Monadic design is applied'),
+    ('Risk Assessment', 'Risk level categorization'),
+    ('Regions Accepting Submissions', 'Regions open to receive submissions'),
+    ('Funding Source', 'Budget source for funding')
 ON CONFLICT (type_name) DO UPDATE
 SET description = EXCLUDED.description;
 
@@ -483,11 +485,11 @@ ON CONFLICT (type_id, value_code) DO NOTHING;
 INSERT INTO notification_templates
 (template_name, event, subject_template, body_template)
 VALUES
-  (
-    'Idea Submitted',
-    'IDEA_SUBMITTED',
-    'Your idea "{{ idea_id }}" has been submitted',
-    'Hello {{ user_name }},
+    (
+        'Idea Submitted',
+        'IDEA_SUBMITTED',
+        'Your idea "{{ idea_id }}" has been submitted',
+        'Hello {{ user_name }},
 
 Thank you for submitting your idea "{{ idea_id }}".
 
@@ -495,12 +497,12 @@ Our team will review it and notify you about the next steps.
 
 Regards,
 Karthik'
-  ),
-  (
-    'Idea Approved',
-    'IDEA_APPROVED',
-    'Your idea "{{ idea_id }}" has been approved',
-    'Hello {{ user_name }},
+    ),
+    (
+        'Idea Approved',
+        'IDEA_APPROVED',
+        'Your idea "{{ idea_id }}" has been approved',
+        'Hello {{ user_name }},
 
 Great news! Your idea "{{ idea_id }}" has been approved.
 
@@ -510,12 +512,12 @@ Next steps:
 
 Regards,
 Karthik'
-  ),
-  (
-    'Idea Rejected',
-    'IDEA_REJECTED',
-    'Your idea "{{ idea_id }}" was not approved',
-    'Hello {{ user_name }},
+    ),
+    (
+        'Idea Rejected',
+        'IDEA_REJECTED',
+        'Your idea "{{ idea_id }}" was not approved',
+        'Hello {{ user_name }},
 
 Thank you for submitting your idea "{{ idea_id }}".
 
@@ -528,12 +530,12 @@ We encourage you to continue sharing your ideas.
 
 Regards,
 Karthik'
-  ),
-  (
-    'Comment Added',
-    'COMMENT_ADDED',
-    'A new comment was added to your idea "{{ idea_id }}"',
-    'Hello {{ user_name }},
+    ),
+    (
+        'Comment Added',
+        'COMMENT_ADDED',
+        'A new comment was added to your idea "{{ idea_id }}"',
+        'Hello {{ user_name }},
 
 A new comment has been added to your idea "{{ idea_id }}".
 
@@ -544,12 +546,12 @@ Added by: {{ commenter_name }}
 
 Regards,
 Karthik'
-  ),
-  (
-    'Idea Status Update',
-    'IDEA_STATUS_UPDATE',
-    'Status update for your idea "{{ idea_id }}"',
-    'Hello {{ user_name }},
+    ),
+    (
+        'Idea Status Update',
+        'IDEA_STATUS_UPDATE',
+        'Status update for your idea "{{ idea_id }}"',
+        'Hello {{ user_name }},
 
 The status of your idea "{{ idea_id }}" has been updated.
 
@@ -560,6 +562,5 @@ Remarks:
 
 Regards,
 Karthik'
-  );
-
-COMMIT;
+    );
+    

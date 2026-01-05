@@ -190,7 +190,7 @@ def test_get_study_details_by_idea_success(monkeypatch):
     
     event = {
         "httpMethod": "GET",
-        "pathParameters": {"idea_id": "1"},
+        "pathParameters": {"id": "1"},
         "queryStringParameters": None
     }
     
@@ -377,7 +377,7 @@ def test_db_error(monkeypatch):
     
     event = {
         "httpMethod": "GET",
-        "pathParameters": {"idea_id": "1"},
+        "pathParameters": {"id": "1"},
         "queryStringParameters": None
     }
     

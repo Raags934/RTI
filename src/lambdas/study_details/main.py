@@ -40,7 +40,7 @@ def lambda_handler(event, context):
         method = event.get("httpMethod")
         path_params = event.get("pathParameters") or {}
         study_id = path_params.get("id")
-        idea_id = path_params.get("idea_id")
+        idea_id = path_params.get("id")  # Changed from "idea_id"
         
         # Route to appropriate operation
         if method == METHOD_POST:

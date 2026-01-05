@@ -12,8 +12,8 @@ class DummyContext:
 
 @pytest.fixture
 def base_event():
-    """Event with email path parameter."""
-    return {"pathParameters": {"email": "test@example.com"}}
+    """Event with email query parameter."""
+    return {"queryStringParameters": {"email": "test@example.com"}}
 
 
 def test_get_all_ideas_success(monkeypatch, base_event):
