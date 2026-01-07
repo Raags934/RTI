@@ -72,8 +72,17 @@ def lambda_handler(event, context):
                 # Log error but don't fail the idea creation
                 logger.error(f"Notification failed but idea created successfully: {str(notif_err)}")
         
+        # Fetch complete idea data from vw_idea view
+        idea_query = """
+            SELECT *
+            FROM vw_idea
+            WHERE idea_id = %s;
+        """
+        idea_rows = execute_query(idea_query, [inserted["idea_id"]])
+        idea_data = idea_rows[0] if idea_rows else None
+        
         return ok_response(
-            idea_id=rows[0]["idea_id"],
+            data=idea_data,
             message=MSG_IDEA_CREATED,
             status_code=HTTP_201_CREATED,
             method=METHOD_POST

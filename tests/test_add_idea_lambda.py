@@ -24,12 +24,76 @@ def test_add_idea_success(monkeypatch, base_event):
     """Happy path: valid JSON body, DB returns inserted row."""
 
     inserted_row = {"idea_id": 42}
+    
+    # Mock complete idea data from vw_idea view
+    complete_idea_data = {
+        "idea_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "research_pathway": {
+            "pathway_id": 1,
+            "pathway_name": "Test Pathway",
+            "description": "Test Description",
+            "flag_soft_lock": False
+        },
+        "rti_year": 2030,
+        "product_type": "ATP",
+        "status": {
+            "status_id": 1,
+            "status_name": "Draft",
+            "pending_with": "User",
+            "description": "Draft status"
+        },
+        "franchise": {
+            "franchise_id": 1,
+            "franchise_name": "Test Franchise",
+            "franchise_code": "TF",
+            "description": "Test"
+        },
+        "brand": {
+            "brand_id": 1,
+            "brand_name": "Test Brand",
+            "description": "Test",
+            "ta_id": 1
+        },
+        "product": {
+            "product_id": 1,
+            "product_name": "Test Product",
+            "product_type": "ATP",
+            "description": "Test"
+        },
+        "therapeutic_area": {
+            "ta_id": 1,
+            "ta_name": "Test TA",
+            "description": "Test",
+            "franchise_id": 1
+        },
+        "origin_request": "Test Request",
+        "strategic_rationale": "Test Rationale",
+        "monadic_or_comparative": "Comparative",
+        "target_aspirational_claim": "Test Claim",
+        "research_proposal": "Test Proposal",
+        "launch_claim": True,
+        "created_by": {
+            "user_id": 1,
+            "name": "Test User",
+            "email": "test@example.com"
+        },
+        "updated_by": {
+            "user_id": 1,
+            "name": "Test User",
+            "email": "test@example.com"
+        }
+    }
 
     def fake_execute(query, params):
-        # Ensure that query gets some columns and params are passed
-        assert "INSERT INTO ideas" in query
-        assert isinstance(params, list)
-        return [inserted_row]
+        # Handle INSERT query
+        if "INSERT INTO ideas" in query:
+            assert isinstance(params, list)
+            return [inserted_row]
+        # Handle SELECT from vw_idea query
+        elif "SELECT *" in query and "FROM vw_idea" in query:
+            return [complete_idea_data]
+        else:
+            raise AssertionError(f"Unexpected query: {query}")
 
     # Patch BOTH execute_query and execute_query_env so test works regardless of which is used
     patch_both_execute_functions(monkeypatch, "src.lambdas.add_idea.main", fake_execute)
@@ -58,7 +122,8 @@ def test_add_idea_success(monkeypatch, base_event):
     assert response["statusCode"] == 201
     body = json.loads(response["body"])
     assert body["status"] == 201
-    assert body["idea_id"] == 42
+    assert "data" in body
+    assert body["data"]["idea_id"] == complete_idea_data["idea_id"]
     assert body["message"] == "Idea created successfully"
 
 
@@ -102,10 +167,69 @@ def test_add_idea_with_both_execute_functions(monkeypatch, base_event):
     """
 
     inserted_row = {"idea_id": 99}
+    
+    # Mock complete idea data from vw_idea view
+    complete_idea_data = {
+        "idea_id": "test-uuid-99",
+        "research_pathway": {
+            "pathway_id": 1,
+            "pathway_name": "Test Pathway",
+            "description": "Test Description",
+            "flag_soft_lock": False
+        },
+        "rti_year": 2030,
+        "product_type": "ATP",
+        "status": {
+            "status_id": 1,
+            "status_name": "Draft",
+            "pending_with": "User",
+            "description": "Draft status"
+        },
+        "franchise": {
+            "franchise_id": 1,
+            "franchise_name": "Test Franchise",
+            "franchise_code": "TF",
+            "description": "Test"
+        },
+        "brand": {
+            "brand_id": 1,
+            "brand_name": "Test Brand",
+            "description": "Test",
+            "ta_id": 1
+        },
+        "product": {
+            "product_id": 1,
+            "product_name": "Test Product",
+            "product_type": "ATP",
+            "description": "Test"
+        },
+        "therapeutic_area": {
+            "ta_id": 1,
+            "ta_name": "Test TA",
+            "description": "Test",
+            "franchise_id": 1
+        },
+        "created_by": {
+            "user_id": 1,
+            "name": "Test User",
+            "email": "test@example.com"
+        },
+        "updated_by": {
+            "user_id": 1,
+            "name": "Test User",
+            "email": "test@example.com"
+        }
+    }
 
     def fake_execute(query, params):
-        assert "INSERT INTO ideas" in query
-        return [inserted_row]
+        # Handle INSERT query
+        if "INSERT INTO ideas" in query:
+            return [inserted_row]
+        # Handle SELECT from vw_idea query
+        elif "SELECT *" in query and "FROM vw_idea" in query:
+            return [complete_idea_data]
+        else:
+            raise AssertionError(f"Unexpected query: {query}")
 
     # Patch BOTH execute_query and execute_query_env
     patch_both_execute_functions(monkeypatch, "src.lambdas.add_idea.main", fake_execute)
@@ -132,4 +256,5 @@ def test_add_idea_with_both_execute_functions(monkeypatch, base_event):
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 201
     body = json.loads(response["body"])
-    assert body["idea_id"] == 99
+    assert "data" in body
+    assert body["data"]["idea_id"] == complete_idea_data["idea_id"]

@@ -30,7 +30,8 @@ def lambda_handler(event, context):
                 FROM users
                 WHERE email=%s
             )
-        );
+        )
+        ORDER BY created_at DESC;
           """
         rows = execute_query(query, [email])
         ideas = rows

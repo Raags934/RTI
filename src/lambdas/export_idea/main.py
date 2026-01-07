@@ -97,7 +97,6 @@ def get_ideas_by_ta_ids(ta_ids):
             i.pos_reasons,
             i.ranking_brand,
             i.ranking_franchise,
-            i.funding_status,
             i.funding_source,
             i.created_at,
             i.updated_at,
@@ -114,9 +113,6 @@ def get_ideas_by_ta_ids(ta_ids):
             
             -- Product
             p.product_name,
-            
-            -- Stage
-            ws.stage_name,
             
             -- Status
             wst.status_name,
@@ -142,7 +138,6 @@ def get_ideas_by_ta_ids(ta_ids):
         LEFT JOIN franchises f ON f.franchise_id = i.franchise_id
         LEFT JOIN brands b ON b.brand_id = i.brand_id
         LEFT JOIN products p ON p.product_id = i.product_id
-        LEFT JOIN workflow_stages ws ON ws.stage_id = i.stage_id
         LEFT JOIN workflow_statuses wst ON wst.status_id = i.status_id
         LEFT JOIN research_pathways rp ON rp.pathway_id = i.pathway_id
         LEFT JOIN users cu ON cu.user_id = i.created_by
@@ -174,9 +169,9 @@ def generate_excel(ideas_data):
             'Idea ID', 'Idea UID', 'RTI Year', 'Product Type', 'Origin Request',
             'Strategic Rationale', 'Monadic or Comparative', 'Target Aspirational Claim',
             'Research Proposal', 'Launch Claim', 'RTI Unique ID', 'POS', 'POS Reasons',
-            'Ranking Brand', 'Ranking Franchise', 'Funding Status', 'Funding Source',
+            'Ranking Brand', 'Ranking Franchise', 'Funding Source',
             'Therapeutic Area Name', 'Franchise Name', 'Franchise Code', 'Brand Name',
-            'Product Name', 'Stage Name', 'Status Name', 'Pending With',
+            'Product Name', 'Status Name', 'Pending With',
             'Research Pathway Name', 'Created By Name', 'Created By Email',
             'Updated By Name', 'Updated By Email', 'Created At', 'Updated At'
         ])
@@ -201,14 +196,12 @@ def generate_excel(ideas_data):
             'pos_reasons': 'POS Reasons',
             'ranking_brand': 'Ranking Brand',
             'ranking_franchise': 'Ranking Franchise',
-            'funding_status': 'Funding Status',
             'funding_source': 'Funding Source',
             'therapeutic_area_name': 'Therapeutic Area Name',
             'franchise_name': 'Franchise Name',
             'franchise_code': 'Franchise Code',
             'brand_name': 'Brand Name',
             'product_name': 'Product Name',
-            'stage_name': 'Stage Name',
             'status_name': 'Status Name',
             'pending_with': 'Pending With',
             'research_pathway_name': 'Research Pathway Name',
@@ -228,9 +221,9 @@ def generate_excel(ideas_data):
             'Idea ID', 'Idea UID', 'RTI Year', 'Product Type', 'Origin Request',
             'Strategic Rationale', 'Monadic or Comparative', 'Target Aspirational Claim',
             'Research Proposal', 'Launch Claim', 'RTI Unique ID', 'POS', 'POS Reasons',
-            'Ranking Brand', 'Ranking Franchise', 'Funding Status', 'Funding Source',
+            'Ranking Brand', 'Ranking Franchise', 'Funding Source',
             'Therapeutic Area Name', 'Franchise Name', 'Franchise Code', 'Brand Name',
-            'Product Name', 'Stage Name', 'Status Name', 'Pending With',
+            'Product Name', 'Status Name', 'Pending With',
             'Research Pathway Name', 'Created By Name', 'Created By Email',
             'Updated By Name', 'Updated By Email', 'Created At', 'Updated At'
         ]
