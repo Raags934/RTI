@@ -126,16 +126,25 @@ def test_update_idea_reviewed_success(monkeypatch, base_event):
     def fake_execute(query, params):
         call_count["count"] += 1
         
-        if "UPDATE ideas" in query:
-            # First call: update idea
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 1}]
+        elif "UPDATE ideas" in query:
+            # Update idea
             assert "status_id" in query
             return [updated_row]
+        elif "SELECT ws.stage_id" in query:
+            # Lookup stage_id for comment
+            return [{"stage_id": 1}]
         elif "INSERT INTO comments" in query:
-            # Second call: insert comment
+            # Insert comment
             return [{"comment_id": 1}]
         elif "INSERT INTO audit_log" in query:
             # Audit log calls
             return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            # Workflow activity log
+            return [{"activity_id": 1}]
         else:
             return []
     
@@ -187,7 +196,10 @@ def test_update_idea_reviewed_not_found(monkeypatch, base_event):
     """Error when idea not found -> 404."""
     
     def fake_execute(query, params):
-        if "UPDATE ideas" in query:
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 1}]
+        elif "UPDATE ideas" in query:
             return []  # No rows updated
         return []
     
@@ -220,13 +232,18 @@ def test_update_idea_assessed_success(monkeypatch, base_event):
     updated_row = {"idea_id": 1, "status_id": 3, "pos": 75.5, "pos_reasons": "Good potential"}
     
     def fake_execute(query, params):
-        if "UPDATE ideas" in query:
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 2}]
+        elif "UPDATE ideas" in query:
             assert "status_id" in query
             assert "pos" in query
             assert "pos_reasons" in query
             return [updated_row]
         elif "INSERT INTO audit_log" in query:
             return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
         return []
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
@@ -283,10 +300,15 @@ def test_update_idea_harmonization_success(monkeypatch, base_event):
     updated_row = {"idea_id": 1, "status_id": 4}
     
     def fake_execute(query, params):
-        if "UPDATE ideas" in query:
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 3}]
+        elif "UPDATE ideas" in query:
             return [updated_row]
         elif "INSERT INTO audit_log" in query:
             return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
         return []
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
@@ -311,6 +333,47 @@ def test_update_idea_harmonization_success(monkeypatch, base_event):
 
 
 # ============================================
+# UPDATE IDEA DATA CHECKER TESTS
+# ============================================
+def test_update_idea_data_checker_success(monkeypatch, base_event):
+    """Happy path: PUT /ideas/{id}/data-checker with valid payload."""
+    
+    updated_row = {"idea_id": 1, "status_id": 5}
+    
+    def fake_execute(query, params):
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 4}]
+        elif "UPDATE ideas" in query:
+            return [updated_row]
+        elif "INSERT INTO audit_log" in query:
+            return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
+    
+    payload = {
+        "status_id": 5,
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/1/data-checker"
+    event["pathParameters"] = {"id": "1"}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["status"] == 200
+    assert body["message"] == "Data checker completed successfully"
+
+
+# ============================================
 # UPDATE IDEA PRODUCT PRIORITIZATION TESTS
 # ============================================
 def test_update_idea_product_prioritization_success(monkeypatch, base_event):
@@ -319,11 +382,16 @@ def test_update_idea_product_prioritization_success(monkeypatch, base_event):
     updated_row = {"idea_id": 1, "status_id": 5, "ranking_brand": 1}
     
     def fake_execute(query, params):
-        if "UPDATE ideas" in query:
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 4}]
+        elif "UPDATE ideas" in query:
             assert "ranking_brand" in query
             return [updated_row]
         elif "INSERT INTO audit_log" in query:
             return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
         return []
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
@@ -375,19 +443,26 @@ def test_update_idea_product_prioritization_missing_ranking(monkeypatch, base_ev
 def test_update_idea_ta_prioritization_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/ta-prioritization with valid payload."""
     
-    updated_row = {"idea_id": 1, "ranking_franchise": 2}
+    updated_row = {"idea_id": 1, "status_id": 6, "ranking_franchise": 2}
     
     def fake_execute(query, params):
-        if "UPDATE ideas" in query:
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 5}]
+        elif "UPDATE ideas" in query:
             assert "ranking_franchise" in query
+            assert "status_id" in query
             return [updated_row]
         elif "INSERT INTO audit_log" in query:
             return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
         return []
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
+        "status_id": 6,
         "ranking_franchise": 2,
         "updated_by": 1
     }
@@ -406,6 +481,27 @@ def test_update_idea_ta_prioritization_success(monkeypatch, base_event):
     assert body["message"] == "TA prioritization completed successfully"
 
 
+def test_update_idea_ta_prioritization_missing_status_id(monkeypatch, base_event):
+    """Error when status_id is missing -> 400."""
+    
+    payload = {
+        "ranking_franchise": 2,
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/1/ta-prioritization"
+    event["pathParameters"] = {"id": "1"}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert body["status"] == 400
+    assert "status_id is required" in body["message"]
+
+
 # ============================================
 # UPDATE IDEA FUNDING TESTS
 # ============================================
@@ -420,7 +516,10 @@ def test_update_idea_funding_success(monkeypatch, base_event):
     def fake_execute(query, params):
         call_count["count"] += 1
         
-        if "SELECT value_code" in query:
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 5}]
+        elif "SELECT value_code" in query:
             # First call: lookup value_code
             return [lookup_row]
         elif "UPDATE ideas" in query:
@@ -429,6 +528,8 @@ def test_update_idea_funding_success(monkeypatch, base_event):
             return [updated_row]
         elif "INSERT INTO audit_log" in query:
             return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
         return []
     
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
@@ -513,3 +614,246 @@ def test_unknown_workflow_path(monkeypatch, base_event):
     body = json.loads(response["body"])
     assert body["status"] == 400
     assert "Unknown workflow path" in body["message"]
+
+
+# ============================================
+# UPDATE IDEA NEED-INFO TESTS
+# ============================================
+def test_update_idea_need_info_success(monkeypatch, base_event):
+    """Happy path: PUT /ideas/{id}/need-info with valid payload."""
+    
+    updated_row = {"idea_id": 1, "status_id": 10}
+    
+    def fake_execute(query, params):
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 2}]
+        elif "UPDATE ideas" in query:
+            assert "status_id" in query
+            return [updated_row]
+        elif "SELECT ws.stage_id" in query:
+            # Lookup stage_id for comment
+            return [{"stage_id": 1}]
+        elif "INSERT INTO comments" in query:
+            # Insert comment
+            return [{"comment_id": 1}]
+        elif "INSERT INTO audit_log" in query:
+            return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
+    
+    payload = {
+        "status_id": 10,
+        "comment": "Need more information about the research proposal",
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/1/need-info"
+    event["pathParameters"] = {"id": "1"}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["status"] == 200
+    assert body["idea_id"] == "1"
+    assert body["message"] == "Idea marked as needing more information"
+
+
+def test_update_idea_need_info_missing_status_id(monkeypatch, base_event):
+    """Error when status_id is missing -> 400."""
+    
+    payload = {
+        "comment": "Missing status_id",
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/1/need-info"
+    event["pathParameters"] = {"id": "1"}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert body["status"] == 400
+    assert "status_id is required" in body["message"]
+
+
+# ============================================
+# UPDATE IDEA ABANDON TESTS
+# ============================================
+def test_update_idea_abandon_success(monkeypatch, base_event):
+    """Happy path: PUT /ideas/{id}/abandon with valid payload."""
+    
+    updated_row = {"idea_id": 1, "status_id": 11}
+    
+    def fake_execute(query, params):
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 3}]
+        elif "UPDATE ideas" in query:
+            assert "status_id" in query
+            return [updated_row]
+        elif "SELECT ws.stage_id" in query:
+            # Lookup stage_id for comment
+            return [{"stage_id": 1}]
+        elif "INSERT INTO comments" in query:
+            # Insert comment
+            return [{"comment_id": 1}]
+        elif "INSERT INTO audit_log" in query:
+            return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
+    
+    payload = {
+        "status_id": 11,
+        "comment": "Project abandoned due to budget constraints",
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/1/abandon"
+    event["pathParameters"] = {"id": "1"}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["status"] == 200
+    assert body["idea_id"] == "1"
+    assert body["message"] == "Idea abandoned successfully"
+
+
+def test_update_idea_abandon_not_found(monkeypatch, base_event):
+    """Error when idea not found -> 404."""
+    
+    def fake_execute(query, params):
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 3}]
+        elif "UPDATE ideas" in query:
+            return []  # No rows updated
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
+    
+    payload = {
+        "status_id": 11,
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/999/abandon"
+    event["pathParameters"] = {"id": "999"}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 404
+    body = json.loads(response["body"])
+    assert body["status"] == 404
+    assert "Idea not found" in body["message"]
+
+
+# ============================================
+# UPDATE IDEA RESET TESTS
+# ============================================
+def test_update_idea_reset_success(monkeypatch, base_event):
+    """Happy path: PUT /ideas/{id}/reset with valid payload."""
+    
+    updated_row = {"idea_id": 1, "status_id": 1}
+    
+    def fake_execute(query, params):
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 5}]
+        elif "UPDATE ideas" in query:
+            assert "status_id" in query
+            return [updated_row]
+        elif "SELECT ws.stage_id" in query:
+            # Lookup stage_id for comment
+            return [{"stage_id": 1}]
+        elif "INSERT INTO comments" in query:
+            # Insert comment
+            return [{"comment_id": 1}]
+        elif "INSERT INTO audit_log" in query:
+            return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
+    
+    payload = {
+        "status_id": 1,
+        "comment": "Reset to draft for revisions",
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/1/reset"
+    event["pathParameters"] = {"id": "1"}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["status"] == 200
+    assert body["idea_id"] == "1"
+    assert body["message"] == "Idea reset successfully"
+
+
+def test_update_idea_reset_without_comment(monkeypatch, base_event):
+    """Test reset without comment (comment is optional)."""
+    
+    updated_row = {"idea_id": 1, "status_id": 1}
+    
+    def fake_execute(query, params):
+        if "SELECT status_id FROM ideas" in query:
+            # Fetch current status before update
+            return [{"status_id": 5}]
+        elif "UPDATE ideas" in query:
+            assert "status_id" in query
+            return [updated_row]
+        elif "INSERT INTO audit_log" in query:
+            return [{"audit_id": 1}]
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
+    
+    payload = {
+        "status_id": 1,
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/1/reset"
+    event["pathParameters"] = {"id": "1"}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["status"] == 200
+    assert body["idea_id"] == "1"
+    assert body["message"] == "Idea reset successfully"
+

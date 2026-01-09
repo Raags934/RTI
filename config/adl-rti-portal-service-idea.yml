@@ -640,6 +640,49 @@ paths:
         contentHandling: "CONVERT_TO_BINARY"
         type: "aws_proxy"
 
+  /user_details:
+    get:
+      summary: Get user details by email
+      operationId: getUserDetails
+      tags: [User Operations]
+      parameters:
+        - in: query
+          name: email
+          required: true
+          schema:
+            type: string
+          description: Email address of the user
+      responses:
+        '200':
+          description: User details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetailsResponse'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${getUserDetails}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
   /ideas/draft:
     post:
       summary: Create a new draft Idea
@@ -844,6 +887,60 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
+  /ideas/{id}/data-checker:
+    put:
+      summary: Update idea data checker status
+      operationId: updateIdeaDataChecker
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataCheckerIdeaRequest'
+      responses:
+        '200':
+          description: Data checker completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowUpdateResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${ideaWorkflow}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
   /ideas/{id}/product-prioritization:
     put:
       summary: Update idea product prioritization
@@ -1006,6 +1103,169 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
+  /ideas/{id}/need-info:
+    put:
+      summary: Mark idea as needing more information
+      operationId: updateIdeaNeedInfo
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NeedInfoRequest'
+      responses:
+        '200':
+          description: Idea marked as needing more information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowUpdateResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${ideaWorkflow}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /ideas/{id}/abandon:
+    put:
+      summary: Mark idea as abandoned
+      operationId: updateIdeaAbandon
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AbandonRequest'
+      responses:
+        '200':
+          description: Idea abandoned successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowUpdateResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${ideaWorkflow}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /ideas/{id}/reset:
+    put:
+      summary: Reset idea to previous state
+      operationId: updateIdeaReset
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetRequest'
+      responses:
+        '200':
+          description: Idea reset successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowUpdateResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${ideaWorkflow}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+
 
 
 components:
@@ -1028,6 +1288,9 @@ components:
         - launch_claim
         - status_id
       properties:
+        idea_id:
+          type: integer
+          description: Optional. If provided, updates the existing idea instead of creating a new one (draft update)
         pathway_id:
           type: integer
         rti_year:
@@ -1061,6 +1324,9 @@ components:
           type: integer
         updated_by:
           type: integer
+        comments:
+          type: string
+          description: Optional. If provided, creates a comment associated with the idea
 
     CreateIdeaResponse:
       type: object
@@ -1171,6 +1437,18 @@ components:
         updated_by:
           type: integer
 
+    DataCheckerIdeaRequest:
+      type: object
+      required:
+        - status_id
+      properties:
+        status_id:
+          type: integer
+        comment:
+          type: string
+        updated_by:
+          type: integer
+
     ProductPrioritizationRequest:
       type: object
       required:
@@ -1190,7 +1468,10 @@ components:
       type: object
       required:
         - ranking_franchise
+        - status_id
       properties:
+        status_id:
+          type: integer
         ranking_franchise:
           type: integer
         comment:
@@ -1210,6 +1491,43 @@ components:
           type: integer
         updated_by:
           type: integer
+
+    NeedInfoRequest:
+      type: object
+      required:
+        - status_id
+      properties:
+        status_id:
+          type: integer
+        comment:
+          type: string
+        updated_by:
+          type: integer
+
+    AbandonRequest:
+      type: object
+      required:
+        - status_id
+      properties:
+        status_id:
+          type: integer
+        comment:
+          type: string
+        updated_by:
+          type: integer
+
+    ResetRequest:
+      type: object
+      required:
+        - status_id
+      properties:
+        status_id:
+          type: integer
+        comment:
+          type: string
+        updated_by:
+          type: integer
+
 
     WorkflowUpdateResponse:
       type: object
@@ -1682,11 +2000,9 @@ components:
           format: decimal
           minimum: 0
           maximum: 100
-        status:
-          type: string
-          enum: [Open, On Hold, Completed, Draft]
-          default: Draft
-          description: Status of the study detail
+        status_id:
+          type: integer
+          description: Status ID from workflow_statuses table
         regions_accepting_submissions:
           type: string
         created_by:
@@ -1737,9 +2053,8 @@ components:
         pos:
           type: number
           format: decimal
-        status:
-          type: string
-          enum: [Open, On Hold, Completed, Draft]
+        status_id:
+          type: integer
         regions_accepting_submissions:
           type: string
         flag_soft_lock:
@@ -1804,8 +2119,7 @@ components:
           type: number
           format: decimal
         status:
-          type: string
-          enum: [Open, On Hold, Completed, Draft]
+          $ref: '#/components/schemas/WorkflowStatusModel'
         regions_accepting_submissions:
           type: string
         flag_soft_lock:
@@ -1887,9 +2201,9 @@ components:
           format: decimal
           minimum: 0
           maximum: 100
-        status:
-          type: string
-          enum: [Open, On Hold, Completed, Draft]
+        status_id:
+          type: integer
+          description: Status ID from workflow_statuses table
         regions_accepting_submissions:
           type: string
         updated_by:
@@ -1916,6 +2230,130 @@ components:
         message:
           type: string
           example: "Study detail deleted successfully"
+
+    UserDetailsResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        data:
+          type: object
+          properties:
+            dropdowns:
+              type: object
+              description: All dropdown values organized by type
+              additionalProperties:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    value_id:
+                      type: integer
+                    value_code:
+                      type: string
+                    value_label:
+                      type: string
+            user:
+              type: object
+              properties:
+                user_id:
+                  type: integer
+                name:
+                  type: string
+                email:
+                  type: string
+                roles:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      role_id:
+                        type: integer
+                      role_name:
+                        type: string
+                      description:
+                        type: string
+                functions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      function_id:
+                        type: integer
+                      function_name:
+                        type: string
+                      function_type:
+                        type: string
+                      description:
+                        type: string
+                therapeutic_areas:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      ta_id:
+                        type: integer
+                      ta_name:
+                        type: string
+                      franchise_id:
+                        type: integer
+                research_pathways:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      pathway_id:
+                        type: integer
+                      pathway_name:
+                        type: string
+                      description:
+                        type: string
+                      function_id:
+                        type: integer
+                      flag_soft_lock:
+                        type: boolean
+            franchises:
+              type: array
+              description: Franchise tree filtered by user's therapeutic areas
+              items:
+                type: object
+                properties:
+                  franchise_id:
+                    type: integer
+                  franchise_name:
+                    type: string
+                  franchise_code:
+                    type: string
+                  therapeutic_areas:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        ta_id:
+                          type: integer
+                        ta_name:
+                          type: string
+                        brands:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              brand_id:
+                                type: integer
+                              brand_name:
+                                type: string
+                              products:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    product_id:
+                                      type: integer
+                                    product_name:
+                                      type: string
+                                    product_type:
+                                      type: string
 
 
 

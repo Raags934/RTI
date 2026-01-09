@@ -12,6 +12,7 @@ from src.utils.constants import (
 from src.helpers.errors import bad_request_error, handle_error
 from src.helpers.http import ok_response
 from src.helpers.audit_helper import log_audit
+from src.helpers.comment_helper import create_comment
 
 
 from src.utils.db_connection_env import execute_query
@@ -32,31 +33,90 @@ def lambda_handler(event, context):
         except json.JSONDecodeError:
             raise bad_request_error(ERR_INVALID_JSON)
 
-        data = payload
-        # Build INSERT statement
-        cols = list(data.keys())
-        vals = list(data.values())
-        placeholders = ", ".join(["%s"] * len(cols))
-        col_list = ", ".join(cols)
-
-        query = f"""
-            INSERT INTO ideas ({col_list}, created_at, updated_at)
-            VALUES ({placeholders}, NOW(), NOW())
-            RETURNING *;
-        """
-
-        rows = execute_query(query, vals)
-        inserted = rows[0] if rows else None
+        # Extract idea_id and comments from payload (if provided)
+        idea_id = payload.pop("idea_id", None)
+        comment_text = payload.pop("comments", None)
         
-        # Log audit entry with all inserted fields
+        data = payload
+        old_status_id = None
+        is_update = False
+        
+        # Check if this is an update (idea_id provided) or create
+        if idea_id:
+            # Verify idea exists and fetch old status
+            check_query = "SELECT idea_id, status_id FROM ideas WHERE idea_id = %s"
+            existing_rows = execute_query(check_query, [idea_id])
+            
+            if not existing_rows:
+                raise bad_request_error(f"Idea with id {idea_id} not found")
+            
+            old_status_id = existing_rows[0]["status_id"]
+            is_update = True
+            
+            # Build UPDATE statement
+            cols = list(data.keys())
+            vals = list(data.values())
+            set_parts = [f"{col} = %s" for col in cols]
+            set_sql = ", ".join(set_parts)
+            params = vals + [idea_id]
+            
+            query = f"""
+                UPDATE ideas
+                SET {set_sql}, updated_at = NOW()
+                WHERE idea_id = %s
+                RETURNING *;
+            """
+            
+            rows = execute_query(query, params)
+            inserted = rows[0] if rows else None
+            
+        else:
+            # Build INSERT statement (original behavior)
+            cols = list(data.keys())
+            vals = list(data.values())
+            placeholders = ", ".join(["%s"] * len(cols))
+            col_list = ", ".join(cols)
+
+            query = f"""
+                INSERT INTO ideas ({col_list}, created_at, updated_at)
+                VALUES ({placeholders}, NOW(), NOW())
+                RETURNING *;
+            """
+
+            rows = execute_query(query, vals)
+            inserted = rows[0] if rows else None
+            old_status_id = None  # For new idea creation (no previous status)
+        
+        # Log audit entry with all inserted/updated fields
         if inserted:
             log_audit(
                 entity_type="ideas",
                 entity_id=inserted["idea_id"],
                 changed_fields=data,
-                action="POST",
-                changed_by=data.get("created_by", 2)
+                action="PUT" if is_update else "POST",
+                changed_by=data.get("updated_by" if is_update else "created_by", 2)
             )
+            
+            # Log workflow activity
+            from src.helpers.workflow_activity_helper import log_workflow_activity
+            log_workflow_activity(
+                entity_type="ideas",
+                entity_id=inserted["idea_id"],
+                old_status_id=old_status_id,
+                new_status_id=data.get("status_id"),
+                action_type="status_change",
+                acted_by=data.get("updated_by" if is_update else "created_by", 2)
+            )
+            
+            # Insert comment if provided
+            if comment_text:
+                create_comment(
+                    entity_type="ideas",
+                    entity_id=inserted["idea_id"],
+                    comment_text=comment_text,
+                    commented_by=data.get("updated_by" if is_update else "created_by", 2),
+                    status_id=data.get("status_id")
+                )
             
             # Send notification email in parallel (non-blocking)
             try:
@@ -65,7 +125,7 @@ def lambda_handler(event, context):
                 send_notification_email(
                     entity_id=inserted["idea_id"],
                     entity_type="ideas",
-                    user_id=data.get("created_by", 2),
+                    user_id=data.get("updated_by" if is_update else "created_by", 2),
                     event=EVENT_IDEA_SUBMITTED
                 )
             except Exception as notif_err:

@@ -20,15 +20,22 @@ from src.utils.constants import (
     MSG_IDEA_DRAFT_CREATED,
     MSG_IDEA_FUNDING_UPDATED,
     MSG_IDEA_HARMONIZED,
+    MSG_IDEA_DATA_CHECKER,
     MSG_IDEA_PRODUCT_PRIORITIZED,
     MSG_IDEA_REVIEWED,
     MSG_IDEA_TA_PRIORITIZED,
+    MSG_IDEA_NEED_INFO,
+    MSG_IDEA_ABANDONED,
+    MSG_IDEA_RESET,
     EVENT_IDEA_SUBMITTED,
+    ACTION_STATUS_CHANGE,
     get_method_not_allowed_error
 )
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
 from src.helpers.audit_helper import log_audit
+from src.helpers.workflow_activity_helper import log_workflow_activity
+from src.helpers.comment_helper import create_comment
 from src.utils.db_connection_env import execute_query
 
 logger = logging.getLogger()
@@ -58,12 +65,20 @@ def lambda_handler(event, context):
                 return update_idea_assessed(idea_id, event)
             elif "/harmonization" in path:
                 return update_idea_harmonization(idea_id, event)
+            elif "/data-checker" in path:
+                return update_idea_data_checker(idea_id, event)
             elif "/product-prioritization" in path:
                 return update_idea_product_prioritization(idea_id, event)
             elif "/ta-prioritization" in path:
                 return update_idea_ta_prioritization(idea_id, event)
             elif "/funding" in path:
                 return update_idea_funding(idea_id, event)
+            elif "/need-info" in path:
+                return update_idea_need_info(idea_id, event)
+            elif "/abandon" in path:
+                return update_idea_abandon(idea_id, event)
+            elif "/reset" in path:
+                return update_idea_reset(idea_id, event)
             else:
                 raise bad_request_error(f"Unknown workflow path: {path}")
         else:
@@ -110,6 +125,16 @@ def create_draft_idea(event):
             changed_by=data.get("created_by", 2)
         )
         
+        # Log workflow activity
+        log_workflow_activity(
+            entity_type="ideas",
+            entity_id=inserted["idea_id"],
+            old_status_id=None,
+            new_status_id=1,
+            action_type=ACTION_STATUS_CHANGE,
+            acted_by=data.get("created_by", 2)
+        )
+        
         # Send notification email in parallel (non-blocking)
         try:
             from src.helpers.notification_helper import send_notification_email
@@ -147,6 +172,11 @@ def update_idea_reviewed(idea_id, event):
     if "status_id" not in data:
         raise bad_request_error(ERR_STATUS_ID_REQUIRED)
     
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
+    
     # Extract comment if provided
     comment_text = data.pop("comment", None)
     
@@ -180,13 +210,24 @@ def update_idea_reviewed(idea_id, event):
         changed_by=data.get("updated_by", 2)
     )
     
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=data["status_id"],
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
     # Create comment if provided
     if comment_text:
         create_comment(
             entity_type="ideas",
             entity_id=idea_id,
             comment_text=comment_text,
-            commented_by=data.get("updated_by", 2)
+            commented_by=data.get("updated_by", 2),
+            status_id=data["status_id"]
         )
     
     return ok_response(
@@ -215,6 +256,11 @@ def update_idea_assessed(idea_id, event):
         raise bad_request_error(ERR_POS_REQUIRED)
     if "pos_reasons" not in data:
         raise bad_request_error(ERR_POS_REASONS_REQUIRED)
+    
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
     
     # Extract comment if provided
     comment_text = data.pop("comment", None)
@@ -253,13 +299,24 @@ def update_idea_assessed(idea_id, event):
         changed_by=data.get("updated_by", 2)
     )
     
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=data["status_id"],
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
     # Create comment if provided
     if comment_text:
         create_comment(
             entity_type="ideas",
             entity_id=idea_id,
             comment_text=comment_text,
-            commented_by=data.get("updated_by", 2)
+            commented_by=data.get("updated_by", 2),
+            status_id=data["status_id"]
         )
     
     return ok_response(
@@ -284,6 +341,11 @@ def update_idea_harmonization(idea_id, event):
     # Validate required fields
     if "status_id" not in data:
         raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
     
     # Extract comment if provided
     comment_text = data.pop("comment", None)
@@ -318,18 +380,111 @@ def update_idea_harmonization(idea_id, event):
         changed_by=data.get("updated_by", 2)
     )
     
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=data["status_id"],
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
     # Create comment if provided
     if comment_text:
         create_comment(
             entity_type="ideas",
             entity_id=idea_id,
             comment_text=comment_text,
-            commented_by=data.get("updated_by", 2)
+            commented_by=data.get("updated_by", 2),
+            status_id=data["status_id"]
         )
     
     return ok_response(
         idea_id=idea_id,
         message=MSG_IDEA_HARMONIZED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )
+
+
+def update_idea_data_checker(idea_id, event):
+    """PUT /ideas/{id}/data-checker - Update idea status for data checker stage"""
+    print("check the ----@@@@@@@@-->>>>>>>>>",idea_id)
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Validate required fields
+    if "status_id" not in data:
+        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
+    
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
+    # Update idea table
+    update_fields = {"status_id": data["status_id"]}
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, params)
+    
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=data["status_id"],
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2),
+            status_id=data["status_id"]
+        )
+    
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_DATA_CHECKER,
         status_code=HTTP_200_OK,
         method=METHOD_PUT
     )
@@ -351,6 +506,11 @@ def update_idea_product_prioritization(idea_id, event):
         raise bad_request_error(ERR_STATUS_ID_REQUIRED)
     if "ranking_brand" not in data:
         raise bad_request_error(ERR_RANKING_BRAND_REQUIRED)
+    
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
     
     # Extract comment if provided
     comment_text = data.pop("comment", None)
@@ -388,13 +548,24 @@ def update_idea_product_prioritization(idea_id, event):
         changed_by=data.get("updated_by", 2)
     )
     
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=data["status_id"],
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
     # Create comment if provided
     if comment_text:
         create_comment(
             entity_type="ideas",
             entity_id=idea_id,
             comment_text=comment_text,
-            commented_by=data.get("updated_by", 2)
+            commented_by=data.get("updated_by", 2),
+            status_id=data["status_id"]
         )
     
     return ok_response(
@@ -419,12 +590,22 @@ def update_idea_ta_prioritization(idea_id, event):
     # Validate required fields
     if "ranking_franchise" not in data:
         raise bad_request_error(ERR_RANKING_FRANCHISE_REQUIRED)
+    if "status_id" not in data:
+        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
     
     # Extract comment if provided
     comment_text = data.pop("comment", None)
     
     # Update idea table
-    update_fields = {"ranking_franchise": data["ranking_franchise"]}
+    update_fields = {
+        "ranking_franchise": data["ranking_franchise"],
+        "status_id": data["status_id"]
+    }
     if "updated_by" in data:
         update_fields["updated_by"] = data["updated_by"]
     
@@ -453,13 +634,24 @@ def update_idea_ta_prioritization(idea_id, event):
         changed_by=data.get("updated_by", 2)
     )
     
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=data["status_id"],
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
     # Create comment if provided
     if comment_text:
         create_comment(
             entity_type="ideas",
             entity_id=idea_id,
             comment_text=comment_text,
-            commented_by=data.get("updated_by", 2)
+            commented_by=data.get("updated_by", 2),
+            status_id=data["status_id"]
         )
     
     return ok_response(
@@ -486,6 +678,11 @@ def update_idea_funding(idea_id, event):
         raise bad_request_error(ERR_VALUE_ID_REQUIRED)
     if "status_id" not in data:
         raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
     
     # Lookup value_code from dropdown_values table
     lookup_query = """
@@ -534,6 +731,16 @@ def update_idea_funding(idea_id, event):
         changed_by=data.get("updated_by", 2)
     )
     
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=data["status_id"],
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
     return ok_response(
         idea_id=idea_id,
         message=MSG_IDEA_FUNDING_UPDATED,
@@ -542,32 +749,245 @@ def update_idea_funding(idea_id, event):
     )
 
 
-def create_comment(entity_type, entity_id, comment_text, commented_by):
-    """Helper function to create a comment"""
-    query = """
-        INSERT INTO comments (entity_type, entity_id, comment_text, commented_by, comment_date)
-        VALUES (%s, %s, %s, %s, NOW())
-        RETURNING comment_id;
+
+def update_idea_need_info(idea_id, event):
+    """PUT /ideas/{id}/need-info - Mark idea as needing more information"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Validate required fields
+    if "status_id" not in data:
+        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
+    
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
+    # Update idea table
+    update_fields = {"status_id": data["status_id"]}
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
     """
     
-    params = [entity_type, entity_id, comment_text, commented_by]
     rows = execute_query(query, params)
     
-    if rows:
-        logger.info(f"Comment created: comment_id={rows[0]['comment_id']}")
-        
-        # Log audit for comment creation
-        log_audit(
-            entity_type="comments",
-            entity_id=rows[0]["comment_id"],
-            changed_fields={
-                "entity_type": entity_type,
-                "entity_id": entity_id,
-                "comment_text": comment_text,
-                "commented_by": commented_by
-            },
-            action=METHOD_POST,
-            changed_by=commented_by
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=data["status_id"],
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2),
+            status_id=data["status_id"]
         )
     
-    return rows[0] if rows else None
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_NEED_INFO,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )
+
+
+def update_idea_abandon(idea_id, event):
+    """PUT /ideas/{id}/abandon - Mark idea as abandoned"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Validate required fields
+    if "status_id" not in data:
+        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
+    
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
+    # Update idea table
+    update_fields = {"status_id": data["status_id"]}
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, params)
+    
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=data["status_id"],
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2),
+            status_id=data["status_id"]
+        )
+    
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_ABANDONED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )
+
+
+def update_idea_reset(idea_id, event):
+    """PUT /ideas/{id}/reset - Reset idea to previous state"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Validate required fields
+    if "status_id" not in data:
+        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
+    
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
+    # Update idea table
+    update_fields = {"status_id": data["status_id"]}
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, params)
+    
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=data["status_id"],
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2),
+            status_id=data["status_id"]
+        )
+    
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_RESET,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )

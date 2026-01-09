@@ -92,6 +92,12 @@ def test_add_idea_success(monkeypatch, base_event):
         # Handle SELECT from vw_idea query
         elif "SELECT *" in query and "FROM vw_idea" in query:
             return [complete_idea_data]
+        # Handle workflow activity stage_id lookup
+        elif "SELECT ws.stage_id" in query and "FROM workflow_stages ws" in query:
+            return [{"stage_id": 1}]
+        # Handle workflow activity insert
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
         else:
             raise AssertionError(f"Unexpected query: {query}")
 
@@ -158,6 +164,207 @@ def test_add_idea_invalid_json(monkeypatch, base_event):
     body = json.loads(response["body"])
     assert body["status"] == 400
     assert "Invalid JSON body" in body["message"]
+
+
+def test_add_idea_with_idea_id_update_success(monkeypatch, base_event):
+    """Test updating an existing draft idea when idea_id is provided."""
+
+    existing_idea = {"idea_id": 42, "status_id": 1}
+    updated_row = {"idea_id": 42, "status_id": 2}
+    
+    complete_idea_data = {
+        "idea_id": 42,
+        "status": {
+            "status_id": 2,
+            "status_name": "Reviewed",
+            "pending_with": "Reviewer",
+            "description": "Under review"
+        },
+        "strategic_rationale": "Updated Rationale"
+    }
+
+    def fake_execute(query, params):
+        # Handle SELECT to check if idea exists
+        if "SELECT idea_id, status_id FROM ideas WHERE idea_id" in query:
+            return [existing_idea]
+        # Handle UPDATE query
+        elif "UPDATE ideas" in query:
+            return [updated_row]
+        # Handle SELECT from vw_idea query
+        elif "SELECT *" in query and "FROM vw_idea" in query:
+            return [complete_idea_data]
+        # Handle workflow activity stage_id lookup
+        elif "SELECT ws.stage_id" in query and "FROM workflow_stages ws" in query:
+            return [{"stage_id": 2}]
+        # Handle workflow activity insert
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
+        else:
+            raise AssertionError(f"Unexpected query: {query}")
+
+    patch_both_execute_functions(monkeypatch, "src.lambdas.add_idea.main", fake_execute)
+
+    payload = {
+        "idea_id": 42,
+        "status_id": 2,
+        "strategic_rationale": "Updated Rationale",
+        "updated_by": 1
+    }
+    event = base_event.copy()
+    event["body"] = json.dumps(payload)
+
+    response = lambda_handler(event, DummyContext())
+
+    assert response["statusCode"] == 201
+    body = json.loads(response["body"])
+    assert body["status"] == 201
+    assert "data" in body
+    assert body["data"]["idea_id"] == 42
+
+
+def test_add_idea_with_idea_id_not_found(monkeypatch, base_event):
+    """Test error when idea_id doesn't exist in database."""
+
+    def fake_execute(query, params):
+        # Handle SELECT to check if idea exists - return empty
+        if "SELECT idea_id, status_id FROM ideas WHERE idea_id" in query:
+            return []
+        else:
+            raise AssertionError(f"Unexpected query: {query}")
+
+    patch_both_execute_functions(monkeypatch, "src.lambdas.add_idea.main", fake_execute)
+
+    payload = {
+        "idea_id": 999,
+        "status_id": 2,
+        "strategic_rationale": "Updated Rationale",
+        "updated_by": 1
+    }
+    event = base_event.copy()
+    event["body"] = json.dumps(payload)
+
+    response = lambda_handler(event, DummyContext())
+
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert "Idea with id 999 not found" in body["message"]
+
+
+def test_add_idea_with_comments_success(monkeypatch, base_event):
+    """Test creating idea with comment."""
+
+    inserted_row = {"idea_id": 42}
+    
+    complete_idea_data = {
+        "idea_id": 42,
+        "status": {
+            "status_id": 1,
+            "status_name": "Draft"
+        }
+    }
+
+    def fake_execute(query, params):
+        # Handle INSERT into ideas
+        if "INSERT INTO ideas" in query:
+            return [inserted_row]
+        # Handle SELECT from vw_idea query
+        elif "SELECT *" in query and "FROM vw_idea" in query:
+            return [complete_idea_data]
+        # Handle stage_id lookup (called twice: once for workflow_activity, once for create_comment)
+        elif "SELECT ws.stage_id" in query:
+            return [{"stage_id": 1}]
+        # Handle workflow activity insert
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
+        # Handle comment insert
+        elif "INSERT INTO comments" in query:
+            return [{"comment_id": 1}]
+        else:
+            raise AssertionError(f"Unexpected query: {query}")
+
+    patch_both_execute_functions(monkeypatch, "src.lambdas.add_idea.main", fake_execute)
+
+    payload = {
+        "pathway_id": 1,
+        "rti_year": 2030,
+        "product_type": "ATP",
+        "product_id": 1,
+        "brand_id": 1,
+        "ta_id": 1,
+        "franchise_id": 1,
+        "origin_request": "Test Request",
+        "strategic_rationale": "Test Rationale",
+        "monadic_or_comparative": "Comparative",
+        "target_aspirational_claim": "Test Claim",
+        "research_proposal": "Test Proposal",
+        "launch_claim": True,
+        "status_id": 1,
+        "created_by": 1,
+        "comments": "This is a test comment"
+    }
+    event = base_event.copy()
+    event["body"] = json.dumps(payload)
+
+    response = lambda_handler(event, DummyContext())
+
+    assert response["statusCode"] == 201
+    body = json.loads(response["body"])
+    assert body["status"] == 201
+
+
+def test_add_idea_update_with_comments_success(monkeypatch, base_event):
+    """Test updating idea with comment."""
+
+    existing_idea = {"idea_id": 42, "status_id": 1}
+    updated_row = {"idea_id": 42, "status_id": 2}
+    
+    complete_idea_data = {
+        "idea_id": 42,
+        "status": {
+            "status_id": 2,
+            "status_name": "Reviewed"
+        }
+    }
+
+    def fake_execute(query, params):
+        # Handle SELECT to check if idea exists
+        if "SELECT idea_id, status_id FROM ideas WHERE idea_id" in query:
+            return [existing_idea]
+        # Handle UPDATE query
+        elif "UPDATE ideas" in query:
+            return [updated_row]
+        # Handle SELECT from vw_idea query
+        elif "SELECT *" in query and "FROM vw_idea" in query:
+            return [complete_idea_data]
+        # Handle stage_id lookup (called twice: once for workflow_activity, once for create_comment)
+        elif "SELECT ws.stage_id" in query:
+            return [{"stage_id": 2}]
+        # Handle workflow activity insert
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
+        # Handle comment insert
+        elif "INSERT INTO comments" in query:
+            return [{"comment_id": 1}]
+        else:
+            raise AssertionError(f"Unexpected query: {query}")
+
+    patch_both_execute_functions(monkeypatch, "src.lambdas.add_idea.main", fake_execute)
+
+    payload = {
+        "idea_id": 42,
+        "status_id": 2,
+        "strategic_rationale": "Updated Rationale",
+        "updated_by": 1,
+        "comments": "Moving to review stage"
+    }
+    event = base_event.copy()
+    event["body"] = json.dumps(payload)
+
+    response = lambda_handler(event, DummyContext())
+
+    assert response["statusCode"] == 201
+    body = json.loads(response["body"])
+    assert body["status"] == 201
 
 
 def test_add_idea_with_both_execute_functions(monkeypatch, base_event):
@@ -228,6 +435,12 @@ def test_add_idea_with_both_execute_functions(monkeypatch, base_event):
         # Handle SELECT from vw_idea query
         elif "SELECT *" in query and "FROM vw_idea" in query:
             return [complete_idea_data]
+        # Handle workflow activity stage_id lookup
+        elif "SELECT ws.stage_id" in query and "FROM workflow_stages ws" in query:
+            return [{"stage_id": 1}]
+        # Handle workflow activity insert
+        elif "INSERT INTO workflow_activity" in query:
+            return [{"activity_id": 1}]
         else:
             raise AssertionError(f"Unexpected query: {query}")
 

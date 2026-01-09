@@ -36,6 +36,8 @@ from src.lambdas.export_idea.main import lambda_handler as export_idea_handler
 # from src.lambdas.send_email.main import lambda_handler as send_email_handler
 from src.lambdas.dropdown_values.main import lambda_handler as dropdown_values_handler
 from src.lambdas.idea_workflow.main import lambda_handler as idea_workflow_handler
+from src.lambdas.get_all_user_detail.main import lambda_handler as get_all_user_detail_handler
+
 
 
 def create_lambda_event(method, path_params=None, query_params=None, body=None):
@@ -306,6 +308,17 @@ def research_pathways_by_id(id):
 
 
 # ============================================
+# USER DETAILS ENDPOINT
+# ============================================
+@app.route('/user_details', methods=['GET'])
+def user_details():
+    query_params = dict(request.args)
+    event = create_lambda_event('GET', query_params=query_params if query_params else None)
+    response = get_all_user_detail_handler(event, None)
+    return handle_lambda_response(response)
+
+
+# ============================================
 # IDEAS ENDPOINTS
 # ============================================
 @app.route('/ideas', methods=['GET', 'POST'])
@@ -408,6 +421,38 @@ def ideas_funding(id):
     event['path'] = f'/ideas/{id}/funding'
     response = idea_workflow_handler(event, None)
     return handle_lambda_response(response)
+
+
+@app.route('/ideas/<int:id>/data-checker', methods=['PUT'])
+def ideas_data_checker(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/data-checker'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
+@app.route('/ideas/<int:id>/need-info', methods=['PUT'])
+def ideas_need_info(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/need-info'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
+@app.route('/ideas/<int:id>/abandon', methods=['PUT'])
+def ideas_abandon(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/abandon'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
+@app.route('/ideas/<int:id>/reset', methods=['PUT'])
+def ideas_reset(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/reset'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response) 
 
 
 # ============================================

@@ -191,9 +191,13 @@ MSG_IDEA_DRAFT_CREATED = "Draft idea created successfully"
 MSG_IDEA_REVIEWED = "Idea reviewed successfully"
 MSG_IDEA_ASSESSED = "Idea assessed successfully"
 MSG_IDEA_HARMONIZED = "Idea harmonization completed successfully"
+MSG_IDEA_DATA_CHECKER = "Data checker completed successfully"
 MSG_IDEA_PRODUCT_PRIORITIZED = "Product prioritization completed successfully"
 MSG_IDEA_TA_PRIORITIZED = "TA prioritization completed successfully"
 MSG_IDEA_FUNDING_UPDATED = "Idea funding updated successfully"
+MSG_IDEA_NEED_INFO = "Idea marked as needing more information"
+MSG_IDEA_ABANDONED = "Idea abandoned successfully"
+MSG_IDEA_RESET = "Idea reset successfully"
 
 # Workflow errors
 ERR_STATUS_ID_REQUIRED = "status_id is required"
@@ -203,6 +207,11 @@ ERR_RANKING_BRAND_REQUIRED = "ranking_brand is required"
 ERR_RANKING_FRANCHISE_REQUIRED = "ranking_franchise is required"
 ERR_VALUE_ID_REQUIRED = "value_id is required"
 ERR_VALUE_NOT_FOUND = "Dropdown value not found"
+
+# Workflow Activity Action Types
+ACTION_STATUS_CHANGE = "status_change"
+ACTION_APPROVAL = "approval"
+ACTION_REJECTION = "rejection"
 
 # Notification events
 EVENT_IDEA_SUBMITTED = "IDEA_SUBMITTED"
