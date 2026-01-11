@@ -7,9 +7,9 @@ from src.utils.constants import (
     HTTP_201_CREATED,
     METHOD_POST,
     MSG_IDEA_CREATED,
-    EVENT_IDEA_SUBMITTED
+    EVENT_IDEA_SUBMITTED,
+    STATUS_SUBMITTED
 )
-from src.utils.status_constants import STATUS_SUBMITTED
 from src.helpers.errors import bad_request_error, handle_error
 from src.helpers.http import ok_response
 from src.helpers.audit_helper import log_audit

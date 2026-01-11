@@ -21,13 +21,11 @@ from src.utils.constants import (
     MSG_STUDY_DRAFT_CREATED,
     MSG_STUDY_NEED_INFO,
     ACTION_STATUS_CHANGE,
-    get_method_not_allowed_error
-)
-from src.utils.status_constants import (
     STATUS_ASSESSMENT,
     STATUS_STUDY_DRAFT,
     STATUS_STUDY_COMPLETED,
-    STATUS_STUDY_NEED_INFO
+    STATUS_STUDY_NEED_INFO,
+    get_method_not_allowed_error
 )
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response

@@ -29,9 +29,6 @@ from src.utils.constants import (
     MSG_IDEA_RESET,
     EVENT_IDEA_SUBMITTED,
     ACTION_STATUS_CHANGE,
-    get_method_not_allowed_error
-)
-from src.utils.status_constants import (
     STATUS_DRAFT,
     STATUS_SUBMISSION,
     STATUS_NEED_INFO,
@@ -43,7 +40,8 @@ from src.utils.status_constants import (
     STATUS_PRODUCT_RANKED,
     STATUS_TA_RANKED,
     STATUS_FUNDED,
-    STATUS_NOT_FUNDED
+    STATUS_NOT_FUNDED,
+    get_method_not_allowed_error
 )
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
