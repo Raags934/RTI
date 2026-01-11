@@ -131,6 +131,7 @@ ERR_INVALID_ENTITY_TYPE = "entity_type must be 'ideas' or 'study_details'"
 # Study Details messages
 MSG_STUDY_CREATED = "Study detail created successfully"
 MSG_STUDY_UPDATED = "Study detail updated successfully"
+MSG_STUDY_COMPLETED = "Study detail completed successfully"
 MSG_STUDY_DELETED = "Study detail deleted successfully"
 
 # Study Details errors
@@ -138,6 +139,10 @@ ERR_STUDY_ID_REQUIRED = "Study ID is required"
 ERR_STUDY_NOT_FOUND = "Study detail not found"
 ERR_INVALID_STUDY_TYPE = "study_type must be 'Pilot' or 'Study'"
 ERR_INVALID_STATUS = "status must be one of 'Open', 'On Hold', 'Completed', or 'Draft'"
+
+# Study Details workflow messages
+MSG_STUDY_DRAFT_CREATED = "Study detail draft created successfully"
+MSG_STUDY_NEED_INFO = "Study detail marked as needing more information"
 
 # Email messages
 MSG_EMAIL_SENT = "Email sent successfully"
@@ -195,6 +200,7 @@ MSG_IDEA_DATA_CHECKER = "Data checker completed successfully"
 MSG_IDEA_PRODUCT_PRIORITIZED = "Product prioritization completed successfully"
 MSG_IDEA_TA_PRIORITIZED = "TA prioritization completed successfully"
 MSG_IDEA_FUNDING_UPDATED = "Idea funding updated successfully"
+MSG_IDEA_NOT_FUNDED = "Idea marked as not funded"
 MSG_IDEA_NEED_INFO = "Idea marked as needing more information"
 MSG_IDEA_ABANDONED = "Idea abandoned successfully"
 MSG_IDEA_RESET = "Idea reset successfully"

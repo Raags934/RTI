@@ -9,6 +9,7 @@ from src.utils.constants import (
     MSG_IDEA_CREATED,
     EVENT_IDEA_SUBMITTED
 )
+from src.utils.status_constants import STATUS_SUBMITTED
 from src.helpers.errors import bad_request_error, handle_error
 from src.helpers.http import ok_response
 from src.helpers.audit_helper import log_audit
@@ -42,6 +43,9 @@ def lambda_handler(event, context):
         is_update = False
         
         # Check if this is an update (idea_id provided) or create
+        # Status is always set to STATUS_SUBMITTED for both POST and PUT operations
+        new_status_id = STATUS_SUBMITTED
+        
         if idea_id:
             # Verify idea exists and fetch old status
             check_query = "SELECT idea_id, status_id FROM ideas WHERE idea_id = %s"
@@ -53,12 +57,13 @@ def lambda_handler(event, context):
             old_status_id = existing_rows[0]["status_id"]
             is_update = True
             
-            # Build UPDATE statement
+            # Build UPDATE statement - always set status_id to 5
             cols = list(data.keys())
             vals = list(data.values())
             set_parts = [f"{col} = %s" for col in cols]
+            set_parts.append("status_id = %s")  # Add status_id to update
             set_sql = ", ".join(set_parts)
-            params = vals + [idea_id]
+            params = vals + [new_status_id, idea_id]
             
             query = f"""
                 UPDATE ideas
@@ -71,9 +76,11 @@ def lambda_handler(event, context):
             inserted = rows[0] if rows else None
             
         else:
-            # Build INSERT statement (original behavior)
+            # Build INSERT statement - always set status_id to 5
             cols = list(data.keys())
             vals = list(data.values())
+            cols.append("status_id")  # Add status_id to columns
+            vals.append(new_status_id)  # Add status_id value
             placeholders = ", ".join(["%s"] * len(cols))
             col_list = ", ".join(cols)
 
@@ -103,7 +110,7 @@ def lambda_handler(event, context):
                 entity_type="ideas",
                 entity_id=inserted["idea_id"],
                 old_status_id=old_status_id,
-                new_status_id=data.get("status_id"),
+                new_status_id=new_status_id,
                 action_type="status_change",
                 acted_by=data.get("updated_by" if is_update else "created_by", 2)
             )
@@ -115,7 +122,7 @@ def lambda_handler(event, context):
                     entity_id=inserted["idea_id"],
                     comment_text=comment_text,
                     commented_by=data.get("updated_by" if is_update else "created_by", 2),
-                    status_id=data.get("status_id")
+                    status_id=new_status_id
                 )
             
             # Send notification email in parallel (non-blocking)
@@ -159,7 +166,6 @@ if __name__ == "__main__":
         "pathway_id": 1,
         "rti_year": 2029,
         "product_type": "ATP test",
-        "status_id": 1,
         "product_id": 1,
         "brand_id": 1,
         "ta_id": 1,

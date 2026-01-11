@@ -37,6 +37,7 @@ from src.lambdas.export_idea.main import lambda_handler as export_idea_handler
 from src.lambdas.dropdown_values.main import lambda_handler as dropdown_values_handler
 from src.lambdas.idea_workflow.main import lambda_handler as idea_workflow_handler
 from src.lambdas.get_all_user_detail.main import lambda_handler as get_all_user_detail_handler
+from src.lambdas.audit_log_details.main import lambda_handler as audit_log_details_handler
 
 
 
@@ -319,6 +320,16 @@ def user_details():
 
 
 # ============================================
+# AUDIT LOGS ENDPOINT
+# ============================================
+@app.route('/audit_logs/<int:id>', methods=['GET'])
+def audit_logs(id):
+    event = create_lambda_event('GET', path_params={'id': str(id)})
+    response = audit_log_details_handler(event, None)
+    return handle_lambda_response(response)
+
+
+# ============================================
 # IDEAS ENDPOINTS
 # ============================================
 @app.route('/ideas', methods=['GET', 'POST'])
@@ -423,6 +434,14 @@ def ideas_funding(id):
     return handle_lambda_response(response)
 
 
+@app.route('/ideas/<int:id>/non-funding', methods=['PUT'])
+def ideas_non_funding(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/ideas/{id}/non-funding'
+    response = idea_workflow_handler(event, None)
+    return handle_lambda_response(response)
+
+
 @app.route('/ideas/<int:id>/data-checker', methods=['PUT'])
 def ideas_data_checker(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
@@ -494,6 +513,14 @@ def study_details_create():
     return handle_lambda_response(response)
 
 
+@app.route('/study_details/draft', methods=['POST'])
+def study_details_draft():
+    event = create_lambda_event('POST', body=request.get_data(as_text=True))
+    event['path'] = '/study_details/draft'
+    response = study_details_handler(event, None)
+    return handle_lambda_response(response)
+
+
 @app.route('/study_details/<int:id>', methods=['GET', 'PUT', 'DELETE'])
 def study_details_by_id(id):
     if request.method == 'GET':
@@ -511,6 +538,14 @@ def study_details_by_id(id):
         event = create_lambda_event('DELETE', path_params={'id': str(id)})
         response = study_details_handler(event, None)
         return handle_lambda_response(response)
+
+
+@app.route('/study_details/<int:id>/need-info', methods=['PUT'])
+def study_details_need_info(id):
+    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+    event['path'] = f'/study_details/{id}/need-info'
+    response = study_details_handler(event, None)
+    return handle_lambda_response(response)
 
 
 # ============================================

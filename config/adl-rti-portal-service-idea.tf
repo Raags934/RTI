@@ -262,6 +262,30 @@ locals {
       }
     }
 
+    "getAuditLogs" = {
+      lambda_artifact_key = "audit_log_details.zip"
+      lambda_triggers = {
+        AllowExecutionFromAPIGateway = {
+          service    = "apigateway"
+          source_arn = "${aws_api_gateway_rest_api.rest_api["apigw1"].execution_arn}/*/*"
+        }
+      }
+      custom_permissions = {
+        accesstosecrets = {
+          effect = "Allow"
+          actions = [
+            "secretsmanager:GetSecretValue"
+          ]
+          resources = [
+            "*"
+          ]
+        }
+      }
+      lambda_environment_variables = {
+        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+      }
+    }
+
     "authorizer" = {
       lambda_artifact_key = "authorizer.zip"
       secrets_from_aws = [local.custom_locals.secretname_api[var.environment]]
@@ -306,6 +330,7 @@ locals {
         exportIdea        = "arn:${data.aws_partition.current.partition}:apigateway:${data.aws_region.current.name}:lambda:path/2015-03-31/functions/arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:function:${local.name}-exportIdea-${var.environment}/invocations"
         ideaWorkflow      = "arn:${data.aws_partition.current.partition}:apigateway:${data.aws_region.current.name}:lambda:path/2015-03-31/functions/arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:function:${local.name}-ideaWorkflow-${var.environment}/invocations"
         getUserDetails    = "arn:${data.aws_partition.current.partition}:apigateway:${data.aws_region.current.name}:lambda:path/2015-03-31/functions/arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:function:${local.name}-getUserDetails-${var.environment}/invocations"
+        getAuditLogs      = "arn:${data.aws_partition.current.partition}:apigateway:${data.aws_region.current.name}:lambda:path/2015-03-31/functions/arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:function:${local.name}-getAuditLogs-${var.environment}/invocations"
         authorizerLambda  = "arn:${data.aws_partition.current.partition}:apigateway:${data.aws_region.current.name}:lambda:path/2015-03-31/functions/arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:function:${local.name}-authorizer-${var.environment}/invocations"
       }
     }

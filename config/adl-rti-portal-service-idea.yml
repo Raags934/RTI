@@ -13,26 +13,26 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateIdeaRequest'
+              $ref: "#/components/schemas/CreateIdeaRequest"
       responses:
-        '201':
+        "201":
           description: Idea created successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CreateIdeaResponse'
-        '400':
+                $ref: "#/components/schemas/CreateIdeaResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -71,24 +71,24 @@ paths:
             type: string
           description: Optional therapeutic area filter
       responses:
-        '200':
+        "200":
           description: List of ideas
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/IdeasResponse'
-        '400':
+                $ref: "#/components/schemas/IdeasResponse"
+        "400":
           description: Invalid parameters
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -100,7 +100,6 @@ paths:
         passthroughBehavior: "never"
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
-
 
   /ideas/{id}:
     get:
@@ -114,24 +113,24 @@ paths:
           schema:
             type: string
       responses:
-        '200':
+        "200":
           description: Idea details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/IdeaResponse'
-        '404':
+                $ref: "#/components/schemas/IdeaResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -159,32 +158,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateIdeaRequest'
+              $ref: "#/components/schemas/UpdateIdeaRequest"
       responses:
-        '200':
+        "200":
           description: Idea updated successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UpdateIdeaResponse'
-        '400':
+                $ref: "#/components/schemas/UpdateIdeaResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -208,24 +207,24 @@ paths:
           schema:
             type: string
       responses:
-        '200':
+        "200":
           description: Idea deleted successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeleteIdeaResponse'
-        '404':
+                $ref: "#/components/schemas/DeleteIdeaResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -248,26 +247,26 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateCommentRequest'
+              $ref: "#/components/schemas/CreateCommentRequest"
       responses:
-        '201':
+        "201":
           description: Comment created successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CreateCommentResponse'
-        '400':
+                $ref: "#/components/schemas/CreateCommentResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -293,24 +292,24 @@ paths:
             type: integer
           description: Entity ID (idea_id or study_id)
       responses:
-        '200':
+        "200":
           description: List of comments for the entity
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CommentsResponse'
-        '400':
+                $ref: "#/components/schemas/CommentsResponse"
+        "400":
           description: Invalid parameters
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -339,32 +338,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateCommentRequest'
+              $ref: "#/components/schemas/UpdateCommentRequest"
       responses:
-        '200':
+        "200":
           description: Comment updated successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UpdateCommentResponse'
-        '400':
+                $ref: "#/components/schemas/UpdateCommentResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Comment not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -389,24 +388,24 @@ paths:
             type: integer
           description: Comment ID
       responses:
-        '200':
+        "200":
           description: Comment deleted successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeleteCommentResponse'
-        '404':
+                $ref: "#/components/schemas/DeleteCommentResponse"
+        "404":
           description: Comment not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -429,26 +428,26 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateStudyDetailRequest'
+              $ref: "#/components/schemas/CreateStudyDetailRequest"
       responses:
-        '201':
+        "201":
           description: Study detail created successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CreateStudyDetailResponse'
-        '400':
+                $ref: "#/components/schemas/CreateStudyDetailResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -474,24 +473,24 @@ paths:
             type: integer
           description: Idea ID to fetch study details for
       responses:
-        '200':
+        "200":
           description: List of study details for the idea
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/StudyDetailsResponse'
-        '400':
+                $ref: "#/components/schemas/StudyDetailsResponse"
+        "400":
           description: Invalid parameters
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -520,32 +519,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateStudyDetailRequest'
+              $ref: "#/components/schemas/UpdateStudyDetailRequest"
       responses:
-        '200':
+        "200":
           description: Study detail updated successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UpdateStudyDetailResponse'
-        '400':
+                $ref: "#/components/schemas/UpdateStudyDetailResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Study detail not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -570,29 +569,126 @@ paths:
             type: integer
           description: Study Detail ID
       responses:
-        '200':
+        "200":
           description: Study detail deleted successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeleteStudyDetailResponse'
-        '404':
+                $ref: "#/components/schemas/DeleteStudyDetailResponse"
+        "404":
           description: Study detail not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
         uri: "${deleteStudyDetail}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /study_details/draft:
+    post:
+      summary: Create a new draft study detail
+      operationId: createDraftStudyDetail
+      tags: [Study Details (Workflow Operations)]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDraftStudyDetailRequest"
+      responses:
+        "201":
+          description: Study detail draft created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateDraftStudyDetailResponse"
+        "400":
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalErrorResponse"
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${studyDetailsWorkflow}"
+        responses:
+          default:
+            statusCode: "201"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /study_details/{id}/need-info:
+    put:
+      summary: Mark study detail as needing more information
+      operationId: studyDetailNeedInfo
+      tags: [Study Details (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: Study Detail ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudyDetailNeedInfoRequest"
+      responses:
+        "200":
+          description: Study detail marked as needing more information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Study detail not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalErrorResponse"
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${studyDetailsWorkflow}"
         responses:
           default:
             statusCode: "200"
@@ -610,24 +706,25 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ExportIdeasRequest'
+              $ref: "#/components/schemas/ExportIdeasRequest"
       responses:
-        '200':
+        "200":
           description: Excel file with ideas data
           content:
-            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
-        '400':
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              {}
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -653,29 +750,72 @@ paths:
             type: string
           description: Email address of the user
       responses:
-        '200':
+        "200":
           description: User details retrieved successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserDetailsResponse'
-        '400':
+                $ref: "#/components/schemas/UserDetailsResponse"
+        "400":
           description: Invalid request parameters
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
         uri: "${getUserDetails}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /audit_logs/{id}:
+    get:
+      summary: Get audit logs by idea ID
+      operationId: getAuditLogsByIdeaId
+      tags: [Audit Logs]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: Idea ID to fetch audit logs for
+      responses:
+        "200":
+          description: List of audit logs for the idea
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLogsResponse"
+        "400":
+          description: Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalErrorResponse"
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${getAuditLogs}"
         responses:
           default:
             statusCode: "200"
@@ -693,26 +833,26 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateDraftIdeaRequest'
+              $ref: "#/components/schemas/CreateDraftIdeaRequest"
       responses:
-        '201':
+        "201":
           description: Draft idea created successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CreateIdeaResponse'
-        '400':
+                $ref: "#/components/schemas/CreateDraftIdeaResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -741,32 +881,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReviewedIdeaRequest'
+              $ref: "#/components/schemas/ReviewedIdeaRequest"
       responses:
-        '200':
+        "200":
           description: Idea reviewed successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowUpdateResponse'
-        '400':
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -795,32 +935,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AssessedIdeaRequest'
+              $ref: "#/components/schemas/AssessedIdeaRequest"
       responses:
-        '200':
+        "200":
           description: Idea assessed successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowUpdateResponse'
-        '400':
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -849,32 +989,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/HarmonizationIdeaRequest'
+              $ref: "#/components/schemas/HarmonizationIdeaRequest"
       responses:
-        '200':
+        "200":
           description: Idea harmonization completed successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowUpdateResponse'
-        '400':
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -903,32 +1043,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DataCheckerIdeaRequest'
+              $ref: "#/components/schemas/DataCheckerIdeaRequest"
       responses:
-        '200':
+        "200":
           description: Data checker completed successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowUpdateResponse'
-        '400':
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -957,32 +1097,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ProductPrioritizationRequest'
+              $ref: "#/components/schemas/ProductPrioritizationRequest"
       responses:
-        '200':
+        "200":
           description: Product prioritization completed successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowUpdateResponse'
-        '400':
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -1011,32 +1151,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TAPrioritizationRequest'
+              $ref: "#/components/schemas/TAPrioritizationRequest"
       responses:
-        '200':
+        "200":
           description: TA prioritization completed successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowUpdateResponse'
-        '400':
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -1065,32 +1205,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/FundingRequest'
+              $ref: "#/components/schemas/FundingRequest"
       responses:
-        '200':
+        "200":
           description: Idea funding updated successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowUpdateResponse'
-        '400':
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -1119,32 +1259,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NeedInfoRequest'
+              $ref: "#/components/schemas/NeedInfoRequest"
       responses:
-        '200':
+        "200":
           description: Idea marked as needing more information
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowUpdateResponse'
-        '400':
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -1173,32 +1313,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AbandonRequest'
+              $ref: "#/components/schemas/AbandonRequest"
       responses:
-        '200':
+        "200":
           description: Idea abandoned successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowUpdateResponse'
-        '400':
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -1227,32 +1367,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ResetRequest'
+              $ref: "#/components/schemas/ResetRequest"
       responses:
-        '200':
+        "200":
           description: Idea reset successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkflowUpdateResponse'
-        '400':
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
           description: Idea not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NotFoundErrorResponse'
-        '500':
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InternalErrorResponse'
+                $ref: "#/components/schemas/InternalErrorResponse"
       security:
         - lambda_auth: []
       x-amazon-apigateway-integration:
@@ -1264,9 +1404,6 @@ paths:
         passthroughBehavior: "never"
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
-
-
-
 
 components:
   schemas:
@@ -1286,7 +1423,6 @@ components:
         - target_aspirational_claim
         - research_proposal
         - launch_claim
-        - status_id
       properties:
         idea_id:
           type: integer
@@ -1318,8 +1454,6 @@ components:
           type: string
         launch_claim:
           type: boolean
-        status_id:
-          type: integer
         created_by:
           type: integer
         updated_by:
@@ -1338,7 +1472,19 @@ components:
           type: string
           example: "Idea created successfully"
         data:
-          $ref: '#/components/schemas/IdeaResponseModel'
+          $ref: "#/components/schemas/IdeaResponseModel"
+
+    CreateDraftIdeaResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 201
+        message:
+          type: string
+          example: "Draft idea created successfully"
+        data:
+          $ref: "#/components/schemas/IdeaResponseModel"
 
     CreateDraftIdeaRequest:
       type: object
@@ -1356,7 +1502,6 @@ components:
         - target_aspirational_claim
         - research_proposal
         - launch_claim
-        - status_id
       properties:
         pathway_id:
           type: integer
@@ -1385,8 +1530,6 @@ components:
           type: string
         launch_claim:
           type: boolean
-        status_id:
-          type: integer
         created_by:
           type: integer
         updated_by:
@@ -1394,11 +1537,7 @@ components:
 
     ReviewedIdeaRequest:
       type: object
-      required:
-        - status_id
       properties:
-        status_id:
-          type: integer
         comment:
           type: string
         updated_by:
@@ -1407,12 +1546,9 @@ components:
     AssessedIdeaRequest:
       type: object
       required:
-        - status_id
         - pos
         - pos_reasons
       properties:
-        status_id:
-          type: integer
         pos:
           type: number
           format: decimal
@@ -1427,11 +1563,7 @@ components:
 
     HarmonizationIdeaRequest:
       type: object
-      required:
-        - status_id
       properties:
-        status_id:
-          type: integer
         comment:
           type: string
         updated_by:
@@ -1439,11 +1571,7 @@ components:
 
     DataCheckerIdeaRequest:
       type: object
-      required:
-        - status_id
       properties:
-        status_id:
-          type: integer
         comment:
           type: string
         updated_by:
@@ -1452,11 +1580,8 @@ components:
     ProductPrioritizationRequest:
       type: object
       required:
-        - status_id
         - ranking_brand
       properties:
-        status_id:
-          type: integer
         ranking_brand:
           type: integer
         comment:
@@ -1468,10 +1593,7 @@ components:
       type: object
       required:
         - ranking_franchise
-        - status_id
       properties:
-        status_id:
-          type: integer
         ranking_franchise:
           type: integer
         comment:
@@ -1483,22 +1605,15 @@ components:
       type: object
       required:
         - value_id
-        - status_id
       properties:
         value_id:
-          type: integer
-        status_id:
           type: integer
         updated_by:
           type: integer
 
     NeedInfoRequest:
       type: object
-      required:
-        - status_id
       properties:
-        status_id:
-          type: integer
         comment:
           type: string
         updated_by:
@@ -1506,11 +1621,7 @@ components:
 
     AbandonRequest:
       type: object
-      required:
-        - status_id
       properties:
-        status_id:
-          type: integer
         comment:
           type: string
         updated_by:
@@ -1518,16 +1629,11 @@ components:
 
     ResetRequest:
       type: object
-      required:
-        - status_id
       properties:
-        status_id:
-          type: integer
         comment:
           type: string
         updated_by:
           type: integer
-
 
     WorkflowUpdateResponse:
       type: object
@@ -1631,7 +1737,7 @@ components:
           type: string
           format: uuid
         research_pathway:
-          $ref: '#/components/schemas/ResearchPathwayModel'
+          $ref: "#/components/schemas/ResearchPathwayModel"
         rti_year:
           type: integer
         product_type:
@@ -1639,15 +1745,15 @@ components:
 
         # Nested objects (from SQL json_build_object)
         status:
-          $ref: '#/components/schemas/WorkflowStatusModel'
+          $ref: "#/components/schemas/WorkflowStatusModel"
         franchise:
-          $ref: '#/components/schemas/FranchiseModel'
+          $ref: "#/components/schemas/FranchiseModel"
         brand:
-          $ref: '#/components/schemas/BrandModel'
+          $ref: "#/components/schemas/BrandModel"
         product:
-          $ref: '#/components/schemas/ProductModel'
+          $ref: "#/components/schemas/ProductModel"
         therapeutic_area:
-          $ref: '#/components/schemas/TherapeuticAreaModel'
+          $ref: "#/components/schemas/TherapeuticAreaModel"
 
         origin_request:
           type: string
@@ -1677,9 +1783,9 @@ components:
         funding_source:
           type: string
         created_by:
-          $ref: '#/components/schemas/UserSummaryModel'
+          $ref: "#/components/schemas/UserSummaryModel"
         updated_by:
-          $ref: '#/components/schemas/UserSummaryModel'
+          $ref: "#/components/schemas/UserSummaryModel"
         created_at:
           type: string
           format: date-time
@@ -1696,7 +1802,7 @@ components:
           type: integer
           example: 200
         data:
-          $ref: '#/components/schemas/IdeaResponseModel'
+          $ref: "#/components/schemas/IdeaResponseModel"
 
     IdeasResponse:
       type: object
@@ -1707,8 +1813,7 @@ components:
         data:
           type: array
           items:
-            $ref: '#/components/schemas/IdeaResponseModel'
-
+            $ref: "#/components/schemas/IdeaResponseModel"
 
     UpdateIdeaRequest:
       type: object
@@ -1843,7 +1948,7 @@ components:
           type: string
           example: "Comment created successfully"
         data:
-          $ref: '#/components/schemas/CommentModelSimple'
+          $ref: "#/components/schemas/CommentModelSimple"
 
     CommentModelSimple:
       type: object
@@ -1904,7 +2009,7 @@ components:
           type: integer
           nullable: true
         commented_by:
-          $ref: '#/components/schemas/UserSummaryModel'
+          $ref: "#/components/schemas/UserSummaryModel"
 
     CommentsResponse:
       type: object
@@ -1915,7 +2020,7 @@ components:
         data:
           type: array
           items:
-            $ref: '#/components/schemas/CommentModelWithUser'
+            $ref: "#/components/schemas/CommentModelWithUser"
 
     UpdateCommentRequest:
       type: object
@@ -1939,7 +2044,7 @@ components:
           type: string
           example: "Comment updated successfully"
         data:
-          $ref: '#/components/schemas/CommentModelSimple'
+          $ref: "#/components/schemas/CommentModelSimple"
 
     DeleteCommentResponse:
       type: object
@@ -1957,6 +2062,9 @@ components:
       required:
         - idea_id
       properties:
+        study_id:
+          type: integer
+          description: Optional. If provided, completes a draft study detail (changes status from 16 to 17)
         idea_id:
           type: integer
           description: ID of the idea this study detail belongs to
@@ -2000,14 +2108,14 @@ components:
           format: decimal
           minimum: 0
           maximum: 100
-        status_id:
-          type: integer
-          description: Status ID from workflow_statuses table
         regions_accepting_submissions:
           type: string
         created_by:
           type: integer
           description: User ID who created the study detail
+        comment:
+          type: string
+          description: Optional comment when completing a draft study detail
 
     StudyDetailModelSimple:
       type: object
@@ -2119,7 +2227,7 @@ components:
           type: number
           format: decimal
         status:
-          $ref: '#/components/schemas/WorkflowStatusModel'
+          $ref: "#/components/schemas/WorkflowStatusModel"
         regions_accepting_submissions:
           type: string
         flag_soft_lock:
@@ -2132,9 +2240,9 @@ components:
           format: date-time
           nullable: true
         created_by:
-          $ref: '#/components/schemas/UserSummaryModel'
+          $ref: "#/components/schemas/UserSummaryModel"
         updated_by:
-          $ref: '#/components/schemas/UserSummaryModel'
+          $ref: "#/components/schemas/UserSummaryModel"
 
     CreateStudyDetailResponse:
       type: object
@@ -2146,7 +2254,19 @@ components:
           type: string
           example: "Study detail created successfully"
         data:
-          $ref: '#/components/schemas/StudyDetailModelSimple'
+          $ref: "#/components/schemas/StudyDetailModelSimple"
+
+    CreateDraftStudyDetailResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 201
+        message:
+          type: string
+          example: "Study detail draft created successfully"
+        data:
+          $ref: "#/components/schemas/StudyDetailModelSimple"
 
     StudyDetailsResponse:
       type: object
@@ -2157,7 +2277,7 @@ components:
         data:
           type: array
           items:
-            $ref: '#/components/schemas/StudyDetailModel'
+            $ref: "#/components/schemas/StudyDetailModel"
 
     UpdateStudyDetailRequest:
       type: object
@@ -2219,7 +2339,7 @@ components:
           type: string
           example: "Study detail updated successfully"
         data:
-          $ref: '#/components/schemas/StudyDetailModelSimple'
+          $ref: "#/components/schemas/StudyDetailModelSimple"
 
     DeleteStudyDetailResponse:
       type: object
@@ -2230,6 +2350,74 @@ components:
         message:
           type: string
           example: "Study detail deleted successfully"
+
+    CreateDraftStudyDetailRequest:
+      type: object
+      description: Request body for creating a draft study detail (status_id is automatically set to 16)
+      required:
+        - idea_id
+      properties:
+        idea_id:
+          type: integer
+          description: ID of the idea this study detail belongs to
+        study_type:
+          type: string
+          enum: [Pilot, Study]
+          description: Type of study
+        research_question:
+          type: string
+        potential_claims:
+          type: string
+        primary_endpoints:
+          type: string
+        secondary_endpoints:
+          type: string
+        estimated_start_date:
+          type: string
+          format: date
+        estimated_csr_date:
+          type: string
+          format: date
+        estimated_sample_size:
+          type: integer
+        total_estimated_budget:
+          type: number
+          format: decimal
+        budget_currency:
+          type: string
+          maxLength: 10
+        estimated_spend_plus_1:
+          type: number
+          format: decimal
+        estimated_spend_plus_2:
+          type: number
+          format: decimal
+        estimated_spend_plus_3:
+          type: number
+          format: decimal
+        pos:
+          type: number
+          format: decimal
+          minimum: 0
+          maximum: 100
+        regions_accepting_submissions:
+          type: string
+        created_by:
+          type: integer
+          description: User ID who created the study detail
+
+    StudyDetailNeedInfoRequest:
+      type: object
+      description: Request body for marking a study detail as needing more information
+      required:
+        - updated_by
+      properties:
+        comment:
+          type: string
+          description: Optional comment explaining what information is needed
+        updated_by:
+          type: integer
+          description: User ID who is marking the study detail as needing info
 
     UserDetailsResponse:
       type: object
@@ -2355,7 +2543,48 @@ components:
                                     product_type:
                                       type: string
 
-
+    AuditLogsResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        data:
+          type: array
+          description: Audit history showing field changes with old and new values
+          items:
+            type: object
+            properties:
+              audit_id:
+                type: integer
+                description: Unique audit log ID
+              action:
+                type: string
+                description: Action performed (POST, PUT, DELETE)
+              changed_at:
+                type: string
+                format: date-time
+                description: Timestamp when the change occurred
+              changed_by:
+                type: object
+                description: User who made the change
+                properties:
+                  user_id:
+                    type: integer
+                  name:
+                    type: string
+                  email:
+                    type: string
+              changes:
+                type: object
+                description: Field changes showing old and new values
+                additionalProperties:
+                  type: object
+                  properties:
+                    old:
+                      description: Previous value of the field (null for first change)
+                    new:
+                      description: New value of the field
 
   securitySchemes:
     lambda_auth:
@@ -2368,19 +2597,19 @@ components:
         identitySource: "method.request.header.x-api-key"
         authorizerResultTtlInSeconds: 3600
         type: "request"
-        enableSimpleResponses: true  
+        enableSimpleResponses: true
 
 x-amazon-apigateway-cors:
   allowOrigins:
-  - "*"
+    - "*"
   allowMethods:
-  - "*"
+    - "*"
   allowHeaders:
-  - x-api-key
-  - content-type
+    - x-api-key
+    - content-type
   exposeHeaders:
-  - Content-Disposition
-  - Content-Type
+    - Content-Disposition
+    - Content-Type
 
 x-amazon-apigateway-binary-media-types:
   - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
@@ -2390,4 +2619,4 @@ x-amazon-apigateway-gateway-responses:
   MISSING_AUTHENTICATION_TOKEN:
     statusCode: 403
     responseTemplates:
-      application/json: "{ \"message\": \"Unsupported API method or resource\" }"
+      application/json: '{ "message": "Unsupported API method or resource" }'

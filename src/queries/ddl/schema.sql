@@ -220,7 +220,7 @@ CREATE TABLE study_details (
     estimated_spend_plus_2 DECIMAL,
     estimated_spend_plus_3 DECIMAL,
     pos DECIMAL CHECK (pos >= 0 AND pos <= 100),
-    status VARCHAR(50) NOT NULL CHECK (status IN ('Open','On Hold','Completed','Draft')),
+    status_id BIGINT REFERENCES workflow_statuses(status_id),
     regions_accepting_submissions TEXT,
     flag_soft_lock BOOLEAN NOT NULL DEFAULT FALSE,
     created_by BIGINT NOT NULL REFERENCES users(user_id),

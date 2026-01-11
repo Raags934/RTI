@@ -30,10 +30,56 @@ def test_create_draft_idea_success(monkeypatch, base_event):
     
     inserted_row = {"idea_id": 1}
     
+    # Complete idea data from vw_idea
+    complete_idea_data = {
+        "idea_id": 1,
+        "rti_year": 2030,
+        "product_type": "ATP",
+        "research_pathway": {
+            "pathway_id": 1,
+            "pathway_name": "Test Pathway",
+            "description": "Test Description",
+            "flag_soft_lock": False
+        },
+        "status": {
+            "status_id": 1,
+            "status_name": "Draft",
+            "pending_with": "Submitter",
+            "description": "Draft Status"
+        },
+        "franchise": {
+            "franchise_id": 1,
+            "franchise_name": "Test Franchise",
+            "franchise_code": "TF",
+            "flag_soft_lock": False
+        },
+        "brand": {
+            "brand_id": 1,
+            "brand_name": "Test Brand",
+            "flag_soft_lock": False,
+            "ta_id": 1
+        },
+        "product": {
+            "product_id": 1,
+            "product_name": "Test Product",
+            "product_type": "ATP",
+            "flag_soft_lock": False
+        },
+        "therapeutic_area": {
+            "ta_id": 1,
+            "ta_name": "Test TA",
+            "flag_soft_lock": False,
+            "franchise_id": 1
+        }
+    }
+    
     def fake_execute(query, params):
         if "INSERT INTO ideas" in query:
             assert isinstance(params, list)
             return [inserted_row]
+        elif "SELECT *" in query and "FROM vw_idea" in query:
+            # Return complete idea data
+            return [complete_idea_data]
         elif "INSERT INTO audit_log" in query:
             return [{"audit_id": 1}]
         return []
@@ -74,8 +120,11 @@ def test_create_draft_idea_success(monkeypatch, base_event):
     assert response["statusCode"] == 201
     body = json.loads(response["body"])
     assert body["status"] == 201
-    assert body["idea_id"] == 1
     assert body["message"] == "Draft idea created successfully"
+    assert "data" in body
+    assert body["data"]["idea_id"] == 1
+    assert body["data"]["research_pathway"]["pathway_id"] == 1
+    assert body["data"]["status"]["status_id"] == 1
 
 
 def test_create_draft_idea_missing_body(monkeypatch, base_event):
@@ -119,7 +168,7 @@ def test_create_draft_idea_invalid_json(monkeypatch, base_event):
 def test_update_idea_reviewed_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/reviewed with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 2}
+    updated_row = {"idea_id": 1, "status_id": 6}
     
     call_count = {"count": 0}
     
@@ -128,7 +177,7 @@ def test_update_idea_reviewed_success(monkeypatch, base_event):
         
         if "SELECT status_id FROM ideas" in query:
             # Fetch current status before update
-            return [{"status_id": 1}]
+            return [{"status_id": 5}]
         elif "UPDATE ideas" in query:
             # Update idea
             assert "status_id" in query
@@ -151,7 +200,6 @@ def test_update_idea_reviewed_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 2,
         "comment": "Looks good!",
         "updated_by": 1
     }
@@ -171,25 +219,7 @@ def test_update_idea_reviewed_success(monkeypatch, base_event):
     assert body["message"] == "Idea reviewed successfully"
 
 
-def test_update_idea_reviewed_missing_status_id(monkeypatch, base_event):
-    """Error when status_id is missing -> 400."""
-    
-    payload = {
-        "comment": "Missing status_id",
-        "updated_by": 1
-    }
-    
-    event = base_event.copy()
-    event["httpMethod"] = "PUT"
-    event["path"] = "/ideas/1/reviewed"
-    event["pathParameters"] = {"id": "1"}
-    event["body"] = json.dumps(payload)
-    
-    response = lambda_handler(event, DummyContext())
-    assert response["statusCode"] == 400
-    body = json.loads(response["body"])
-    assert body["status"] == 400
-    assert "status_id is required" in body["message"]
+# Test removed: status_id is now hardcoded in backend, no longer required in request
 
 
 def test_update_idea_reviewed_not_found(monkeypatch, base_event):
@@ -198,7 +228,7 @@ def test_update_idea_reviewed_not_found(monkeypatch, base_event):
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
             # Fetch current status before update
-            return [{"status_id": 1}]
+            return [{"status_id": 5}]
         elif "UPDATE ideas" in query:
             return []  # No rows updated
         return []
@@ -206,7 +236,6 @@ def test_update_idea_reviewed_not_found(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 2,
         "updated_by": 1
     }
     
@@ -229,12 +258,12 @@ def test_update_idea_reviewed_not_found(monkeypatch, base_event):
 def test_update_idea_assessed_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/assessed with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 3, "pos": 75.5, "pos_reasons": "Good potential"}
+    updated_row = {"idea_id": 1, "status_id": 7, "pos": 75.5, "pos_reasons": "Good potential"}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
             # Fetch current status before update
-            return [{"status_id": 2}]
+            return [{"status_id": 6}]
         elif "UPDATE ideas" in query:
             assert "status_id" in query
             assert "pos" in query
@@ -249,7 +278,6 @@ def test_update_idea_assessed_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 3,
         "pos": 75.5,
         "pos_reasons": "Good potential",
         "updated_by": 1
@@ -275,7 +303,6 @@ def test_update_idea_assessed_missing_required_fields(monkeypatch, base_event):
     
     # Missing pos and pos_reasons
     payload = {
-        "status_id": 3,
         "updated_by": 1
     }
     
@@ -297,12 +324,12 @@ def test_update_idea_assessed_missing_required_fields(monkeypatch, base_event):
 def test_update_idea_harmonization_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/harmonization with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 4}
+    updated_row = {"idea_id": 1, "status_id": 10}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
             # Fetch current status before update
-            return [{"status_id": 3}]
+            return [{"status_id": 7}]
         elif "UPDATE ideas" in query:
             return [updated_row]
         elif "INSERT INTO audit_log" in query:
@@ -314,7 +341,6 @@ def test_update_idea_harmonization_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 4,
         "updated_by": 1
     }
     
@@ -338,12 +364,12 @@ def test_update_idea_harmonization_success(monkeypatch, base_event):
 def test_update_idea_data_checker_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/data-checker with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 5}
+    updated_row = {"idea_id": 1, "status_id": 11}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
             # Fetch current status before update
-            return [{"status_id": 4}]
+            return [{"status_id": 10}]
         elif "UPDATE ideas" in query:
             return [updated_row]
         elif "INSERT INTO audit_log" in query:
@@ -355,7 +381,6 @@ def test_update_idea_data_checker_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 5,
         "updated_by": 1
     }
     
@@ -379,12 +404,12 @@ def test_update_idea_data_checker_success(monkeypatch, base_event):
 def test_update_idea_product_prioritization_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/product-prioritization with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 5, "ranking_brand": 1}
+    updated_row = {"idea_id": 1, "status_id": 12, "ranking_brand": 1}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
             # Fetch current status before update
-            return [{"status_id": 4}]
+            return [{"status_id": 11}]
         elif "UPDATE ideas" in query:
             assert "ranking_brand" in query
             return [updated_row]
@@ -397,7 +422,6 @@ def test_update_idea_product_prioritization_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 5,
         "ranking_brand": 1,
         "updated_by": 1
     }
@@ -420,7 +444,6 @@ def test_update_idea_product_prioritization_missing_ranking(monkeypatch, base_ev
     """Error when ranking_brand is missing -> 400."""
     
     payload = {
-        "status_id": 5,
         "updated_by": 1
     }
     
@@ -443,12 +466,12 @@ def test_update_idea_product_prioritization_missing_ranking(monkeypatch, base_ev
 def test_update_idea_ta_prioritization_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/ta-prioritization with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 6, "ranking_franchise": 2}
+    updated_row = {"idea_id": 1, "status_id": 13, "ranking_franchise": 2}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
             # Fetch current status before update
-            return [{"status_id": 5}]
+            return [{"status_id": 12}]
         elif "UPDATE ideas" in query:
             assert "ranking_franchise" in query
             assert "status_id" in query
@@ -462,7 +485,6 @@ def test_update_idea_ta_prioritization_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 6,
         "ranking_franchise": 2,
         "updated_by": 1
     }
@@ -481,11 +503,10 @@ def test_update_idea_ta_prioritization_success(monkeypatch, base_event):
     assert body["message"] == "TA prioritization completed successfully"
 
 
-def test_update_idea_ta_prioritization_missing_status_id(monkeypatch, base_event):
-    """Error when status_id is missing -> 400."""
+def test_update_idea_ta_prioritization_missing_ranking_franchise(monkeypatch, base_event):
+    """Error when ranking_franchise is missing -> 400."""
     
     payload = {
-        "ranking_franchise": 2,
         "updated_by": 1
     }
     
@@ -499,7 +520,7 @@ def test_update_idea_ta_prioritization_missing_status_id(monkeypatch, base_event
     assert response["statusCode"] == 400
     body = json.loads(response["body"])
     assert body["status"] == 400
-    assert "status_id is required" in body["message"]
+    assert "ranking_franchise is required" in body["message"]
 
 
 # ============================================
@@ -509,7 +530,7 @@ def test_update_idea_funding_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/funding with valid payload."""
     
     lookup_row = {"value_code": "INTERNAL"}
-    updated_row = {"idea_id": 1, "funding_source": "INTERNAL", "status_id": 6}
+    updated_row = {"idea_id": 1, "funding_source": "INTERNAL", "status_id": 14}
     
     call_count = {"count": 0}
     
@@ -518,7 +539,7 @@ def test_update_idea_funding_success(monkeypatch, base_event):
         
         if "SELECT status_id FROM ideas" in query:
             # Fetch current status before update
-            return [{"status_id": 5}]
+            return [{"status_id": 13}]
         elif "SELECT value_code" in query:
             # First call: lookup value_code
             return [lookup_row]
@@ -536,7 +557,6 @@ def test_update_idea_funding_success(monkeypatch, base_event):
     
     payload = {
         "value_id": 1,
-        "status_id": 6,
         "updated_by": 1
     }
     
@@ -566,7 +586,6 @@ def test_update_idea_funding_value_not_found(monkeypatch, base_event):
     
     payload = {
         "value_id": 999,
-        "status_id": 6,
         "updated_by": 1
     }
     
@@ -607,7 +626,7 @@ def test_unknown_workflow_path(monkeypatch, base_event):
     event["httpMethod"] = "PUT"
     event["path"] = "/ideas/1/unknown-operation"
     event["pathParameters"] = {"id": "1"}
-    event["body"] = json.dumps({"status_id": 1})
+    event["body"] = json.dumps({"updated_by": 1})
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 400
@@ -622,12 +641,12 @@ def test_unknown_workflow_path(monkeypatch, base_event):
 def test_update_idea_need_info_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/need-info with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 10}
+    updated_row = {"idea_id": 1, "status_id": 3}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
             # Fetch current status before update
-            return [{"status_id": 2}]
+            return [{"status_id": 6}]
         elif "UPDATE ideas" in query:
             assert "status_id" in query
             return [updated_row]
@@ -646,7 +665,6 @@ def test_update_idea_need_info_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 10,
         "comment": "Need more information about the research proposal",
         "updated_by": 1
     }
@@ -666,25 +684,7 @@ def test_update_idea_need_info_success(monkeypatch, base_event):
     assert body["message"] == "Idea marked as needing more information"
 
 
-def test_update_idea_need_info_missing_status_id(monkeypatch, base_event):
-    """Error when status_id is missing -> 400."""
-    
-    payload = {
-        "comment": "Missing status_id",
-        "updated_by": 1
-    }
-    
-    event = base_event.copy()
-    event["httpMethod"] = "PUT"
-    event["path"] = "/ideas/1/need-info"
-    event["pathParameters"] = {"id": "1"}
-    event["body"] = json.dumps(payload)
-    
-    response = lambda_handler(event, DummyContext())
-    assert response["statusCode"] == 400
-    body = json.loads(response["body"])
-    assert body["status"] == 400
-    assert "status_id is required" in body["message"]
+# Test removed: status_id is now hardcoded in backend, no longer required in request
 
 
 # ============================================
@@ -693,7 +693,7 @@ def test_update_idea_need_info_missing_status_id(monkeypatch, base_event):
 def test_update_idea_abandon_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/abandon with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 11}
+    updated_row = {"idea_id": 1, "status_id": 4}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
@@ -717,7 +717,6 @@ def test_update_idea_abandon_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 11,
         "comment": "Project abandoned due to budget constraints",
         "updated_by": 1
     }
@@ -751,7 +750,6 @@ def test_update_idea_abandon_not_found(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 11,
         "updated_by": 1
     }
     
@@ -774,7 +772,7 @@ def test_update_idea_abandon_not_found(monkeypatch, base_event):
 def test_update_idea_reset_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/reset with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 1}
+    updated_row = {"idea_id": 1, "status_id": 2}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
@@ -798,7 +796,6 @@ def test_update_idea_reset_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 1,
         "comment": "Reset to draft for revisions",
         "updated_by": 1
     }
@@ -821,7 +818,7 @@ def test_update_idea_reset_success(monkeypatch, base_event):
 def test_update_idea_reset_without_comment(monkeypatch, base_event):
     """Test reset without comment (comment is optional)."""
     
-    updated_row = {"idea_id": 1, "status_id": 1}
+    updated_row = {"idea_id": 1, "status_id": 2}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
@@ -839,7 +836,6 @@ def test_update_idea_reset_without_comment(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "status_id": 1,
         "updated_by": 1
     }
     

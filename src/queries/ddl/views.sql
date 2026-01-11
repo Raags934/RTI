@@ -258,7 +258,7 @@ LEFT JOIN LATERAL (
             'estimated_spend_plus_2', sd.estimated_spend_plus_2,
             'estimated_spend_plus_3', sd.estimated_spend_plus_3,
             'pos', sd.pos,
-            'status', sd.status,
+            'status_id', sd.status_id,
             'regions_accepting_submissions', sd.regions_accepting_submissions,
             'flag_soft_lock', sd.flag_soft_lock,
             'created_by', sd.created_by,

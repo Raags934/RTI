@@ -9,7 +9,6 @@ from src.utils.constants import (
     ERR_POS_REQUIRED,
     ERR_RANKING_BRAND_REQUIRED,
     ERR_RANKING_FRANCHISE_REQUIRED,
-    ERR_STATUS_ID_REQUIRED,
     ERR_VALUE_ID_REQUIRED,
     ERR_VALUE_NOT_FOUND,
     HTTP_200_OK,
@@ -25,11 +24,26 @@ from src.utils.constants import (
     MSG_IDEA_REVIEWED,
     MSG_IDEA_TA_PRIORITIZED,
     MSG_IDEA_NEED_INFO,
+    MSG_IDEA_NOT_FUNDED,
     MSG_IDEA_ABANDONED,
     MSG_IDEA_RESET,
     EVENT_IDEA_SUBMITTED,
     ACTION_STATUS_CHANGE,
     get_method_not_allowed_error
+)
+from src.utils.status_constants import (
+    STATUS_DRAFT,
+    STATUS_SUBMISSION,
+    STATUS_NEED_INFO,
+    STATUS_ABANDONED,
+    STATUS_REVIEW,
+    STATUS_ASSESSMENT,
+    STATUS_HARMONIZED_DATA,
+    STATUS_DATA_CHECKED,
+    STATUS_PRODUCT_RANKED,
+    STATUS_TA_RANKED,
+    STATUS_FUNDED,
+    STATUS_NOT_FUNDED
 )
 from src.helpers.errors import bad_request_error, handle_error, not_found_error
 from src.helpers.http import ok_response
@@ -71,6 +85,8 @@ def lambda_handler(event, context):
                 return update_idea_product_prioritization(idea_id, event)
             elif "/ta-prioritization" in path:
                 return update_idea_ta_prioritization(idea_id, event)
+            elif "/non-funding" in path:
+                return update_idea_non_funding(idea_id, event)
             elif "/funding" in path:
                 return update_idea_funding(idea_id, event)
             elif "/need-info" in path:
@@ -100,6 +116,11 @@ def create_draft_idea(event):
         raise bad_request_error(ERR_INVALID_JSON)
     
     data = payload
+    
+    # Set status_id to STATUS_DRAFT if not provided - backend manages status_id
+    if "status_id" not in data:
+        data["status_id"] = STATUS_DRAFT
+    
     # Build INSERT statement
     cols = list(data.keys())
     vals = list(data.values())
@@ -130,7 +151,7 @@ def create_draft_idea(event):
             entity_type="ideas",
             entity_id=inserted["idea_id"],
             old_status_id=None,
-            new_status_id=1,
+            new_status_id=data.get("status_id", 1),
             action_type=ACTION_STATUS_CHANGE,
             acted_by=data.get("created_by", 2)
         )
@@ -149,8 +170,19 @@ def create_draft_idea(event):
             # Log error but don't fail the idea creation
             logger.error(f"Notification failed but idea created successfully: {str(notif_err)}")
     
+    # Fetch complete idea data with nested objects from vw_idea
+    idea_id = rows[0]["idea_id"]
+    fetch_query = """
+        SELECT *
+        FROM vw_idea
+        WHERE idea_id = %s
+        LIMIT 1
+    """
+    idea_rows = execute_query(fetch_query, [idea_id])
+    complete_idea_data = idea_rows[0] if idea_rows else None
+    
     return ok_response(
-        idea_id=rows[0]["idea_id"],
+        data=complete_idea_data,
         message=MSG_IDEA_DRAFT_CREATED,
         status_code=HTTP_201_CREATED,
         method=METHOD_POST
@@ -168,9 +200,8 @@ def update_idea_reviewed(idea_id, event):
     except json.JSONDecodeError:
         raise bad_request_error(ERR_INVALID_JSON)
     
-    # Validate required fields
-    if "status_id" not in data:
-        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    # Hardcode status_id to STATUS_REVIEW (Reviewed)
+    new_status_id = STATUS_REVIEW
     
     # Fetch current status before update
     current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
@@ -181,7 +212,7 @@ def update_idea_reviewed(idea_id, event):
     comment_text = data.pop("comment", None)
     
     # Update idea table
-    update_fields = {"status_id": data["status_id"]}
+    update_fields = {"status_id": new_status_id}
     if "updated_by" in data:
         update_fields["updated_by"] = data["updated_by"]
     
@@ -215,7 +246,7 @@ def update_idea_reviewed(idea_id, event):
         entity_type="ideas",
         entity_id=idea_id,
         old_status_id=old_status_id,
-        new_status_id=data["status_id"],
+        new_status_id=new_status_id,
         action_type=ACTION_STATUS_CHANGE,
         acted_by=data.get("updated_by", 2)
     )
@@ -227,7 +258,7 @@ def update_idea_reviewed(idea_id, event):
             entity_id=idea_id,
             comment_text=comment_text,
             commented_by=data.get("updated_by", 2),
-            status_id=data["status_id"]
+            status_id=new_status_id
         )
     
     return ok_response(
@@ -250,12 +281,13 @@ def update_idea_assessed(idea_id, event):
         raise bad_request_error(ERR_INVALID_JSON)
     
     # Validate required fields
-    if "status_id" not in data:
-        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
     if "pos" not in data:
         raise bad_request_error(ERR_POS_REQUIRED)
     if "pos_reasons" not in data:
         raise bad_request_error(ERR_POS_REASONS_REQUIRED)
+    
+    # Hardcode status_id to STATUS_ASSESSMENT (Assessed)
+    new_status_id = STATUS_ASSESSMENT
     
     # Fetch current status before update
     current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
@@ -267,7 +299,7 @@ def update_idea_assessed(idea_id, event):
     
     # Update idea table
     update_fields = {
-        "status_id": data["status_id"],
+        "status_id": new_status_id,
         "pos": data["pos"],
         "pos_reasons": data["pos_reasons"]
     }
@@ -304,7 +336,7 @@ def update_idea_assessed(idea_id, event):
         entity_type="ideas",
         entity_id=idea_id,
         old_status_id=old_status_id,
-        new_status_id=data["status_id"],
+        new_status_id=new_status_id,
         action_type=ACTION_STATUS_CHANGE,
         acted_by=data.get("updated_by", 2)
     )
@@ -316,7 +348,7 @@ def update_idea_assessed(idea_id, event):
             entity_id=idea_id,
             comment_text=comment_text,
             commented_by=data.get("updated_by", 2),
-            status_id=data["status_id"]
+            status_id=new_status_id
         )
     
     return ok_response(
@@ -338,9 +370,8 @@ def update_idea_harmonization(idea_id, event):
     except json.JSONDecodeError:
         raise bad_request_error(ERR_INVALID_JSON)
     
-    # Validate required fields
-    if "status_id" not in data:
-        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    # Hardcode status_id to STATUS_HARMONIZED_DATA (Harmonized Data)
+    new_status_id = STATUS_HARMONIZED_DATA
     
     # Fetch current status before update
     current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
@@ -351,7 +382,7 @@ def update_idea_harmonization(idea_id, event):
     comment_text = data.pop("comment", None)
     
     # Update idea table
-    update_fields = {"status_id": data["status_id"]}
+    update_fields = {"status_id": new_status_id}
     if "updated_by" in data:
         update_fields["updated_by"] = data["updated_by"]
     
@@ -385,7 +416,7 @@ def update_idea_harmonization(idea_id, event):
         entity_type="ideas",
         entity_id=idea_id,
         old_status_id=old_status_id,
-        new_status_id=data["status_id"],
+        new_status_id=new_status_id,
         action_type=ACTION_STATUS_CHANGE,
         acted_by=data.get("updated_by", 2)
     )
@@ -397,7 +428,7 @@ def update_idea_harmonization(idea_id, event):
             entity_id=idea_id,
             comment_text=comment_text,
             commented_by=data.get("updated_by", 2),
-            status_id=data["status_id"]
+            status_id=new_status_id
         )
     
     return ok_response(
@@ -420,9 +451,8 @@ def update_idea_data_checker(idea_id, event):
     except json.JSONDecodeError:
         raise bad_request_error(ERR_INVALID_JSON)
     
-    # Validate required fields
-    if "status_id" not in data:
-        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    # Hardcode status_id to STATUS_DATA_CHECKED (Data Checked)
+    new_status_id = STATUS_DATA_CHECKED
     
     # Fetch current status before update
     current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
@@ -433,7 +463,7 @@ def update_idea_data_checker(idea_id, event):
     comment_text = data.pop("comment", None)
     
     # Update idea table
-    update_fields = {"status_id": data["status_id"]}
+    update_fields = {"status_id": new_status_id}
     if "updated_by" in data:
         update_fields["updated_by"] = data["updated_by"]
     
@@ -467,7 +497,7 @@ def update_idea_data_checker(idea_id, event):
         entity_type="ideas",
         entity_id=idea_id,
         old_status_id=old_status_id,
-        new_status_id=data["status_id"],
+        new_status_id=new_status_id,
         action_type=ACTION_STATUS_CHANGE,
         acted_by=data.get("updated_by", 2)
     )
@@ -479,7 +509,7 @@ def update_idea_data_checker(idea_id, event):
             entity_id=idea_id,
             comment_text=comment_text,
             commented_by=data.get("updated_by", 2),
-            status_id=data["status_id"]
+            status_id=new_status_id
         )
     
     return ok_response(
@@ -502,10 +532,11 @@ def update_idea_product_prioritization(idea_id, event):
         raise bad_request_error(ERR_INVALID_JSON)
     
     # Validate required fields
-    if "status_id" not in data:
-        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
     if "ranking_brand" not in data:
         raise bad_request_error(ERR_RANKING_BRAND_REQUIRED)
+    
+    # Hardcode status_id to STATUS_PRODUCT_RANKED (Product Ranked)
+    new_status_id = STATUS_PRODUCT_RANKED
     
     # Fetch current status before update
     current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
@@ -517,7 +548,7 @@ def update_idea_product_prioritization(idea_id, event):
     
     # Update idea table
     update_fields = {
-        "status_id": data["status_id"],
+        "status_id": new_status_id,
         "ranking_brand": data["ranking_brand"]
     }
     if "updated_by" in data:
@@ -553,7 +584,7 @@ def update_idea_product_prioritization(idea_id, event):
         entity_type="ideas",
         entity_id=idea_id,
         old_status_id=old_status_id,
-        new_status_id=data["status_id"],
+        new_status_id=new_status_id,
         action_type=ACTION_STATUS_CHANGE,
         acted_by=data.get("updated_by", 2)
     )
@@ -565,7 +596,7 @@ def update_idea_product_prioritization(idea_id, event):
             entity_id=idea_id,
             comment_text=comment_text,
             commented_by=data.get("updated_by", 2),
-            status_id=data["status_id"]
+            status_id=new_status_id
         )
     
     return ok_response(
@@ -590,8 +621,9 @@ def update_idea_ta_prioritization(idea_id, event):
     # Validate required fields
     if "ranking_franchise" not in data:
         raise bad_request_error(ERR_RANKING_FRANCHISE_REQUIRED)
-    if "status_id" not in data:
-        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Hardcode status_id to STATUS_TA_RANKED (Ta Ranked)
+    new_status_id = STATUS_TA_RANKED
     
     # Fetch current status before update
     current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
@@ -604,7 +636,7 @@ def update_idea_ta_prioritization(idea_id, event):
     # Update idea table
     update_fields = {
         "ranking_franchise": data["ranking_franchise"],
-        "status_id": data["status_id"]
+        "status_id": new_status_id
     }
     if "updated_by" in data:
         update_fields["updated_by"] = data["updated_by"]
@@ -639,7 +671,7 @@ def update_idea_ta_prioritization(idea_id, event):
         entity_type="ideas",
         entity_id=idea_id,
         old_status_id=old_status_id,
-        new_status_id=data["status_id"],
+        new_status_id=new_status_id,
         action_type=ACTION_STATUS_CHANGE,
         acted_by=data.get("updated_by", 2)
     )
@@ -651,7 +683,7 @@ def update_idea_ta_prioritization(idea_id, event):
             entity_id=idea_id,
             comment_text=comment_text,
             commented_by=data.get("updated_by", 2),
-            status_id=data["status_id"]
+            status_id=new_status_id
         )
     
     return ok_response(
@@ -663,7 +695,7 @@ def update_idea_ta_prioritization(idea_id, event):
 
 
 def update_idea_funding(idea_id, event):
-    """PUT /ideas/{id}/funding - Update funding_source via dropdown lookup"""
+    """PUT /ideas/{id}/funding - Update funding_source via dropdown lookup (sets status_id to 14)"""
     body_str = event.get("body")
     if not body_str:
         raise bad_request_error(ERR_BODY_REQUIRED)
@@ -676,8 +708,9 @@ def update_idea_funding(idea_id, event):
     # Validate required fields
     if "value_id" not in data:
         raise bad_request_error(ERR_VALUE_ID_REQUIRED)
-    if "status_id" not in data:
-        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    
+    # Hardcode status_id to STATUS_FUNDED (Funded)
+    new_status_id = STATUS_FUNDED
     
     # Fetch current status before update
     current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
@@ -698,10 +731,13 @@ def update_idea_funding(idea_id, event):
     
     value_code = lookup_rows[0]["value_code"]
     
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
     # Update idea table
     update_fields = {
         "funding_source": value_code,
-        "status_id": data["status_id"]
+        "status_id": new_status_id
     }
     if "updated_by" in data:
         update_fields["updated_by"] = data["updated_by"]
@@ -736,10 +772,20 @@ def update_idea_funding(idea_id, event):
         entity_type="ideas",
         entity_id=idea_id,
         old_status_id=old_status_id,
-        new_status_id=data["status_id"],
+        new_status_id=new_status_id,
         action_type=ACTION_STATUS_CHANGE,
         acted_by=data.get("updated_by", 2)
     )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2),
+            status_id=new_status_id
+        )
     
     return ok_response(
         idea_id=idea_id,
@@ -749,9 +795,8 @@ def update_idea_funding(idea_id, event):
     )
 
 
-
-def update_idea_need_info(idea_id, event):
-    """PUT /ideas/{id}/need-info - Mark idea as needing more information"""
+def update_idea_non_funding(idea_id, event):
+    """PUT /ideas/{id}/non-funding - Mark idea as not funded (sets status_id to 15)"""
     body_str = event.get("body")
     if not body_str:
         raise bad_request_error(ERR_BODY_REQUIRED)
@@ -761,9 +806,8 @@ def update_idea_need_info(idea_id, event):
     except json.JSONDecodeError:
         raise bad_request_error(ERR_INVALID_JSON)
     
-    # Validate required fields
-    if "status_id" not in data:
-        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    # Hardcode status_id to STATUS_NOT_FUNDED (Not Funded)
+    new_status_id = STATUS_NOT_FUNDED
     
     # Fetch current status before update
     current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
@@ -774,7 +818,9 @@ def update_idea_need_info(idea_id, event):
     comment_text = data.pop("comment", None)
     
     # Update idea table
-    update_fields = {"status_id": data["status_id"]}
+    update_fields = {
+        "status_id": new_status_id
+    }
     if "updated_by" in data:
         update_fields["updated_by"] = data["updated_by"]
     
@@ -808,7 +854,7 @@ def update_idea_need_info(idea_id, event):
         entity_type="ideas",
         entity_id=idea_id,
         old_status_id=old_status_id,
-        new_status_id=data["status_id"],
+        new_status_id=new_status_id,
         action_type=ACTION_STATUS_CHANGE,
         acted_by=data.get("updated_by", 2)
     )
@@ -820,7 +866,87 @@ def update_idea_need_info(idea_id, event):
             entity_id=idea_id,
             comment_text=comment_text,
             commented_by=data.get("updated_by", 2),
-            status_id=data["status_id"]
+            status_id=new_status_id
+        )
+    
+    return ok_response(
+        idea_id=idea_id,
+        message=MSG_IDEA_NOT_FUNDED,
+        status_code=HTTP_200_OK,
+        method=METHOD_PUT
+    )
+
+
+def update_idea_need_info(idea_id, event):
+    """PUT /ideas/{id}/need-info - Mark idea as needing more information"""
+    body_str = event.get("body")
+    if not body_str:
+        raise bad_request_error(ERR_BODY_REQUIRED)
+    
+    try:
+        data = json.loads(body_str)
+    except json.JSONDecodeError:
+        raise bad_request_error(ERR_INVALID_JSON)
+    
+    # Hardcode status_id to STATUS_NEED_INFO (Need Info)
+    new_status_id = STATUS_NEED_INFO
+    
+    # Fetch current status before update
+    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+    current_rows = execute_query(current_status_query, [idea_id])
+    old_status_id = current_rows[0]["status_id"] if current_rows else None
+    
+    # Extract comment if provided
+    comment_text = data.pop("comment", None)
+    
+    # Update idea table
+    update_fields = {"status_id": new_status_id}
+    if "updated_by" in data:
+        update_fields["updated_by"] = data["updated_by"]
+    
+    set_parts = [f"{col} = %s" for col in update_fields.keys()]
+    set_sql = ", ".join(set_parts)
+    params = list(update_fields.values()) + [idea_id]
+    
+    query = f"""
+        UPDATE ideas
+        SET {set_sql}, updated_at = NOW()
+        WHERE idea_id = %s
+        RETURNING *;
+    """
+    
+    rows = execute_query(query, params)
+    
+    if not rows:
+        raise not_found_error(ERR_IDEA_NOT_FOUND)
+    
+    # Log audit entry
+    log_audit(
+        entity_type="ideas",
+        entity_id=idea_id,
+        changed_fields=update_fields,
+        action=METHOD_PUT,
+        changed_by=data.get("updated_by", 2)
+    )
+    
+    # Log workflow activity
+    log_workflow_activity(
+        entity_type="ideas",
+        entity_id=idea_id,
+        old_status_id=old_status_id,
+        new_status_id=new_status_id,
+        action_type=ACTION_STATUS_CHANGE,
+        acted_by=data.get("updated_by", 2)
+    )
+    
+    # Create comment if provided
+    if comment_text:
+        create_comment(
+            entity_type="ideas",
+            entity_id=idea_id,
+            comment_text=comment_text,
+            commented_by=data.get("updated_by", 2),
+            status_id=new_status_id
         )
     
     return ok_response(
@@ -842,9 +968,8 @@ def update_idea_abandon(idea_id, event):
     except json.JSONDecodeError:
         raise bad_request_error(ERR_INVALID_JSON)
     
-    # Validate required fields
-    if "status_id" not in data:
-        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    # Hardcode status_id to STATUS_ABANDONED (Abandoned)
+    new_status_id = STATUS_ABANDONED
     
     # Fetch current status before update
     current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
@@ -855,7 +980,7 @@ def update_idea_abandon(idea_id, event):
     comment_text = data.pop("comment", None)
     
     # Update idea table
-    update_fields = {"status_id": data["status_id"]}
+    update_fields = {"status_id": new_status_id}
     if "updated_by" in data:
         update_fields["updated_by"] = data["updated_by"]
     
@@ -889,7 +1014,7 @@ def update_idea_abandon(idea_id, event):
         entity_type="ideas",
         entity_id=idea_id,
         old_status_id=old_status_id,
-        new_status_id=data["status_id"],
+        new_status_id=new_status_id,
         action_type=ACTION_STATUS_CHANGE,
         acted_by=data.get("updated_by", 2)
     )
@@ -901,7 +1026,7 @@ def update_idea_abandon(idea_id, event):
             entity_id=idea_id,
             comment_text=comment_text,
             commented_by=data.get("updated_by", 2),
-            status_id=data["status_id"]
+            status_id=new_status_id
         )
     
     return ok_response(
@@ -923,9 +1048,8 @@ def update_idea_reset(idea_id, event):
     except json.JSONDecodeError:
         raise bad_request_error(ERR_INVALID_JSON)
     
-    # Validate required fields
-    if "status_id" not in data:
-        raise bad_request_error(ERR_STATUS_ID_REQUIRED)
+    # Hardcode status_id to STATUS_SUBMISSION (Reset)
+    new_status_id = STATUS_SUBMISSION
     
     # Fetch current status before update
     current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
@@ -936,7 +1060,7 @@ def update_idea_reset(idea_id, event):
     comment_text = data.pop("comment", None)
     
     # Update idea table
-    update_fields = {"status_id": data["status_id"]}
+    update_fields = {"status_id": new_status_id}
     if "updated_by" in data:
         update_fields["updated_by"] = data["updated_by"]
     
@@ -970,7 +1094,7 @@ def update_idea_reset(idea_id, event):
         entity_type="ideas",
         entity_id=idea_id,
         old_status_id=old_status_id,
-        new_status_id=data["status_id"],
+        new_status_id=new_status_id,
         action_type=ACTION_STATUS_CHANGE,
         acted_by=data.get("updated_by", 2)
     )
@@ -982,7 +1106,7 @@ def update_idea_reset(idea_id, event):
             entity_id=idea_id,
             comment_text=comment_text,
             commented_by=data.get("updated_by", 2),
-            status_id=data["status_id"]
+            status_id=new_status_id
         )
     
     return ok_response(

@@ -128,22 +128,7 @@ def test_create_study_detail_invalid_study_type(monkeypatch):
     assert "study_type must be 'Pilot' or 'Study'" in body["message"]
 
 
-def test_create_study_detail_invalid_status(monkeypatch):
-    """Should return 400 when status is invalid"""
-    event = {
-        "httpMethod": "POST",
-        "pathParameters": None,
-        "body": json.dumps({
-            "idea_id": 1,
-            "status": "InvalidStatus",
-            "created_by": 2
-        })
-    }
-    
-    response = lambda_handler(event, DummyContext())
-    assert response["statusCode"] == 400
-    body = json.loads(response["body"])
-    assert "status must be one of" in body["message"]
+# Test removed: status validation no longer exists - status_id is now hardcoded in backend
 
 
 def test_get_study_details_by_idea_success(monkeypatch):
@@ -267,20 +252,7 @@ def test_update_study_detail_invalid_study_type(monkeypatch):
     assert "study_type must be 'Pilot' or 'Study'" in body["message"]
 
 
-def test_update_study_detail_invalid_status(monkeypatch):
-    """Should return 400 when updating with invalid status"""
-    event = {
-        "httpMethod": "PUT",
-        "pathParameters": {"id": "1"},
-        "body": json.dumps({
-            "status": "InvalidStatus"
-        })
-    }
-    
-    response = lambda_handler(event, DummyContext())
-    assert response["statusCode"] == 400
-    body = json.loads(response["body"])
-    assert "status must be one of" in body["message"]
+# Test removed: status validation no longer exists - status_id is now hardcoded in backend
 
 
 def test_update_study_detail_not_found(monkeypatch):
@@ -441,3 +413,193 @@ def test_valid_study_type_values(monkeypatch):
         
         response = lambda_handler(event, DummyContext())
         assert response["statusCode"] == 201, f"Failed for study_type: {study_type}"
+
+
+def test_create_study_detail_with_study_id_update(monkeypatch):
+    """POST with study_id should update existing record (status 16 -> 17)"""
+    
+    call_count = [0]
+    
+    def fake_execute(query, params=None):
+        call_count[0] += 1
+        # First call: fetch current study detail
+        if call_count[0] == 1:
+            return [{
+                "study_id": 1,
+                "status_id": 16  # Draft status
+            }]
+        # Second call: update study detail
+        elif call_count[0] == 2:
+            return [{
+                "study_id": 1,
+                "idea_id": 1,
+                "study_type": "Pilot",
+                "status_id": 17,  # Complete status
+                "research_question": "Updated question",
+                "updated_by": 2
+            }]
+        # Third call: audit log insert
+        elif call_count[0] == 3:
+            return [{"audit_id": 1}]
+        # Fourth call: workflow activity stage lookup
+        elif call_count[0] == 4:
+            return [{"stage_id": 3}]
+        # Fifth call: workflow activity insert
+        else:
+            return [{"activity_id": 1}]
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.study_details.main", fake_execute)
+    
+    event = {
+        "httpMethod": "POST",
+        "path": "/study-details",
+        "pathParameters": None,
+        "body": json.dumps({
+            "study_id": 1,
+            "idea_id": 1,
+            "study_type": "Pilot",
+            "research_question": "Updated question",
+            "updated_by": 2
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 201
+    body = json.loads(response["body"])
+    assert "Study detail created successfully" in body["message"]
+    assert body["data"]["status_id"] == 17
+
+
+def test_create_study_detail_without_study_id_insert(monkeypatch):
+    """POST without study_id should insert new record with status_id=17"""
+    
+    call_count = [0]
+    
+    def fake_execute(query, params=None):
+        call_count[0] += 1
+        # First call: insert study detail
+        if call_count[0] == 1:
+            return [{
+                "study_id": 2,
+                "idea_id": 1,
+                "study_type": "Study",
+                "status_id": 17,  # Complete status
+                "research_question": "New question",
+                "created_by": 2
+            }]
+        # Second call: audit log insert
+        elif call_count[0] == 2:
+            return [{"audit_id": 1}]
+        # Third call: workflow activity stage lookup
+        elif call_count[0] == 3:
+            return [{"stage_id": 3}]
+        # Fourth call: workflow activity insert
+        else:
+            return [{"activity_id": 1}]
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.study_details.main", fake_execute)
+    
+    event = {
+        "httpMethod": "POST",
+        "path": "/study-details",
+        "pathParameters": None,
+        "body": json.dumps({
+            "idea_id": 1,
+            "study_type": "Study",
+            "research_question": "New question",
+            "created_by": 2
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 201
+    body = json.loads(response["body"])
+    assert "Study detail created successfully" in body["message"]
+    assert body["data"]["status_id"] == 17
+
+
+def test_create_study_detail_with_comment(monkeypatch):
+    """POST with comment should store comment after creating/updating study detail"""
+    
+    call_count = [0]
+    
+    def fake_execute(query, params=None):
+        call_count[0] += 1
+        # First call: insert study detail
+        if call_count[0] == 1:
+            return [{
+                "study_id": 3,
+                "idea_id": 1,
+                "status_id": 17,
+                "created_by": 2
+            }]
+        # Second call: audit log insert for study detail
+        elif call_count[0] == 2:
+            return [{"audit_id": 1}]
+        # Third call: workflow activity stage lookup
+        elif call_count[0] == 3:
+            return [{"stage_id": 3}]
+        # Fourth call: workflow activity insert
+        elif call_count[0] == 4:
+            return [{"activity_id": 1}]
+        # Fifth call: comment stage lookup
+        elif call_count[0] == 5:
+            return [{"stage_id": 3}]
+        # Sixth call: comment insert
+        elif call_count[0] == 6:
+            return [{"comment_id": 43}]
+        # Seventh call: audit log for comment
+        else:
+            return [{"audit_id": 2}]
+    
+    # Patch execute_query in all modules that use it
+    monkeypatch.setattr("src.lambdas.study_details.main.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.audit_helper.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.workflow_activity_helper.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.comment_helper.execute_query", fake_execute)
+    
+    event = {
+        "httpMethod": "POST",
+        "path": "/study-details",
+        "pathParameters": None,
+        "body": json.dumps({
+            "idea_id": 1,
+            "study_type": "Pilot",
+            "comment": "This is a test comment",
+            "created_by": 2
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 201
+    # Verify that comment was created with all necessary calls
+    # Calls: 1=insert study, 2=audit log, 3=stage lookup, 4=workflow activity, 
+    #        5=comment stage lookup, 6=comment insert, 7=comment audit
+    assert call_count[0] == 7
+
+
+def test_create_study_detail_update_not_found(monkeypatch):
+    """POST with study_id that doesn't exist should return 404"""
+    
+    def fake_execute(query, params=None):
+        # Return empty result for fetch query
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.study_details.main", fake_execute)
+    
+    event = {
+        "httpMethod": "POST",
+        "path": "/study-details",
+        "pathParameters": None,
+        "body": json.dumps({
+            "study_id": 999,
+            "idea_id": 1,
+            "study_type": "Pilot",
+            "updated_by": 2
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 404
+    body = json.loads(response["body"])
+    assert "Study detail not found" in body["message"]
