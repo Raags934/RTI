@@ -1,7 +1,7 @@
 openapi: 3.0.1
 info:
   title: Ideas Management API
-  version: '1.0'
+  version: "1.0"
 paths:
   /ideas:
     post:
@@ -633,7 +633,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${studyDetailsWorkflow}"
+        uri: "${createStudyDetail}"
         responses:
           default:
             statusCode: "201"
@@ -688,7 +688,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${studyDetailsWorkflow}"
+        uri: "${updateStudyDetail}"
         responses:
           default:
             statusCode: "200"
@@ -1081,17 +1081,11 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /ideas/{id}/product-prioritization:
+  /ideas/product-prioritization:
     put:
-      summary: Update idea product prioritization
+      summary: Update product prioritization for multiple ideas
       operationId: updateIdeaProductPrioritization
       tags: [Ideas (Workflow Operations)]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: integer
       requestBody:
         required: true
         content:
@@ -1104,19 +1098,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WorkflowUpdateResponse"
+                $ref: "#/components/schemas/BulkWorkflowUpdateResponse"
         "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "404":
-          description: Idea not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NotFoundErrorResponse"
         "500":
           description: Internal server error
           content:
@@ -1135,17 +1123,11 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /ideas/{id}/ta-prioritization:
+  /ideas/ta-prioritization:
     put:
-      summary: Update idea TA prioritization
+      summary: Update TA prioritization for multiple ideas
       operationId: updateIdeaTAPrioritization
       tags: [Ideas (Workflow Operations)]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: integer
       requestBody:
         required: true
         content:
@@ -1158,19 +1140,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/WorkflowUpdateResponse"
+                $ref: "#/components/schemas/BulkWorkflowUpdateResponse"
         "400":
           description: Invalid request payload
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "404":
-          description: Idea not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NotFoundErrorResponse"
         "500":
           description: Internal server error
           content:
@@ -1580,26 +1556,56 @@ components:
     ProductPrioritizationRequest:
       type: object
       required:
-        - ranking_brand
+        - ideas
+        - locked
       properties:
-        ranking_brand:
-          type: integer
-        comment:
-          type: string
+        ideas:
+          type: array
+          description: Array of ideas with their product rankings
+          items:
+            type: object
+            required:
+              - idea_id
+            properties:
+              idea_id:
+                type: integer
+                description: ID of the idea
+              ranking_brand:
+                type: integer
+                description: Product ranking for this idea
+        locked:
+          type: boolean
+          description: If true, status will be set to STATUS_PRODUCT_RANKED (12). If false, only rankings are updated without status change.
         updated_by:
           type: integer
+          description: User ID who is updating the prioritization
 
     TAPrioritizationRequest:
       type: object
       required:
-        - ranking_franchise
+        - ideas
+        - locked
       properties:
-        ranking_franchise:
-          type: integer
-        comment:
-          type: string
+        ideas:
+          type: array
+          description: Array of ideas with their TA rankings
+          items:
+            type: object
+            required:
+              - idea_id
+            properties:
+              idea_id:
+                type: integer
+                description: ID of the idea
+              ranking_franchise:
+                type: integer
+                description: TA ranking for this idea
+        locked:
+          type: boolean
+          description: If true, status will be set to STATUS_TA_RANKED (13). If false, only rankings are updated without status change.
         updated_by:
           type: integer
+          description: User ID who is updating the prioritization
 
     FundingRequest:
       type: object
@@ -1645,6 +1651,17 @@ components:
           type: string
         idea_id:
           type: integer
+          description: ID of the updated idea
+
+    BulkWorkflowUpdateResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        message:
+          type: string
+          description: Success message indicating the bulk operation completed
 
     # Nested models used in response
     FranchiseModel:
@@ -2558,6 +2575,12 @@ components:
               audit_id:
                 type: integer
                 description: Unique audit log ID
+              entity_type:
+                type: string
+                description: Type of entity (e.g., ideas, study_details)
+              entity_id:
+                type: integer
+                description: ID of the entity that was changed
               action:
                 type: string
                 description: Action performed (POST, PUT, DELETE)
@@ -2575,16 +2598,17 @@ components:
                     type: string
                   email:
                     type: string
-              changes:
+              changed_fields:
                 type: object
-                description: Field changes showing old and new values
-                additionalProperties:
-                  type: object
-                  properties:
-                    old:
-                      description: Previous value of the field (null for first change)
-                    new:
-                      description: New value of the field
+                description: Raw fields that changed in this audit log entry
+                additionalProperties: true
+              change_description:
+                type: string
+                description: Human-readable description of what changed
+              previous_state:
+                type: object
+                description: Previous values for fields that changed
+                additionalProperties: true
 
   securitySchemes:
     lambda_auth:

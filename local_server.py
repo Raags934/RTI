@@ -410,18 +410,18 @@ def ideas_harmonization(id):
     return handle_lambda_response(response)
 
 
-@app.route('/ideas/<int:id>/product-prioritization', methods=['PUT'])
-def ideas_product_prioritization(id):
-    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
-    event['path'] = f'/ideas/{id}/product-prioritization'
+@app.route('/ideas/product-prioritization', methods=['PUT'])
+def ideas_product_prioritization():
+    event = create_lambda_event('PUT', body=request.get_data(as_text=True))
+    event['path'] = '/ideas/product-prioritization'
     response = idea_workflow_handler(event, None)
     return handle_lambda_response(response)
 
 
-@app.route('/ideas/<int:id>/ta-prioritization', methods=['PUT'])
-def ideas_ta_prioritization(id):
-    event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
-    event['path'] = f'/ideas/{id}/ta-prioritization'
+@app.route('/ideas/ta-prioritization', methods=['PUT'])
+def ideas_ta_prioritization():
+    event = create_lambda_event('PUT', body=request.get_data(as_text=True))
+    event['path'] = '/ideas/ta-prioritization'
     response = idea_workflow_handler(event, None)
     return handle_lambda_response(response)
 
@@ -599,8 +599,8 @@ def health_check():
                 '/ideas/<id>/reviewed',
                 '/ideas/<id>/assessed',
                 '/ideas/<id>/harmonization',
-                '/ideas/<id>/product-prioritization',
-                '/ideas/<id>/ta-prioritization',
+                '/ideas/product-prioritization',
+                '/ideas/ta-prioritization',
                 '/ideas/<id>/funding',
                 '/comments',
                 '/study_details',
@@ -649,8 +649,8 @@ if __name__ == '__main__':
     print("  - /ideas/<id>/reviewed (PUT)")
     print("  - /ideas/<id>/assessed (PUT)")
     print("  - /ideas/<id>/harmonization (PUT)")
-    print("  - /ideas/<id>/product-prioritization (PUT)")
-    print("  - /ideas/<id>/ta-prioritization (PUT)")
+    print("  - /ideas/product-prioritization (PUT) - Bulk operation")
+    print("  - /ideas/ta-prioritization (PUT) - Bulk operation")
     print("  - /ideas/<id>/funding (PUT)")
     print("\nComments & Study Details:")
     print("  - /comments (POST)")

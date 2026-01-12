@@ -404,7 +404,7 @@ def test_update_idea_data_checker_success(monkeypatch, base_event):
 def test_update_idea_product_prioritization_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/product-prioritization with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 12, "ranking_brand": 1}
+    updated_row = {"idea_id": 1, "status_id": 12, "ranking_brand": 2}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
@@ -422,14 +422,20 @@ def test_update_idea_product_prioritization_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "ranking_brand": 1,
-        "updated_by": 1
+        "ideas": [
+            {
+                "idea_id": 1,
+                "ranking_brand": 2
+            }
+        ],
+        "updated_by": 1,
+        "locked": True
     }
     
     event = base_event.copy()
     event["httpMethod"] = "PUT"
-    event["path"] = "/ideas/1/product-prioritization"
-    event["pathParameters"] = {"id": "1"}
+    event["path"] = "/ideas/product-prioritization"
+    event["pathParameters"] = {}
     event["body"] = json.dumps(payload)
     
     response = lambda_handler(event, DummyContext())
@@ -438,26 +444,129 @@ def test_update_idea_product_prioritization_success(monkeypatch, base_event):
     body = json.loads(response["body"])
     assert body["status"] == 200
     assert body["message"] == "Product prioritization completed successfully"
+    assert "idea_id" not in body
 
 
 def test_update_idea_product_prioritization_missing_ranking(monkeypatch, base_event):
-    """Error when ranking_brand is missing -> 400."""
+    """Error when ideas array is missing -> 400."""
     
     payload = {
-        "updated_by": 1
+        "locked": True
     }
     
     event = base_event.copy()
     event["httpMethod"] = "PUT"
-    event["path"] = "/ideas/1/product-prioritization"
-    event["pathParameters"] = {"id": "1"}
+    event["path"] = "/ideas/product-prioritization"
+    event["pathParameters"] = {}
     event["body"] = json.dumps(payload)
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 400
     body = json.loads(response["body"])
     assert body["status"] == 400
-    assert "ranking_brand is required" in body["message"]
+    assert "ideas array is required" in body["message"]
+
+
+def test_update_idea_product_prioritization_missing_locked(monkeypatch, base_event):
+    """Error when locked field is missing -> 400."""
+    
+    payload = {
+        "ideas": [
+            {
+                "idea_id": 1,
+                "ranking_brand": 2
+            }
+        ],
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/product-prioritization"
+    event["pathParameters"] = {}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert body["status"] == 400
+    assert "locked field is required" in body["message"]
+
+
+def test_update_idea_product_prioritization_duplicate_ranking(monkeypatch, base_event):
+    """Error when duplicate rankings exist -> 400."""
+    
+    payload = {
+        "ideas": [
+            {
+                "idea_id": 1,
+                "ranking_brand": 2
+            },
+            {
+                "idea_id": 2,
+                "ranking_brand": 2
+            }
+        ],
+        "updated_by": 1,
+        "locked": True
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/product-prioritization"
+    event["pathParameters"] = {}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert body["status"] == 400
+    assert "Duplicate ranking found" in body["message"]
+
+
+def test_update_idea_product_prioritization_locked_false(monkeypatch, base_event):
+    """Test when locked is false - should return 'updated successfully' message."""
+    
+    updated_row = {"idea_id": 1, "status_id": 11, "ranking_brand": 2}
+    
+    def fake_execute(query, params):
+        if "SELECT status_id FROM ideas" in query:
+            return [{"status_id": 11}]
+        elif "UPDATE ideas" in query:
+            assert "ranking_brand" in query
+            # When locked is False, status should NOT be updated
+            assert "status_id" not in query or params[0] == 11
+            return [updated_row]
+        elif "INSERT INTO audit_log" in query:
+            return [{"audit_id": 1}]
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
+    
+    payload = {
+        "ideas": [
+            {
+                "idea_id": 1,
+                "ranking_brand": 2
+            }
+        ],
+        "updated_by": 1,
+        "locked": False
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/product-prioritization"
+    event["pathParameters"] = {}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["status"] == 200
+    assert body["message"] == "Product prioritization updated successfully"
+    assert "idea_id" not in body
 
 
 # ============================================
@@ -466,7 +575,7 @@ def test_update_idea_product_prioritization_missing_ranking(monkeypatch, base_ev
 def test_update_idea_ta_prioritization_success(monkeypatch, base_event):
     """Happy path: PUT /ideas/{id}/ta-prioritization with valid payload."""
     
-    updated_row = {"idea_id": 1, "status_id": 13, "ranking_franchise": 2}
+    updated_row = {"idea_id": 1, "status_id": 13, "ranking_franchise": 3}
     
     def fake_execute(query, params):
         if "SELECT status_id FROM ideas" in query:
@@ -485,14 +594,20 @@ def test_update_idea_ta_prioritization_success(monkeypatch, base_event):
     patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
     
     payload = {
-        "ranking_franchise": 2,
-        "updated_by": 1
+        "ideas": [
+            {
+                "idea_id": 1,
+                "ranking_franchise": 3
+            }
+        ],
+        "updated_by": 1,
+        "locked": True
     }
     
     event = base_event.copy()
     event["httpMethod"] = "PUT"
-    event["path"] = "/ideas/1/ta-prioritization"
-    event["pathParameters"] = {"id": "1"}
+    event["path"] = "/ideas/ta-prioritization"
+    event["pathParameters"] = {}
     event["body"] = json.dumps(payload)
     
     response = lambda_handler(event, DummyContext())
@@ -501,26 +616,129 @@ def test_update_idea_ta_prioritization_success(monkeypatch, base_event):
     body = json.loads(response["body"])
     assert body["status"] == 200
     assert body["message"] == "TA prioritization completed successfully"
+    assert "idea_id" not in body
 
 
 def test_update_idea_ta_prioritization_missing_ranking_franchise(monkeypatch, base_event):
-    """Error when ranking_franchise is missing -> 400."""
+    """Error when ideas array is missing -> 400."""
     
     payload = {
-        "updated_by": 1
+        "locked": True
     }
     
     event = base_event.copy()
     event["httpMethod"] = "PUT"
-    event["path"] = "/ideas/1/ta-prioritization"
-    event["pathParameters"] = {"id": "1"}
+    event["path"] = "/ideas/ta-prioritization"
+    event["pathParameters"] = {}
     event["body"] = json.dumps(payload)
     
     response = lambda_handler(event, DummyContext())
     assert response["statusCode"] == 400
     body = json.loads(response["body"])
     assert body["status"] == 400
-    assert "ranking_franchise is required" in body["message"]
+    assert "ideas array is required" in body["message"]
+
+
+def test_update_idea_ta_prioritization_missing_locked(monkeypatch, base_event):
+    """Error when locked field is missing -> 400."""
+    
+    payload = {
+        "ideas": [
+            {
+                "idea_id": 1,
+                "ranking_franchise": 3
+            }
+        ],
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/ta-prioritization"
+    event["pathParameters"] = {}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert body["status"] == 400
+    assert "locked field is required" in body["message"]
+
+
+def test_update_idea_ta_prioritization_duplicate_ranking(monkeypatch, base_event):
+    """Error when duplicate rankings exist -> 400."""
+    
+    payload = {
+        "ideas": [
+            {
+                "idea_id": 1,
+                "ranking_franchise": 3
+            },
+            {
+                "idea_id": 2,
+                "ranking_franchise": 3
+            }
+        ],
+        "updated_by": 1,
+        "locked": True
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/ta-prioritization"
+    event["pathParameters"] = {}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert body["status"] == 400
+    assert "Duplicate ranking found" in body["message"]
+
+
+def test_update_idea_ta_prioritization_locked_false(monkeypatch, base_event):
+    """Test when locked is false - should return 'updated successfully' message."""
+    
+    updated_row = {"idea_id": 1, "status_id": 12, "ranking_franchise": 3}
+    
+    def fake_execute(query, params):
+        if "SELECT status_id FROM ideas" in query:
+            return [{"status_id": 12}]
+        elif "UPDATE ideas" in query:
+            assert "ranking_franchise" in query
+            # When locked is False, status should NOT be updated
+            assert "status_id" not in query or params[0] == 12
+            return [updated_row]
+        elif "INSERT INTO audit_log" in query:
+            return [{"audit_id": 1}]
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
+    
+    payload = {
+        "ideas": [
+            {
+                "idea_id": 1,
+                "ranking_franchise": 3
+            }
+        ],
+        "updated_by": 1,
+        "locked": False
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/ta-prioritization"
+    event["pathParameters"] = {}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["status"] == 200
+    assert body["message"] == "TA prioritization updated successfully"
+    assert "idea_id" not in body
 
 
 # ============================================

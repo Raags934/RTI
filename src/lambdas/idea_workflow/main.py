@@ -11,6 +11,9 @@ from src.utils.constants import (
     ERR_RANKING_FRANCHISE_REQUIRED,
     ERR_VALUE_ID_REQUIRED,
     ERR_VALUE_NOT_FOUND,
+    ERR_IDEAS_ARRAY_REQUIRED,
+    ERR_LOCKED_FIELD_REQUIRED,
+    ERR_DUPLICATE_RANKING,
     HTTP_200_OK,
     HTTP_201_CREATED,
     METHOD_POST,
@@ -21,8 +24,10 @@ from src.utils.constants import (
     MSG_IDEA_HARMONIZED,
     MSG_IDEA_DATA_CHECKER,
     MSG_IDEA_PRODUCT_PRIORITIZED,
+    MSG_IDEA_PRODUCT_PRIORITIZED_UPDATED,
     MSG_IDEA_REVIEWED,
     MSG_IDEA_TA_PRIORITIZED,
+    MSG_IDEA_TA_PRIORITIZED_UPDATED,
     MSG_IDEA_NEED_INFO,
     MSG_IDEA_NOT_FUNDED,
     MSG_IDEA_ABANDONED,
@@ -70,29 +75,32 @@ def lambda_handler(event, context):
         # Route to appropriate operation
         if method == "POST" and "/draft" in path:
             return create_draft_idea(event)
-        elif method == "PUT" and idea_id:
-            if "/reviewed" in path:
-                return update_idea_reviewed(idea_id, event)
-            elif "/assessed" in path:
-                return update_idea_assessed(idea_id, event)
-            elif "/harmonization" in path:
-                return update_idea_harmonization(idea_id, event)
-            elif "/data-checker" in path:
-                return update_idea_data_checker(idea_id, event)
-            elif "/product-prioritization" in path:
-                return update_idea_product_prioritization(idea_id, event)
+        elif method == "PUT":
+            if "/product-prioritization" in path:
+                return update_idea_product_prioritization(event)
             elif "/ta-prioritization" in path:
-                return update_idea_ta_prioritization(idea_id, event)
-            elif "/non-funding" in path:
-                return update_idea_non_funding(idea_id, event)
-            elif "/funding" in path:
-                return update_idea_funding(idea_id, event)
-            elif "/need-info" in path:
-                return update_idea_need_info(idea_id, event)
-            elif "/abandon" in path:
-                return update_idea_abandon(idea_id, event)
-            elif "/reset" in path:
-                return update_idea_reset(idea_id, event)
+                return update_idea_ta_prioritization(event)
+            elif idea_id:
+                if "/reviewed" in path:
+                    return update_idea_reviewed(idea_id, event)
+                elif "/assessed" in path:
+                    return update_idea_assessed(idea_id, event)
+                elif "/harmonization" in path:
+                    return update_idea_harmonization(idea_id, event)
+                elif "/data-checker" in path:
+                    return update_idea_data_checker(idea_id, event)
+                elif "/non-funding" in path:
+                    return update_idea_non_funding(idea_id, event)
+                elif "/funding" in path:
+                    return update_idea_funding(idea_id, event)
+                elif "/need-info" in path:
+                    return update_idea_need_info(idea_id, event)
+                elif "/abandon" in path:
+                    return update_idea_abandon(idea_id, event)
+                elif "/reset" in path:
+                    return update_idea_reset(idea_id, event)
+                else:
+                    raise bad_request_error(f"Unknown workflow path: {path}")
             else:
                 raise bad_request_error(f"Unknown workflow path: {path}")
         else:
@@ -518,8 +526,8 @@ def update_idea_data_checker(idea_id, event):
     )
 
 
-def update_idea_product_prioritization(idea_id, event):
-    """PUT /ideas/{id}/product-prioritization - Update ranking_brand"""
+def update_idea_product_prioritization(event):
+    """PUT /ideas/product-prioritization - Update ranking_brand for multiple ideas"""
     body_str = event.get("body")
     if not body_str:
         raise bad_request_error(ERR_BODY_REQUIRED)
@@ -530,83 +538,101 @@ def update_idea_product_prioritization(idea_id, event):
         raise bad_request_error(ERR_INVALID_JSON)
     
     # Validate required fields
-    if "ranking_brand" not in data:
-        raise bad_request_error(ERR_RANKING_BRAND_REQUIRED)
+    if "ideas" not in data or not isinstance(data["ideas"], list):
+        raise bad_request_error(ERR_IDEAS_ARRAY_REQUIRED)
     
-    # Hardcode status_id to STATUS_PRODUCT_RANKED (Product Ranked)
-    new_status_id = STATUS_PRODUCT_RANKED
+    if "locked" not in data:
+        raise bad_request_error(ERR_LOCKED_FIELD_REQUIRED)
     
-    # Fetch current status before update
-    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
-    current_rows = execute_query(current_status_query, [idea_id])
-    old_status_id = current_rows[0]["status_id"] if current_rows else None
+    ideas_array = data["ideas"]
+    locked = data["locked"]
+    updated_by = data.get("updated_by", 2)
     
-    # Extract comment if provided
-    comment_text = data.pop("comment", None)
+    # Check for duplicate rankings
+    ranking_brands = [idea.get("ranking_brand") for idea in ideas_array if "ranking_brand" in idea]
+    if len(ranking_brands) != len(set(ranking_brands)):
+        raise bad_request_error(ERR_DUPLICATE_RANKING)
     
-    # Update idea table
-    update_fields = {
-        "status_id": new_status_id,
-        "ranking_brand": data["ranking_brand"]
-    }
-    if "updated_by" in data:
-        update_fields["updated_by"] = data["updated_by"]
+    # Hardcode status_id to STATUS_PRODUCT_RANKED (Product Ranked) if locked
+    new_status_id = STATUS_PRODUCT_RANKED if locked else None
     
-    set_parts = [f"{col} = %s" for col in update_fields.keys()]
-    set_sql = ", ".join(set_parts)
-    params = list(update_fields.values()) + [idea_id]
-    
-    query = f"""
-        UPDATE ideas
-        SET {set_sql}, updated_at = NOW()
-        WHERE idea_id = %s
-        RETURNING *;
-    """
-    
-    rows = execute_query(query, params)
-    
-    if not rows:
-        raise not_found_error(ERR_IDEA_NOT_FOUND)
-    
-    # Log audit entry
-    log_audit(
-        entity_type="ideas",
-        entity_id=idea_id,
-        changed_fields=update_fields,
-        action=METHOD_PUT,
-        changed_by=data.get("updated_by", 2)
-    )
-    
-    # Log workflow activity
-    log_workflow_activity(
-        entity_type="ideas",
-        entity_id=idea_id,
-        old_status_id=old_status_id,
-        new_status_id=new_status_id,
-        action_type=ACTION_STATUS_CHANGE,
-        acted_by=data.get("updated_by", 2)
-    )
-    
-    # Create comment if provided
-    if comment_text:
-        create_comment(
+    # Process each idea
+    for idea in ideas_array:
+        target_idea_id = idea.get("idea_id")
+        if not target_idea_id:
+            continue
+        
+        # Fetch current status before update
+        current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+        current_rows = execute_query(current_status_query, [target_idea_id])
+        old_status_id = current_rows[0]["status_id"] if current_rows else None
+        
+        # Build update fields
+        update_fields = {}
+        
+        # Update ranking_brand with ranking_brand from the array
+        idea_ranking_brand = idea.get("ranking_brand")
+        if idea_ranking_brand is not None:
+            update_fields["ranking_brand"] = idea_ranking_brand
+        
+        # Update status only if locked is true
+        if locked and new_status_id:
+            update_fields["status_id"] = new_status_id
+        
+        # Add updated_by from top level
+        update_fields["updated_by"] = updated_by
+        
+        if not update_fields:
+            continue
+        
+        set_parts = [f"{col} = %s" for col in update_fields.keys()]
+        set_sql = ", ".join(set_parts)
+        params = list(update_fields.values()) + [target_idea_id]
+        
+        query = f"""
+            UPDATE ideas
+            SET {set_sql}, updated_at = NOW()
+            WHERE idea_id = %s
+            RETURNING *;
+        """
+        
+        rows = execute_query(query, params)
+        
+        if not rows:
+            continue
+        
+        # Log audit entry
+        log_audit(
             entity_type="ideas",
-            entity_id=idea_id,
-            comment_text=comment_text,
-            commented_by=data.get("updated_by", 2),
-            status_id=new_status_id
+            entity_id=target_idea_id,
+            changed_fields=update_fields,
+            action=METHOD_PUT,
+            changed_by=updated_by
         )
+        
+        # Log workflow activity only if status changed
+        if locked and new_status_id and old_status_id != new_status_id:
+            log_workflow_activity(
+                entity_type="ideas",
+                entity_id=target_idea_id,
+                old_status_id=old_status_id,
+                new_status_id=new_status_id,
+                action_type=ACTION_STATUS_CHANGE,
+                acted_by=updated_by
+            )
+    
+    # Return different message based on locked field
+    message = MSG_IDEA_PRODUCT_PRIORITIZED if locked else MSG_IDEA_PRODUCT_PRIORITIZED_UPDATED
     
     return ok_response(
-        idea_id=idea_id,
-        message=MSG_IDEA_PRODUCT_PRIORITIZED,
+        message=message,
         status_code=HTTP_200_OK,
         method=METHOD_PUT
     )
 
 
-def update_idea_ta_prioritization(idea_id, event):
-    """PUT /ideas/{id}/ta-prioritization - Update ranking_franchise"""
+def update_idea_ta_prioritization(event):
+    """PUT /ideas/ta-prioritization - Update ranking_franchise for multiple ideas"""
     body_str = event.get("body")
     if not body_str:
         raise bad_request_error(ERR_BODY_REQUIRED)
@@ -617,76 +643,94 @@ def update_idea_ta_prioritization(idea_id, event):
         raise bad_request_error(ERR_INVALID_JSON)
     
     # Validate required fields
-    if "ranking_franchise" not in data:
-        raise bad_request_error(ERR_RANKING_FRANCHISE_REQUIRED)
+    if "ideas" not in data or not isinstance(data["ideas"], list):
+        raise bad_request_error(ERR_IDEAS_ARRAY_REQUIRED)
     
-    # Hardcode status_id to STATUS_TA_RANKED (Ta Ranked)
-    new_status_id = STATUS_TA_RANKED
+    if "locked" not in data:
+        raise bad_request_error(ERR_LOCKED_FIELD_REQUIRED)
     
-    # Fetch current status before update
-    current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
-    current_rows = execute_query(current_status_query, [idea_id])
-    old_status_id = current_rows[0]["status_id"] if current_rows else None
+    ideas_array = data["ideas"]
+    locked = data["locked"]
+    updated_by = data.get("updated_by", 2)
     
-    # Extract comment if provided
-    comment_text = data.pop("comment", None)
+    # Check for duplicate rankings
+    ranking_franchises = [idea.get("ranking_franchise") for idea in ideas_array if "ranking_franchise" in idea]
+    if len(ranking_franchises) != len(set(ranking_franchises)):
+        raise bad_request_error(ERR_DUPLICATE_RANKING)
     
-    # Update idea table
-    update_fields = {
-        "ranking_franchise": data["ranking_franchise"],
-        "status_id": new_status_id
-    }
-    if "updated_by" in data:
-        update_fields["updated_by"] = data["updated_by"]
+    # Hardcode status_id to STATUS_TA_RANKED (TA Ranked) if locked
+    new_status_id = STATUS_TA_RANKED if locked else None
     
-    set_parts = [f"{col} = %s" for col in update_fields.keys()]
-    set_sql = ", ".join(set_parts)
-    params = list(update_fields.values()) + [idea_id]
-    
-    query = f"""
-        UPDATE ideas
-        SET {set_sql}, updated_at = NOW()
-        WHERE idea_id = %s
-        RETURNING *;
-    """
-    
-    rows = execute_query(query, params)
-    
-    if not rows:
-        raise not_found_error(ERR_IDEA_NOT_FOUND)
-    
-    # Log audit entry
-    log_audit(
-        entity_type="ideas",
-        entity_id=idea_id,
-        changed_fields=update_fields,
-        action=METHOD_PUT,
-        changed_by=data.get("updated_by", 2)
-    )
-    
-    # Log workflow activity
-    log_workflow_activity(
-        entity_type="ideas",
-        entity_id=idea_id,
-        old_status_id=old_status_id,
-        new_status_id=new_status_id,
-        action_type=ACTION_STATUS_CHANGE,
-        acted_by=data.get("updated_by", 2)
-    )
-    
-    # Create comment if provided
-    if comment_text:
-        create_comment(
+    # Process each idea
+    for idea in ideas_array:
+        target_idea_id = idea.get("idea_id")
+        if not target_idea_id:
+            continue
+        
+        # Fetch current status before update
+        current_status_query = "SELECT status_id FROM ideas WHERE idea_id = %s"
+        current_rows = execute_query(current_status_query, [target_idea_id])
+        old_status_id = current_rows[0]["status_id"] if current_rows else None
+        
+        # Build update fields
+        update_fields = {}
+        
+        # Update ranking_franchise with ranking_franchise from the array
+        idea_ranking_franchise = idea.get("ranking_franchise")
+        if idea_ranking_franchise is not None:
+            update_fields["ranking_franchise"] = idea_ranking_franchise
+        
+        # Update status only if locked is true
+        if locked and new_status_id:
+            update_fields["status_id"] = new_status_id
+        
+        # Add updated_by from top level
+        update_fields["updated_by"] = updated_by
+        
+        if not update_fields:
+            continue
+        
+        set_parts = [f"{col} = %s" for col in update_fields.keys()]
+        set_sql = ", ".join(set_parts)
+        params = list(update_fields.values()) + [target_idea_id]
+        
+        query = f"""
+            UPDATE ideas
+            SET {set_sql}, updated_at = NOW()
+            WHERE idea_id = %s
+            RETURNING *;
+        """
+        
+        rows = execute_query(query, params)
+        
+        if not rows:
+            continue
+        
+        # Log audit entry
+        log_audit(
             entity_type="ideas",
-            entity_id=idea_id,
-            comment_text=comment_text,
-            commented_by=data.get("updated_by", 2),
-            status_id=new_status_id
+            entity_id=target_idea_id,
+            changed_fields=update_fields,
+            action=METHOD_PUT,
+            changed_by=updated_by
         )
+        
+        # Log workflow activity only if status changed
+        if locked and new_status_id and old_status_id != new_status_id:
+            log_workflow_activity(
+                entity_type="ideas",
+                entity_id=target_idea_id,
+                old_status_id=old_status_id,
+                new_status_id=new_status_id,
+                action_type=ACTION_STATUS_CHANGE,
+                acted_by=updated_by
+            )
+    
+    # Return different message based on locked field
+    message = MSG_IDEA_TA_PRIORITIZED if locked else MSG_IDEA_TA_PRIORITIZED_UPDATED
     
     return ok_response(
-        idea_id=idea_id,
-        message=MSG_IDEA_TA_PRIORITIZED,
+        message=message,
         status_code=HTTP_200_OK,
         method=METHOD_PUT
     )
