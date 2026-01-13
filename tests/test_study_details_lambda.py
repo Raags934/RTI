@@ -603,3 +603,291 @@ def test_create_study_detail_update_not_found(monkeypatch):
     assert response["statusCode"] == 404
     body = json.loads(response["body"])
     assert "Study detail not found" in body["message"]
+
+
+def test_create_draft_study_detail_success(monkeypatch):
+    """POST /study-details/draft should create draft with status_id=16"""
+    
+    call_count = [0]
+    
+    def fake_execute(query, params=None):
+        call_count[0] += 1
+        # First call: insert draft study detail
+        if call_count[0] == 1:
+            return [{
+                "study_id": 10,
+                "idea_id": 5,
+                "study_type": "Pilot",
+                "status_id": 16,  # Draft status
+                "research_question": "Draft question",
+                "created_by": 3
+            }]
+        # Second call: audit log insert
+        elif call_count[0] == 2:
+            return [{"audit_id": 1}]
+        # Third call: workflow activity stage lookup
+        elif call_count[0] == 3:
+            return [{"stage_id": 2}]
+        # Fourth call: workflow activity insert
+        else:
+            return [{"activity_id": 1}]
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.study_details.main", fake_execute)
+    
+    event = {
+        "httpMethod": "POST",
+        "path": "/study-details/draft",
+        "pathParameters": None,
+        "body": json.dumps({
+            "idea_id": 5,
+            "study_type": "Pilot",
+            "research_question": "Draft question",
+            "created_by": 3
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 201
+    body = json.loads(response["body"])
+    assert "Study detail draft created successfully" in body["message"]
+    assert body["data"]["status_id"] == 16
+
+
+def test_create_draft_study_detail_missing_idea_id(monkeypatch):
+    """POST /study-details/draft without idea_id should return 400"""
+    
+    event = {
+        "httpMethod": "POST",
+        "path": "/study-details/draft",
+        "pathParameters": None,
+        "body": json.dumps({
+            "study_type": "Pilot",
+            "created_by": 3
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert "Idea_id is required" in body["message"]
+
+
+def test_create_draft_study_detail_invalid_study_type(monkeypatch):
+    """POST /study-details/draft with invalid study_type should return 400"""
+    
+    event = {
+        "httpMethod": "POST",
+        "path": "/study-details/draft",
+        "pathParameters": None,
+        "body": json.dumps({
+            "idea_id": 5,
+            "study_type": "InvalidType",
+            "created_by": 3
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert "study_type must be 'Pilot' or 'Study'" in body["message"]
+
+
+def test_update_study_detail_need_info_success(monkeypatch):
+    """PUT /study-details/{id}/need-info should update both idea and study to need-info status"""
+    
+    call_count = [0]
+    
+    def fake_execute(query, params=None):
+        call_count[0] += 1
+        # First call: fetch study detail
+        if call_count[0] == 1:
+            return [{
+                "study_id": 1,
+                "idea_id": 10,
+                "status_id": 17  # Complete status
+            }]
+        # Second call: fetch idea status
+        elif call_count[0] == 2:
+            return [{"status_id": 8}]  # Some previous status
+        # Third call: update idea status to 7 (Need Info)
+        elif call_count[0] == 3:
+            return [{"idea_id": 10, "status_id": 7}]
+        # Fourth call: audit log for idea
+        elif call_count[0] == 4:
+            return [{"audit_id": 1}]
+        # Fifth call: workflow activity stage lookup for idea
+        elif call_count[0] == 5:
+            return [{"stage_id": 2}]
+        # Sixth call: workflow activity insert for idea
+        elif call_count[0] == 6:
+            return [{"activity_id": 1}]
+        # Seventh call: comment stage lookup for idea
+        elif call_count[0] == 7:
+            return [{"stage_id": 2}]
+        # Eighth call: comment insert for idea
+        elif call_count[0] == 8:
+            return [{"comment_id": 50}]
+        # Ninth call: audit log for comment
+        elif call_count[0] == 9:
+            return [{"audit_id": 2}]
+        # Tenth call: update study detail status to 18 (Need Info)
+        elif call_count[0] == 10:
+            return [{"study_id": 1, "status_id": 18}]
+        # Eleventh call: audit log for study detail
+        elif call_count[0] == 11:
+            return [{"audit_id": 3}]
+        # Twelfth call: workflow activity stage lookup for study detail
+        elif call_count[0] == 12:
+            return [{"stage_id": 3}]
+        # Thirteenth call: workflow activity insert for study detail
+        elif call_count[0] == 13:
+            return [{"activity_id": 2}]
+        # Fourteenth call: comment stage lookup for study detail
+        elif call_count[0] == 14:
+            return [{"stage_id": 3}]
+        # Fifteenth call: comment insert for study detail
+        elif call_count[0] == 15:
+            return [{"comment_id": 51}]
+        # Sixteenth call: audit log for study comment
+        else:
+            return [{"audit_id": 4}]
+    
+    # Patch execute_query in all modules that use it
+    monkeypatch.setattr("src.lambdas.study_details.main.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.audit_helper.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.workflow_activity_helper.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.comment_helper.execute_query", fake_execute)
+    
+    event = {
+        "httpMethod": "PUT",
+        "path": "/study-details/1/need-info",
+        "pathParameters": {"id": "1"},
+        "body": json.dumps({
+            "comment": "Please provide more information",
+            "updated_by": 2
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert "Study detail marked as needing more information" in body["message"]
+
+
+def test_update_study_detail_need_info_not_found(monkeypatch):
+    """PUT /study-details/{id}/need-info with non-existent study should return 404"""
+    
+    def fake_execute(query, params=None):
+        # Return empty result for fetch query
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.study_details.main", fake_execute)
+    
+    event = {
+        "httpMethod": "PUT",
+        "path": "/study-details/999/need-info",
+        "pathParameters": {"id": "999"},
+        "body": json.dumps({
+            "comment": "Please provide more information",
+            "updated_by": 2
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 404
+    body = json.loads(response["body"])
+    assert "Study detail not found" in body["message"]
+
+
+def test_update_study_detail_need_info_without_comment(monkeypatch):
+    """PUT /study-details/{id}/need-info without comment should still work"""
+    
+    call_count = [0]
+    
+    def fake_execute(query, params=None):
+        call_count[0] += 1
+        # First call: fetch study detail
+        if call_count[0] == 1:
+            return [{
+                "study_id": 1,
+                "idea_id": 10,
+                "status_id": 17
+            }]
+        # Second call: fetch idea status
+        elif call_count[0] == 2:
+            return [{"status_id": 8}]
+        # Third call: update idea status
+        elif call_count[0] == 3:
+            return [{"idea_id": 10, "status_id": 7}]
+        # Fourth call: audit log for idea
+        elif call_count[0] == 4:
+            return [{"audit_id": 1}]
+        # Fifth call: workflow activity stage lookup for idea
+        elif call_count[0] == 5:
+            return [{"stage_id": 2}]
+        # Sixth call: workflow activity insert for idea
+        elif call_count[0] == 6:
+            return [{"activity_id": 1}]
+        # Seventh call: update study detail status
+        elif call_count[0] == 7:
+            return [{"study_id": 1, "status_id": 18}]
+        # Eighth call: audit log for study detail
+        elif call_count[0] == 8:
+            return [{"audit_id": 2}]
+        # Ninth call: workflow activity stage lookup for study detail
+        elif call_count[0] == 9:
+            return [{"stage_id": 3}]
+        # Tenth call: workflow activity insert for study detail
+        else:
+            return [{"activity_id": 2}]
+    
+    # Patch execute_query in all modules
+    monkeypatch.setattr("src.lambdas.study_details.main.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.audit_helper.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.workflow_activity_helper.execute_query", fake_execute)
+    
+    event = {
+        "httpMethod": "PUT",
+        "path": "/study-details/1/need-info",
+        "pathParameters": {"id": "1"},
+        "body": json.dumps({
+            "updated_by": 2
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert "Study detail marked as needing more information" in body["message"]
+
+
+def test_update_study_detail_need_info_missing_body(monkeypatch):
+    """PUT /study-details/{id}/need-info without body should return 400"""
+    
+    event = {
+        "httpMethod": "PUT",
+        "path": "/study-details/1/need-info",
+        "pathParameters": {"id": "1"},
+        "body": None
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert "Request body is required" in body["message"]
+
+
+def test_update_study_detail_need_info_invalid_json(monkeypatch):
+    """PUT /study-details/{id}/need-info with invalid JSON should return 400"""
+    
+    event = {
+        "httpMethod": "PUT",
+        "path": "/study-details/1/need-info",
+        "pathParameters": {"id": "1"},
+        "body": "invalid json"
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert "Invalid JSON" in body["message"]

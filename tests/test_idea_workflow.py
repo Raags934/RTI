@@ -821,6 +821,98 @@ def test_update_idea_funding_value_not_found(monkeypatch, base_event):
 
 
 # ============================================
+# UPDATE IDEA NON-FUNDING TESTS
+# ============================================
+def test_update_idea_non_funding_success(monkeypatch, base_event):
+    """Happy path: PUT /ideas/{id}/non-funding with valid payload."""
+    
+    updated_row = {"idea_id": 1, "status_id": 15}  # STATUS_NOT_FUNDED
+    
+    call_count = [0]
+    
+    def fake_execute(query, params):
+        call_count[0] += 1
+        
+        # First call: Fetch current status
+        if call_count[0] == 1:
+            return [{"status_id": 13}]
+        # Second call: Update idea
+        elif call_count[0] == 2:
+            return [updated_row]
+        # Third call: audit log
+        elif call_count[0] == 3:
+            return [{"audit_id": 1}]
+        # Fourth call: workflow activity stage lookup
+        elif call_count[0] == 4:
+            return [{"stage_id": 5}]
+        # Fifth call: workflow activity insert
+        elif call_count[0] == 5:
+            return [{"activity_id": 1}]
+        # Sixth call: comment stage lookup
+        elif call_count[0] == 6:
+            return [{"stage_id": 5}]
+        # Seventh call: comment insert
+        elif call_count[0] == 7:
+            return [{"comment_id": 1}]
+        # Eighth call: comment audit log
+        else:
+            return [{"audit_id": 2}]
+    
+    # Patch all modules
+    monkeypatch.setattr("src.lambdas.idea_workflow.main.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.audit_helper.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.workflow_activity_helper.execute_query", fake_execute)
+    monkeypatch.setattr("src.helpers.comment_helper.execute_query", fake_execute)
+    
+    payload = {
+        "comment": "Not proceeding with funding",
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/1/non-funding"
+    event["pathParameters"] = {"id": "1"}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert body["status"] == 200
+    assert "Idea marked as not funded" in body["message"]
+
+
+def test_update_idea_non_funding_not_found(monkeypatch, base_event):
+    """Error when idea not found -> 404."""
+    
+    def fake_execute(query, params):
+        if "SELECT status_id FROM ideas" in query:
+            return [{"status_id": 13}]
+        elif "UPDATE ideas" in query:
+            return []  # Idea not found
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.idea_workflow.main", fake_execute)
+    
+    payload = {
+        "updated_by": 1
+    }
+    
+    event = base_event.copy()
+    event["httpMethod"] = "PUT"
+    event["path"] = "/ideas/999/non-funding"
+    event["pathParameters"] = {"id": "999"}
+    event["body"] = json.dumps(payload)
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 404
+    body = json.loads(response["body"])
+    assert body["status"] == 404
+    assert "Idea not found" in body["message"]
+
+
+# ============================================
 # ERROR HANDLING TESTS
 # ============================================
 def test_invalid_http_method(monkeypatch, base_event):
