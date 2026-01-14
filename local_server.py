@@ -36,8 +36,8 @@ from src.lambdas.export_idea.main import lambda_handler as export_idea_handler
 # from src.lambdas.send_email.main import lambda_handler as send_email_handler
 from src.lambdas.dropdown_values.main import lambda_handler as dropdown_values_handler
 from src.lambdas.idea_workflow.main import lambda_handler as idea_workflow_handler
-from src.lambdas.get_all_user_detail.main import lambda_handler as get_all_user_detail_handler
-from src.lambdas.audit_log_details.main import lambda_handler as audit_log_details_handler
+from src.lambdas.user_details.main import lambda_handler as user_details_handler
+from src.lambdas.audit_logs.main import lambda_handler as audit_logs_handler
 
 
 
@@ -315,7 +315,7 @@ def research_pathways_by_id(id):
 def user_details():
     query_params = dict(request.args)
     event = create_lambda_event('GET', query_params=query_params if query_params else None)
-    response = get_all_user_detail_handler(event, None)
+    response = user_details_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -325,7 +325,7 @@ def user_details():
 @app.route('/audit_logs/<int:id>', methods=['GET'])
 def audit_logs(id):
     event = create_lambda_event('GET', path_params={'id': str(id)})
-    response = audit_log_details_handler(event, None)
+    response = audit_logs_handler(event, None)
     return handle_lambda_response(response)
 
 

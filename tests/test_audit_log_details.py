@@ -1,6 +1,6 @@
 import pytest
 import json
-from src.lambdas.audit_log_details.main import lambda_handler
+from src.lambdas.audit_logs.main import lambda_handler
 
 
 def test_get_audit_logs_by_idea_id_success(monkeypatch):
@@ -35,7 +35,7 @@ def test_get_audit_logs_by_idea_id_success(monkeypatch):
         }
     ]
     
-    monkeypatch.setattr('src.lambdas.audit_log_details.main.execute_query', lambda *args, **kwargs: mock_audit_logs)
+    monkeypatch.setattr('src.lambdas.audit_logs.main.execute_query', lambda *args, **kwargs: mock_audit_logs)
     
     # Create test event
     event = {
@@ -102,7 +102,7 @@ def test_get_audit_logs_missing_idea_id():
 
 def test_get_audit_logs_empty_result(monkeypatch):
     """Test when no audit logs are found for the idea"""
-    monkeypatch.setattr('src.lambdas.audit_log_details.main.execute_query', lambda *args, **kwargs: [])
+    monkeypatch.setattr('src.lambdas.audit_logs.main.execute_query', lambda *args, **kwargs: [])
     
     event = {
         "httpMethod": "GET",
@@ -155,7 +155,7 @@ def test_audit_trail_with_research_pathway_change(monkeypatch):
         }
     ]
     
-    monkeypatch.setattr('src.lambdas.audit_log_details.main.execute_query', lambda *args, **kwargs: mock_audit_logs)
+    monkeypatch.setattr('src.lambdas.audit_logs.main.execute_query', lambda *args, **kwargs: mock_audit_logs)
     
     event = {
         "httpMethod": "GET",
@@ -196,7 +196,7 @@ def test_audit_trail_with_multiple_fields_change(monkeypatch):
         }
     ]
     
-    monkeypatch.setattr('src.lambdas.audit_log_details.main.execute_query', lambda *args, **kwargs: mock_audit_logs)
+    monkeypatch.setattr('src.lambdas.audit_logs.main.execute_query', lambda *args, **kwargs: mock_audit_logs)
     
     event = {
         "httpMethod": "GET",
@@ -258,7 +258,7 @@ def test_audit_trail_with_progressive_updates(monkeypatch):
         }
     ]
     
-    monkeypatch.setattr('src.lambdas.audit_log_details.main.execute_query', lambda *args, **kwargs: mock_audit_logs)
+    monkeypatch.setattr('src.lambdas.audit_logs.main.execute_query', lambda *args, **kwargs: mock_audit_logs)
     
     event = {
         "httpMethod": "GET",

@@ -24,6 +24,7 @@ locals {
   lambdas = {
     "createIdea" = {
       lambda_artifact_key = "add_idea.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service = "apigateway"
@@ -48,6 +49,7 @@ locals {
 
     "getIdeas" = {
       lambda_artifact_key = "get_all_ideas.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service = "apigateway"
@@ -72,6 +74,7 @@ locals {
 
     "getIdeaById" = {
       lambda_artifact_key = "get_idea_by_id.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service = "apigateway"
@@ -96,6 +99,7 @@ locals {
 
     "updateIdea" = {
       lambda_artifact_key = "update_idea.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service = "apigateway"
@@ -120,6 +124,7 @@ locals {
 
     "deleteIdea" = {
       lambda_artifact_key = "delete_idea.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -144,6 +149,7 @@ locals {
 
     "comments" = {
       lambda_artifact_key = "comments.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -168,6 +174,7 @@ locals {
 
     "studyDetails" = {
       lambda_artifact_key = "study_details.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -192,6 +199,7 @@ locals {
 
     "exportIdea" = {
       lambda_artifact_key = "export_idea.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -216,6 +224,7 @@ locals {
 
     "ideaWorkflow" = {
       lambda_artifact_key = "idea_workflow.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -239,7 +248,8 @@ locals {
     }
 
     "getUserDetails" = {
-      lambda_artifact_key = "get_all_user_detail.zip"
+      lambda_artifact_key = "user_details.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -263,7 +273,8 @@ locals {
     }
 
     "getAuditLogs" = {
-      lambda_artifact_key = "audit_log_details.zip"
+      lambda_artifact_key = "audit_logs.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -288,6 +299,7 @@ locals {
 
     "authorizer" = {
       lambda_artifact_key = "authorizer.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       secrets_from_aws = [local.custom_locals.secretname_api[var.environment]]
       lambda_memory_size = 256
       lambda_environment_variables = {

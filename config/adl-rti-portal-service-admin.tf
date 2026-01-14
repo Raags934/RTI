@@ -24,6 +24,7 @@ locals {
   lambdas = {
     "franchises" = {
       lambda_artifact_key = "franchises.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -48,6 +49,7 @@ locals {
 
     "products" = {
       lambda_artifact_key = "products.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -72,6 +74,7 @@ locals {
 
     "brands" = {
       lambda_artifact_key = "brands.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -96,6 +99,7 @@ locals {
 
     "therapeuticAreas" = {
       lambda_artifact_key = "therapeutic_areas.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -120,6 +124,7 @@ locals {
 
     "functions" = {
       lambda_artifact_key = "functions.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -144,6 +149,7 @@ locals {
 
     "userRoles" = {
       lambda_artifact_key = "user_roles.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -168,6 +174,7 @@ locals {
 
     "researchPathways" = {
       lambda_artifact_key = "research_pathways.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -192,6 +199,7 @@ locals {
 
     "dropdownValues" = {
       lambda_artifact_key = "dropdown_values.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       lambda_triggers = {
         AllowExecutionFromAPIGateway = {
           service    = "apigateway"
@@ -216,6 +224,7 @@ locals {
 
     "authorizer" = {
       lambda_artifact_key = "authorizer.zip"
+      lambda_layers = ["arn:aws:lambda:us-east-1:675295724531:layer:adl-shared-rti-service-bcrypt-layer-v3_11:1"]
       secrets_from_aws    = [local.custom_locals.secretname_api[var.environment]]
       lambda_memory_size  = 256
       lambda_environment_variables = {
