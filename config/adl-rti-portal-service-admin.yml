@@ -34,7 +34,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${franchisesLambda}"
+        uri: "${addFranchiseLambda}"
         type: "aws_proxy"
 
     get:
@@ -54,7 +54,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${franchisesLambda}"
+        uri: "${getAllFranchisesLambda}"
         type: "aws_proxy"
 
   /franchises/{id}:
@@ -87,7 +87,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${franchisesLambda}"
+        uri: "${updateFranchiseLambda}"
         type: "aws_proxy"
 
     delete:
@@ -123,7 +123,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${franchisesLambda}"
+        uri: "${deleteFranchiseLambda}"
         type: "aws_proxy"
 
   # ============================================
@@ -155,7 +155,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${productsLambda}"
+        uri: "${addProductLambda}"
         type: "aws_proxy"
 
     get:
@@ -175,7 +175,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${productsLambda}"
+        uri: "${getAllProductsLambda}"
         type: "aws_proxy"
 
   /products/{id}:
@@ -208,7 +208,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${productsLambda}"
+        uri: "${updateProductLambda}"
         type: "aws_proxy"
 
     delete:
@@ -244,7 +244,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${productsLambda}"
+        uri: "${deleteProductLambda}"
         type: "aws_proxy"
 
   # ============================================
@@ -276,7 +276,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${brandsLambda}"
+        uri: "${addBrandLambda}"
         type: "aws_proxy"
 
     get:
@@ -296,7 +296,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${brandsLambda}"
+        uri: "${getAllBrandsLambda}"
         type: "aws_proxy"
 
   /brands/{id}:
@@ -329,7 +329,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${brandsLambda}"
+        uri: "${updateBrandLambda}"
         type: "aws_proxy"
 
     delete:
@@ -365,7 +365,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${brandsLambda}"
+        uri: "${deleteBrandLambda}"
         type: "aws_proxy"
 
   # ============================================
@@ -397,7 +397,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${therapeuticAreasLambda}"
+        uri: "${addTherapeuticAreaLambda}"
         type: "aws_proxy"
 
     get:
@@ -417,7 +417,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${therapeuticAreasLambda}"
+        uri: "${getAllTherapeuticAreasLambda}"
         type: "aws_proxy"
 
   /therapeutic_areas/{id}:
@@ -450,7 +450,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${therapeuticAreasLambda}"
+        uri: "${updateTherapeuticAreaLambda}"
         type: "aws_proxy"
 
     delete:
@@ -486,7 +486,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${therapeuticAreasLambda}"
+        uri: "${deleteTherapeuticAreaLambda}"
         type: "aws_proxy"
 
   /therapeutic_areas/users:
@@ -515,7 +515,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${therapeuticAreasLambda}"
+        uri: "${addUserTherapeuticAreaLambda}"
         type: "aws_proxy"
 
   /therapeutic_areas/users/{user_id}/{ta_id}:
@@ -568,7 +568,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${therapeuticAreasLambda}"
+        uri: "${deleteUserTherapeuticAreaLambda}"
         type: "aws_proxy"
 
   # ============================================
@@ -600,7 +600,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${functionsLambda}"
+        uri: "${addFunctionLambda}"
         type: "aws_proxy"
 
     get:
@@ -620,7 +620,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${functionsLambda}"
+        uri: "${getAllFunctionsLambda}"
         type: "aws_proxy"
 
   /functions/{id}:
@@ -653,7 +653,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${functionsLambda}"
+        uri: "${updateFunctionLambda}"
         type: "aws_proxy"
 
     delete:
@@ -689,7 +689,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${functionsLambda}"
+        uri: "${deleteFunctionLambda}"
         type: "aws_proxy"
 
   /functions/members:
@@ -718,7 +718,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${functionsLambda}"
+        uri: "${addFunctionMembershipLambda}"
         type: "aws_proxy"
 
   /functions/members/{function_id}/{user_id}:
@@ -771,7 +771,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${functionsLambda}"
+        uri: "${deleteFunctionMembershipLambda}"
         type: "aws_proxy"
 
   # ============================================
@@ -803,7 +803,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${userRolesLambda}"
+        uri: "${addUserRoleLambda}"
         type: "aws_proxy"
 
   /user_roles/{user_id}/{role_id}:
@@ -856,7 +856,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${userRolesLambda}"
+        uri: "${deleteUserRoleLambda}"
         type: "aws_proxy"
 
   # ============================================
@@ -888,7 +888,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${researchPathwaysLambda}"
+        uri: "${addResearchPathwayLambda}"
         type: "aws_proxy"
 
     get:
@@ -908,7 +908,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${researchPathwaysLambda}"
+        uri: "${getAllResearchPathwaysLambda}"
         type: "aws_proxy"
 
   /research_pathways/{id}:
@@ -941,7 +941,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${researchPathwaysLambda}"
+        uri: "${updateResearchPathwayLambda}"
         type: "aws_proxy"
 
     delete:
@@ -977,7 +977,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${researchPathwaysLambda}"
+        uri: "${deleteResearchPathwayLambda}"
         type: "aws_proxy"
 
 
@@ -1010,7 +1010,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${dropdownValuesLambda}"
+        uri: "${addDropdownValueLambda}"
         type: "aws_proxy"
 
     get:
@@ -1030,7 +1030,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${dropdownValuesLambda}"
+        uri: "${getAllDropdownValuesLambda}"
         type: "aws_proxy"
 
   /dropdown_values/{id}:
@@ -1063,7 +1063,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${dropdownValuesLambda}"
+        uri: "${updateDropdownValueLambda}"
         type: "aws_proxy"
 
     delete:
@@ -1099,7 +1099,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${dropdownValuesLambda}"
+        uri: "${deleteDropdownValueLambda}"
         type: "aws_proxy"
 
 # ============================================
@@ -1509,6 +1509,8 @@ components:
     FunctionMembershipData:
       type: object
       properties:
+        id:
+          type: integer
         function_id:
           type: integer
         user_id:
@@ -1550,6 +1552,8 @@ components:
     UserTherapeuticAreaData:
       type: object
       properties:
+        id:
+          type: integer
         user_id:
           type: integer
         ta_id:
@@ -1591,6 +1595,8 @@ components:
     UserRoleData:
       type: object
       properties:
+        id:
+          type: integer
         user_id:
           type: integer
         role_id:

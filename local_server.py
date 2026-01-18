@@ -16,15 +16,40 @@ app = Flask(__name__)
 CORS(app)  # Enable CORS for Postman testing
 
 # Lambda handler imports
-from src.lambdas.franchises.main import lambda_handler as franchises_handler
-from src.lambdas.products.main import lambda_handler as products_handler
-from src.lambdas.brands.main import lambda_handler as brands_handler
-from src.lambdas.therapeutic_areas.main import lambda_handler as therapeutic_areas_handler
-from src.lambdas.functions.main import lambda_handler as functions_handler
-from src.lambdas.user_roles.main import lambda_handler as user_roles_handler
-from src.lambdas.research_pathways.main import lambda_handler as research_pathways_handler
-from src.lambdas.function_membership.main import lambda_handler as function_membership_handler
-from src.lambdas.user_therapeutic_areas.main import lambda_handler as user_therapeutic_areas_handler
+from src.lambdas.add_franchise.main import lambda_handler as add_franchise_handler
+from src.lambdas.get_all_franchises.main import lambda_handler as get_all_franchises_handler
+from src.lambdas.update_franchise.main import lambda_handler as update_franchise_handler
+from src.lambdas.delete_franchise.main import lambda_handler as delete_franchise_handler
+from src.lambdas.add_product.main import lambda_handler as add_product_handler
+from src.lambdas.get_all_products.main import lambda_handler as get_all_products_handler
+from src.lambdas.update_product.main import lambda_handler as update_product_handler
+from src.lambdas.delete_product.main import lambda_handler as delete_product_handler
+from src.lambdas.add_brand.main import lambda_handler as add_brand_handler
+from src.lambdas.get_all_brands.main import lambda_handler as get_all_brands_handler
+from src.lambdas.update_brand.main import lambda_handler as update_brand_handler
+from src.lambdas.delete_brand.main import lambda_handler as delete_brand_handler
+from src.lambdas.add_function.main import lambda_handler as add_function_handler
+from src.lambdas.get_all_functions.main import lambda_handler as get_all_functions_handler
+from src.lambdas.update_function.main import lambda_handler as update_function_handler
+from src.lambdas.delete_function.main import lambda_handler as delete_function_handler
+from src.lambdas.add_function_membership.main import lambda_handler as add_function_membership_handler
+from src.lambdas.delete_function_membership.main import lambda_handler as delete_function_membership_handler
+from src.lambdas.add_therapeutic_area.main import lambda_handler as add_therapeutic_area_handler
+from src.lambdas.get_all_therapeutic_areas.main import lambda_handler as get_all_therapeutic_areas_handler
+from src.lambdas.update_therapeutic_area.main import lambda_handler as update_therapeutic_area_handler
+from src.lambdas.delete_therapeutic_area.main import lambda_handler as delete_therapeutic_area_handler
+from src.lambdas.add_user_therapeutic_area.main import lambda_handler as add_user_therapeutic_area_handler
+from src.lambdas.delete_user_therapeutic_area.main import lambda_handler as delete_user_therapeutic_area_handler
+from src.lambdas.add_user_role.main import lambda_handler as add_user_role_handler
+from src.lambdas.delete_user_role.main import lambda_handler as delete_user_role_handler
+from src.lambdas.add_research_pathway.main import lambda_handler as add_research_pathway_handler
+from src.lambdas.get_all_research_pathways.main import lambda_handler as get_all_research_pathways_handler
+from src.lambdas.update_research_pathway.main import lambda_handler as update_research_pathway_handler
+from src.lambdas.delete_research_pathway.main import lambda_handler as delete_research_pathway_handler
+from src.lambdas.add_dropdown_value.main import lambda_handler as add_dropdown_value_handler
+from src.lambdas.get_all_dropdown_values.main import lambda_handler as get_all_dropdown_values_handler
+from src.lambdas.update_dropdown_value.main import lambda_handler as update_dropdown_value_handler
+from src.lambdas.delete_dropdown_value.main import lambda_handler as delete_dropdown_value_handler
 from src.lambdas.add_idea.main import lambda_handler as add_idea_handler
 from src.lambdas.get_all_ideas.main import lambda_handler as get_all_ideas_handler
 from src.lambdas.get_idea_by_id.main import lambda_handler as get_idea_by_id_handler
@@ -34,7 +59,6 @@ from src.lambdas.comments.main import lambda_handler as comments_handler
 from src.lambdas.study_details.main import lambda_handler as study_details_handler
 from src.lambdas.export_idea.main import lambda_handler as export_idea_handler
 # from src.lambdas.send_email.main import lambda_handler as send_email_handler
-from src.lambdas.dropdown_values.main import lambda_handler as dropdown_values_handler
 from src.lambdas.idea_workflow.main import lambda_handler as idea_workflow_handler
 from src.lambdas.user_details.main import lambda_handler as user_details_handler
 from src.lambdas.audit_logs.main import lambda_handler as audit_logs_handler
@@ -81,12 +105,12 @@ def handle_lambda_response(lambda_response):
 def franchises():
     if request.method == 'GET':
         event = create_lambda_event('GET')
-        response = franchises_handler(event, None)
+        response = get_all_franchises_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'POST':
         event = create_lambda_event('POST', body=request.get_data(as_text=True))
-        response = franchises_handler(event, None)
+        response = add_franchise_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -94,12 +118,12 @@ def franchises():
 def franchises_by_id(id):
     if request.method == 'PUT':
         event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
-        response = franchises_handler(event, None)
+        response = update_franchise_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'DELETE':
         event = create_lambda_event('DELETE', path_params={'id': str(id)})
-        response = franchises_handler(event, None)
+        response = delete_franchise_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -110,12 +134,12 @@ def franchises_by_id(id):
 def products():
     if request.method == 'GET':
         event = create_lambda_event('GET')
-        response = products_handler(event, None)
+        response = get_all_products_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'POST':
         event = create_lambda_event('POST', body=request.get_data(as_text=True))
-        response = products_handler(event, None)
+        response = add_product_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -123,12 +147,12 @@ def products():
 def products_by_id(id):
     if request.method == 'PUT':
         event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
-        response = products_handler(event, None)
+        response = update_product_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'DELETE':
         event = create_lambda_event('DELETE', path_params={'id': str(id)})
-        response = products_handler(event, None)
+        response = delete_product_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -139,12 +163,12 @@ def products_by_id(id):
 def brands():
     if request.method == 'GET':
         event = create_lambda_event('GET')
-        response = brands_handler(event, None)
+        response = get_all_brands_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'POST':
         event = create_lambda_event('POST', body=request.get_data(as_text=True))
-        response = brands_handler(event, None)
+        response = add_brand_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -152,12 +176,12 @@ def brands():
 def brands_by_id(id):
     if request.method == 'PUT':
         event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
-        response = brands_handler(event, None)
+        response = update_brand_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'DELETE':
         event = create_lambda_event('DELETE', path_params={'id': str(id)})
-        response = brands_handler(event, None)
+        response = delete_brand_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -168,12 +192,12 @@ def brands_by_id(id):
 def therapeutic_areas():
     if request.method == 'GET':
         event = create_lambda_event('GET')
-        response = therapeutic_areas_handler(event, None)
+        response = get_all_therapeutic_areas_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'POST':
         event = create_lambda_event('POST', body=request.get_data(as_text=True))
-        response = therapeutic_areas_handler(event, None)
+        response = add_therapeutic_area_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -181,19 +205,19 @@ def therapeutic_areas():
 def therapeutic_areas_by_id(id):
     if request.method == 'PUT':
         event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
-        response = therapeutic_areas_handler(event, None)
+        response = update_therapeutic_area_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'DELETE':
         event = create_lambda_event('DELETE', path_params={'id': str(id)})
-        response = therapeutic_areas_handler(event, None)
+        response = delete_therapeutic_area_handler(event, None)
         return handle_lambda_response(response)
 
 
 @app.route('/therapeutic_areas/users', methods=['POST'])
 def therapeutic_areas_users():
     event = create_lambda_event('POST', body=request.get_data(as_text=True))
-    response = user_therapeutic_areas_handler(event, None)
+    response = add_user_therapeutic_area_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -205,7 +229,7 @@ def therapeutic_areas_users_delete(user_id, ta_id):
         path_params={'user_id': str(user_id), 'ta_id': str(ta_id)},
         query_params={'deassigned_by': deassigned_by} if deassigned_by else None
     )
-    response = user_therapeutic_areas_handler(event, None)
+    response = delete_user_therapeutic_area_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -216,12 +240,12 @@ def therapeutic_areas_users_delete(user_id, ta_id):
 def functions():
     if request.method == 'GET':
         event = create_lambda_event('GET')
-        response = functions_handler(event, None)
+        response = get_all_functions_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'POST':
         event = create_lambda_event('POST', body=request.get_data(as_text=True))
-        response = functions_handler(event, None)
+        response = add_function_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -229,19 +253,19 @@ def functions():
 def functions_by_id(id):
     if request.method == 'PUT':
         event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
-        response = functions_handler(event, None)
+        response = update_function_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'DELETE':
         event = create_lambda_event('DELETE', path_params={'id': str(id)})
-        response = functions_handler(event, None)
+        response = delete_function_handler(event, None)
         return handle_lambda_response(response)
 
 
 @app.route('/functions/members', methods=['POST'])
 def functions_members():
     event = create_lambda_event('POST', body=request.get_data(as_text=True))
-    response = function_membership_handler(event, None)
+    response = add_function_membership_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -253,7 +277,7 @@ def functions_members_delete(function_id, user_id):
         path_params={'function_id': str(function_id), 'user_id': str(user_id)},
         query_params={'deassigned_by': deassigned_by} if deassigned_by else None
     )
-    response = function_membership_handler(event, None)
+    response = delete_function_membership_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -263,7 +287,7 @@ def functions_members_delete(function_id, user_id):
 @app.route('/user_roles', methods=['POST'])
 def user_roles():
     event = create_lambda_event('POST', body=request.get_data(as_text=True))
-    response = user_roles_handler(event, None)
+    response = add_user_role_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -275,7 +299,7 @@ def user_roles_delete(user_id, role_id):
         path_params={'user_id': str(user_id), 'role_id': str(role_id)},
         query_params={'deassigned_by': deassigned_by} if deassigned_by else None
     )
-    response = user_roles_handler(event, None)
+    response = delete_user_role_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -286,12 +310,12 @@ def user_roles_delete(user_id, role_id):
 def research_pathways():
     if request.method == 'GET':
         event = create_lambda_event('GET')
-        response = research_pathways_handler(event, None)
+        response = get_all_research_pathways_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'POST':
         event = create_lambda_event('POST', body=request.get_data(as_text=True))
-        response = research_pathways_handler(event, None)
+        response = add_research_pathway_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -299,12 +323,12 @@ def research_pathways():
 def research_pathways_by_id(id):
     if request.method == 'PUT':
         event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
-        response = research_pathways_handler(event, None)
+        response = update_research_pathway_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'DELETE':
         event = create_lambda_event('DELETE', path_params={'id': str(id)})
-        response = research_pathways_handler(event, None)
+        response = delete_research_pathway_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -568,11 +592,30 @@ def send_email():
 # ============================================
 # DROPDOWN VALUES ENDPOINT
 # ============================================
-@app.route('/dropdown_values', methods=['GET'])
+@app.route('/dropdown_values', methods=['GET', 'POST'])
 def dropdown_values():
-    event = create_lambda_event('GET')
-    response = dropdown_values_handler(event, None)
-    return handle_lambda_response(response)
+    if request.method == 'GET':
+        event = create_lambda_event('GET')
+        response = get_all_dropdown_values_handler(event, None)
+        return handle_lambda_response(response)
+    
+    elif request.method == 'POST':
+        event = create_lambda_event('POST', body=request.get_data(as_text=True))
+        response = add_dropdown_value_handler(event, None)
+        return handle_lambda_response(response)
+
+
+@app.route('/dropdown_values/<int:id>', methods=['PUT', 'DELETE'])
+def dropdown_values_by_id(id):
+    if request.method == 'PUT':
+        event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
+        response = update_dropdown_value_handler(event, None)
+        return handle_lambda_response(response)
+    
+    elif request.method == 'DELETE':
+        event = create_lambda_event('DELETE', path_params={'id': str(id)})
+        response = delete_dropdown_value_handler(event, None)
+        return handle_lambda_response(response)
 
 
 # ============================================
