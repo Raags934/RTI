@@ -125,6 +125,7 @@ ERR_COMMENT_TEXT_REQUIRED = "comment_text is required"
 ERR_ENTITY_TYPE_REQUIRED = "entity_type is required"
 ERR_ENTITY_ID_REQUIRED = "entity_id is required"
 ERR_COMMENTED_BY_REQUIRED = "commented_by is required"
+ERR_STAGE_ID_REQUIRED = "stage_id is required"
 ERR_COMMENT_NOT_FOUND = "Comment not found"
 ERR_INVALID_ENTITY_TYPE = "entity_type must be 'ideas' or 'study_details'"
 

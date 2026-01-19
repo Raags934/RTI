@@ -2000,6 +2000,7 @@ components:
         - entity_id
         - comment_text
         - commented_by
+        - stage_id
       properties:
         entity_type:
           type: string
@@ -2008,6 +2009,9 @@ components:
         entity_id:
           type: integer
           description: ID of the entity (idea_id or study_id)
+        stage_id:
+          type: integer
+          description: ID of the workflow stage associated with this comment
         comment_text:
           type: string
           description: The comment content
@@ -2042,6 +2046,8 @@ components:
           enum: [ideas, study_details]
         entity_id:
           type: integer
+        stage_id:
+          type: integer
         comment_text:
           type: string
         comment_date:
@@ -2072,6 +2078,8 @@ components:
           type: string
           enum: [ideas, study_details]
         entity_id:
+          type: integer
+        stage_id:
           type: integer
         comment_text:
           type: string

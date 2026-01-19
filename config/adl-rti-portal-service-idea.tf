@@ -43,7 +43,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -68,7 +68,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -93,7 +93,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -118,7 +118,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -143,7 +143,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -168,7 +168,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -193,7 +193,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -218,7 +218,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -243,7 +243,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -268,7 +268,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -293,7 +293,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -318,7 +318,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -343,7 +343,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -368,7 +368,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -393,7 +393,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -418,7 +418,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -443,7 +443,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -468,7 +468,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -493,7 +493,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -518,7 +518,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -543,7 +543,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -568,7 +568,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -593,7 +593,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -618,7 +618,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -643,7 +643,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -668,7 +668,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -693,7 +693,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -718,7 +718,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -743,7 +743,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 
@@ -768,7 +768,7 @@ locals {
         }
       }
       lambda_environment_variables = {
-        SECRET_VALUE = "adl-rti-rds-${var.environment}-apps"
+        SECRET_VALUE = "adl-rti-rds-${var.environment}"
       }
     }
 

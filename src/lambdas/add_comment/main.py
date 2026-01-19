@@ -7,6 +7,7 @@ from src.utils.constants import (
     ERR_COMMENTED_BY_REQUIRED,
     ERR_ENTITY_ID_REQUIRED,
     ERR_ENTITY_TYPE_REQUIRED,
+    ERR_STAGE_ID_REQUIRED,
     ERR_INVALID_ENTITY_TYPE,
     ERR_INVALID_JSON,
     HTTP_201_CREATED,
@@ -42,6 +43,8 @@ def lambda_handler(event, context):
             raise bad_request_error(ERR_ENTITY_TYPE_REQUIRED)
         if not data.get("entity_id"):
             raise bad_request_error(ERR_ENTITY_ID_REQUIRED)
+        if not data.get("stage_id"):
+            raise bad_request_error(ERR_STAGE_ID_REQUIRED)
         if not data.get("comment_text"):
             raise bad_request_error(ERR_COMMENT_TEXT_REQUIRED)
         if not data.get("commented_by"):
