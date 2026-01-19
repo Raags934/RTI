@@ -55,11 +55,30 @@ from src.lambdas.get_all_ideas.main import lambda_handler as get_all_ideas_handl
 from src.lambdas.get_idea_by_id.main import lambda_handler as get_idea_by_id_handler
 from src.lambdas.update_idea.main import lambda_handler as update_idea_handler
 from src.lambdas.delete_idea.main import lambda_handler as delete_idea_handler
-from src.lambdas.comments.main import lambda_handler as comments_handler
-from src.lambdas.study_details.main import lambda_handler as study_details_handler
+from src.lambdas.add_comment.main import lambda_handler as add_comment_handler
+from src.lambdas.get_comments_by_entity.main import lambda_handler as get_comments_by_entity_handler
+from src.lambdas.update_comment.main import lambda_handler as update_comment_handler
+from src.lambdas.delete_comment.main import lambda_handler as delete_comment_handler
+from src.lambdas.add_study_detail.main import lambda_handler as add_study_detail_handler
+from src.lambdas.get_study_details_by_idea.main import lambda_handler as get_study_details_by_idea_handler
+from src.lambdas.update_study_detail.main import lambda_handler as update_study_detail_handler
+from src.lambdas.delete_study_detail.main import lambda_handler as delete_study_detail_handler
+from src.lambdas.create_draft_study_detail.main import lambda_handler as create_draft_study_detail_handler
+from src.lambdas.update_study_detail_need_info.main import lambda_handler as update_study_detail_need_info_handler
 from src.lambdas.export_idea.main import lambda_handler as export_idea_handler
 # from src.lambdas.send_email.main import lambda_handler as send_email_handler
-from src.lambdas.idea_workflow.main import lambda_handler as idea_workflow_handler
+from src.lambdas.create_draft_idea.main import lambda_handler as create_draft_idea_handler
+from src.lambdas.update_idea_reviewed.main import lambda_handler as update_idea_reviewed_handler
+from src.lambdas.update_idea_assessed.main import lambda_handler as update_idea_assessed_handler
+from src.lambdas.update_idea_harmonization.main import lambda_handler as update_idea_harmonization_handler
+from src.lambdas.update_idea_data_checker.main import lambda_handler as update_idea_data_checker_handler
+from src.lambdas.update_idea_product_prioritization.main import lambda_handler as update_idea_product_prioritization_handler
+from src.lambdas.update_idea_ta_prioritization.main import lambda_handler as update_idea_ta_prioritization_handler
+from src.lambdas.update_idea_funding.main import lambda_handler as update_idea_funding_handler
+from src.lambdas.update_idea_non_funding.main import lambda_handler as update_idea_non_funding_handler
+from src.lambdas.update_idea_need_info.main import lambda_handler as update_idea_need_info_handler
+from src.lambdas.update_idea_abandon.main import lambda_handler as update_idea_abandon_handler
+from src.lambdas.update_idea_reset.main import lambda_handler as update_idea_reset_handler
 from src.lambdas.user_details.main import lambda_handler as user_details_handler
 from src.lambdas.audit_logs.main import lambda_handler as audit_logs_handler
 
@@ -406,7 +425,7 @@ def ideas_by_email_or_id(email_or_id):
 def ideas_draft():
     event = create_lambda_event('POST', body=request.get_data(as_text=True))
     event['path'] = '/ideas/draft'
-    response = idea_workflow_handler(event, None)
+    response = create_draft_idea_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -414,7 +433,7 @@ def ideas_draft():
 def ideas_reviewed(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
     event['path'] = f'/ideas/{id}/reviewed'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_reviewed_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -422,7 +441,7 @@ def ideas_reviewed(id):
 def ideas_assessed(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
     event['path'] = f'/ideas/{id}/assessed'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_assessed_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -430,7 +449,7 @@ def ideas_assessed(id):
 def ideas_harmonization(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
     event['path'] = f'/ideas/{id}/harmonization'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_harmonization_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -438,7 +457,7 @@ def ideas_harmonization(id):
 def ideas_product_prioritization():
     event = create_lambda_event('PUT', body=request.get_data(as_text=True))
     event['path'] = '/ideas/product-prioritization'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_product_prioritization_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -446,7 +465,7 @@ def ideas_product_prioritization():
 def ideas_ta_prioritization():
     event = create_lambda_event('PUT', body=request.get_data(as_text=True))
     event['path'] = '/ideas/ta-prioritization'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_ta_prioritization_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -454,7 +473,7 @@ def ideas_ta_prioritization():
 def ideas_funding(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
     event['path'] = f'/ideas/{id}/funding'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_funding_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -462,7 +481,7 @@ def ideas_funding(id):
 def ideas_non_funding(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
     event['path'] = f'/ideas/{id}/non-funding'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_non_funding_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -470,7 +489,7 @@ def ideas_non_funding(id):
 def ideas_data_checker(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
     event['path'] = f'/ideas/{id}/data-checker'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_data_checker_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -478,7 +497,7 @@ def ideas_data_checker(id):
 def ideas_need_info(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
     event['path'] = f'/ideas/{id}/need-info'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_need_info_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -486,7 +505,7 @@ def ideas_need_info(id):
 def ideas_abandon(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
     event['path'] = f'/ideas/{id}/abandon'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_abandon_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -494,7 +513,7 @@ def ideas_abandon(id):
 def ideas_reset(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
     event['path'] = f'/ideas/{id}/reset'
-    response = idea_workflow_handler(event, None)
+    response = update_idea_reset_handler(event, None)
     return handle_lambda_response(response) 
 
 
@@ -504,7 +523,7 @@ def ideas_reset(id):
 @app.route('/comments', methods=['POST'])
 def comments_create():
     event = create_lambda_event('POST', body=request.get_data(as_text=True))
-    response = comments_handler(event, None)
+    response = add_comment_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -513,17 +532,17 @@ def comments_by_id(id):
     if request.method == 'GET':
         # GET comments by entity_id
         event = create_lambda_event('GET', path_params={'id': str(id)})
-        response = comments_handler(event, None)
+        response = get_comments_by_entity_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'PUT':
         event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
-        response = comments_handler(event, None)
+        response = update_comment_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'DELETE':
         event = create_lambda_event('DELETE', path_params={'id': str(id)})
-        response = comments_handler(event, None)
+        response = delete_comment_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -533,7 +552,7 @@ def comments_by_id(id):
 @app.route('/study_details', methods=['POST'])
 def study_details_create():
     event = create_lambda_event('POST', body=request.get_data(as_text=True))
-    response = study_details_handler(event, None)
+    response = add_study_detail_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -541,7 +560,7 @@ def study_details_create():
 def study_details_draft():
     event = create_lambda_event('POST', body=request.get_data(as_text=True))
     event['path'] = '/study_details/draft'
-    response = study_details_handler(event, None)
+    response = create_draft_study_detail_handler(event, None)
     return handle_lambda_response(response)
 
 
@@ -550,17 +569,17 @@ def study_details_by_id(id):
     if request.method == 'GET':
         # GET study details by idea_id
         event = create_lambda_event('GET', path_params={'id': str(id)})
-        response = study_details_handler(event, None)
+        response = get_study_details_by_idea_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'PUT':
         event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
-        response = study_details_handler(event, None)
+        response = update_study_detail_handler(event, None)
         return handle_lambda_response(response)
     
     elif request.method == 'DELETE':
         event = create_lambda_event('DELETE', path_params={'id': str(id)})
-        response = study_details_handler(event, None)
+        response = delete_study_detail_handler(event, None)
         return handle_lambda_response(response)
 
 
@@ -568,7 +587,7 @@ def study_details_by_id(id):
 def study_details_need_info(id):
     event = create_lambda_event('PUT', path_params={'id': str(id)}, body=request.get_data(as_text=True))
     event['path'] = f'/study_details/{id}/need-info'
-    response = study_details_handler(event, None)
+    response = update_study_detail_need_info_handler(event, None)
     return handle_lambda_response(response)
 
 

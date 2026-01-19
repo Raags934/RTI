@@ -271,7 +271,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${createComment}"
+        uri: "${addComment}"
         responses:
           default:
             statusCode: "201"
@@ -314,7 +314,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${getComments}"
+        uri: "${getCommentsByEntity}"
         responses:
           default:
             statusCode: "200"
@@ -452,7 +452,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${createStudyDetail}"
+        uri: "${addStudyDetail}"
         responses:
           default:
             statusCode: "201"
@@ -495,7 +495,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${getStudyDetails}"
+        uri: "${getStudyDetailsByIdea}"
         responses:
           default:
             statusCode: "200"
@@ -633,7 +633,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${createStudyDetail}"
+        uri: "${createDraftStudyDetail}"
         responses:
           default:
             statusCode: "201"
@@ -688,7 +688,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${updateStudyDetail}"
+        uri: "${updateStudyDetailNeedInfo}"
         responses:
           default:
             statusCode: "200"
@@ -857,7 +857,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${createDraftIdea}"
         responses:
           default:
             statusCode: "201"
@@ -911,7 +911,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${updateIdeaReviewed}"
         responses:
           default:
             statusCode: "200"
@@ -965,7 +965,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${updateIdeaAssessed}"
         responses:
           default:
             statusCode: "200"
@@ -1019,7 +1019,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${updateIdeaHarmonization}"
         responses:
           default:
             statusCode: "200"
@@ -1073,7 +1073,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${updateIdeaDataChecker}"
         responses:
           default:
             statusCode: "200"
@@ -1115,7 +1115,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${updateIdeaProductPrioritization}"
         responses:
           default:
             statusCode: "200"
@@ -1157,7 +1157,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${updateIdeaTAPrioritization}"
         responses:
           default:
             statusCode: "200"
@@ -1211,7 +1211,61 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${updateIdeaFunding}"
+        responses:
+          default:
+            statusCode: "200"
+        passthroughBehavior: "never"
+        contentHandling: "CONVERT_TO_TEXT"
+        type: "aws_proxy"
+
+  /ideas/{id}/non-funding:
+    put:
+      summary: Update idea non-funding information
+      operationId: updateIdeaNonFunding
+      tags: [Ideas (Workflow Operations)]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NonFundingRequest"
+      responses:
+        "200":
+          description: Idea non-funding updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowUpdateResponse"
+        "400":
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Idea not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalErrorResponse"
+      security:
+        - lambda_auth: []
+      x-amazon-apigateway-integration:
+        httpMethod: "POST"
+        uri: "${updateIdeaNonFunding}"
         responses:
           default:
             statusCode: "200"
@@ -1265,7 +1319,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${updateIdeaNeedInfo}"
         responses:
           default:
             statusCode: "200"
@@ -1319,7 +1373,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${updateIdeaAbandon}"
         responses:
           default:
             statusCode: "200"
@@ -1373,7 +1427,7 @@ paths:
         - lambda_auth: []
       x-amazon-apigateway-integration:
         httpMethod: "POST"
-        uri: "${ideaWorkflow}"
+        uri: "${updateIdeaReset}"
         responses:
           default:
             statusCode: "200"
@@ -1608,6 +1662,16 @@ components:
           description: User ID who is updating the prioritization
 
     FundingRequest:
+      type: object
+      required:
+        - value_id
+      properties:
+        value_id:
+          type: integer
+        updated_by:
+          type: integer
+
+    NonFundingRequest:
       type: object
       required:
         - value_id

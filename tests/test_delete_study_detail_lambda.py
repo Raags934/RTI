@@ -1,0 +1,69 @@
+import json
+import pytest
+
+from src.lambdas.delete_study_detail.main import lambda_handler
+from tests.conftest import patch_both_execute_functions
+
+
+class DummyContext:
+    function_name = "test"
+
+
+def test_delete_study_detail_success(monkeypatch):
+    """Happy path: Soft deletes study detail successfully"""
+    
+    def fake_execute(query, params):
+        if "UPDATE study_details" in query:
+            return [{"study_id": 1}]
+        elif "INSERT INTO audit_log" in query:
+            return [{"audit_id": 1}]
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.delete_study_detail.main", fake_execute)
+    
+    event = {
+        "httpMethod": "DELETE",
+        "pathParameters": {"id": "1"},
+        "body": json.dumps({
+            "deleted_by": 2
+        })
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    assert "Study detail deleted successfully" in body["message"]
+
+
+def test_delete_study_detail_not_found(monkeypatch):
+    """Should return 404 when study detail not found"""
+    
+    def fake_execute(query, params):
+        if "UPDATE study_details" in query:
+            return []  # No rows updated
+        return []
+    
+    patch_both_execute_functions(monkeypatch, "src.lambdas.delete_study_detail.main", fake_execute)
+    
+    event = {
+        "httpMethod": "DELETE",
+        "pathParameters": {"id": "999"}
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 404
+    body = json.loads(response["body"])
+    assert "Study detail not found" in body["message"]
+
+
+def test_delete_study_detail_missing_id(monkeypatch):
+    """Should return 400 when study_id is missing"""
+    event = {
+        "httpMethod": "DELETE",
+        "pathParameters": {}
+    }
+    
+    response = lambda_handler(event, DummyContext())
+    assert response["statusCode"] == 400
+    body = json.loads(response["body"])
+    assert "Study ID is required" in body["message"]
